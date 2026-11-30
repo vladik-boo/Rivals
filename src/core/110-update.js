@@ -5,8 +5,8 @@ function update(dt){
  if(P.alive)playerUpdate(dt);
  if(BS)botsUpdate(dt);else for(const e of ents)if(e.bot&&e.alive)botUpdate(e,dt);
  for(const e of ents)if(!e.alive&&e.dead<1.5){e.vel[1]-=22*dt;e.vel[0]*=.9;e.vel[2]*=.9;moveEnt(e,dt)}
- for(let i=rockets.length;i--;){const r=rockets[i];r.t+=dt;const st=scl(r.v,dt),L=len(st),d=scl(st,1/L);const h=trace(r.o,r.p,d,L);
-  if(h.t<L||r.t>4){rockets.splice(i,1);explode(add(r.p,scl(d,max(0,h.t-.15))),r.o);continue}
+ for(let i=rockets.length;i--;){const r=rockets[i];r.t+=dt;const rg=W[r.w||'rl'].grav;if(rg)r.v[1]-=rg*dt;const st=scl(r.v,dt),L=len(st),d=scl(st,1/L);const h=trace(r.o,r.p,d,L);
+  if(h.t<L||r.t>4){rockets.splice(i,1);explode(add(r.p,scl(d,max(0,h.t-.15))),r.o,r.w);continue}
   r.p=add(r.p,st);if(rnd()<.8)parts.push({p:r.p.slice(),v:[(rnd()-.5),(rnd()-.5)+.5,(rnd()-.5)],t:.6,l:.6,s:.18,c:[.8,.8,.82],g:-1,e:0})}
  for(let i=parts.length;i--;){const q=parts[i];q.t-=dt;if(q.t<=0){parts.splice(i,1);continue}q.v[1]-=q.g*dt;q.p=add(q.p,scl(q.v,dt));if(q.p[1]<0){q.p[1]=0;q.v[1]*=-.3;q.v[0]*=.7;q.v[2]*=.7}}
  for(let i=tracers.length;i--;)if((tracers[i].t-=dt)<=0)tracers.splice(i,1);

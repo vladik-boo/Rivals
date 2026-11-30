@@ -30,7 +30,16 @@ const ICON={
  gear:svg('0 0 24 24','<path d="M10.3 2h3.4l.5 2.7 1.8.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.8 2.7.5v3.4l-2.7.5-.8 1.8 1.6 2.3-2.4 2.4-2.3-1.6-1.8.8-.5 2.7h-3.4l-.5-2.7-1.8-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.8L1.5 13.7v-3.4l2.7-.5.8-1.8-1.6-2.3 2.4-2.4 2.3 1.6 1.8-.8zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/>'),
 };
 WICON.rocket='<path d="M6 13h70l8-4h12v18H84l-8-4H52l-3 3h-4l-3 12h-8l3-12h-6l-2 4H18v-4H6z"/><rect x="30" y="6" width="16" height="5" rx="2"/>';
-Object.assign(WICON,{ar:WICON.rifle,sg:WICON.shotgun,sr:WICON.sniper,rl:WICON.rocket,pi:WICON.pistol,kn:WICON.blade});
+Object.assign(WICON,{ar:WICON.rifle,sg:WICON.shotgun,sr:WICON.sniper,rl:WICON.rocket,pi:WICON.pistol,kn:WICON.blade,rv:WICON.revolver,
+ dm:'<path d="M2 17l14-3h40v-2h40v4H58v3H48l-3 12h-7l2-12h-8l-6 6H6z"/><rect x="28" y="7" width="18" height="4" rx="2"/><rect x="62" y="12" width="6" height="2"/>',
+ lmg:'<path d="M4 15h12l3-3h46v-1h20v3h11v4H85v2H66l-2 3H52l-4 11h-8l3-11h-8l-4 6H20v-6H4z"/><rect x="40" y="18" width="14" height="12" rx="2"/><rect x="34" y="7" width="20" height="3" rx="1"/><path d="M78 20l-4 12h3l4-12z"/>',
+ as:'<path d="M4 16l16-4h48v3h26v5H60l-2 2H46l-3 10h-8l2-10h-8l-6 6H8z"/><circle cx="40" cy="26" r="7"/><rect x="30" y="8" width="16" height="3" rx="1"/>',
+ gl:'<path d="M8 14h18l4-3h40v-2h16v16H70v-2H52l-3 3h-6l-3 10h-8l3-10h-6l-4 4H12v-4H8z"/><circle cx="46" cy="18" r="9"/><rect x="54" y="6" width="8" height="4" rx="1"/>',
+ mp:'<path d="M28 10h48v8H52l-2 3h-6l-4 16H30l5-16h-6z"/><rect x="34" y="22" width="7" height="14" rx="1"/><rect x="76" y="12" width="8" height="4"/>',
+ ax:'<path d="M6 21l44-3 6-12h36l2 6-8 14H56l-6-4-44 3z"/><rect x="2" y="18" width="12" height="8" rx="2"/>'});
+ICON.coin=svg('0 0 24 24','<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2"/><path d="M11 8h2v8h-2z" fill="rgba(0,0,0,.28)"/>','coin');
+ICON.lock=svg('0 0 24 24','<path d="M7 10V7a5 5 0 0110 0v3h1.5c.8 0 1.5.7 1.5 1.5v9c0 .8-.7 1.5-1.5 1.5h-13C4.7 22 4 21.3 4 20.5v-9C4 10.7 4.7 10 5.5 10zm2.5 0h5V7a2.5 2.5 0 00-5 0z"/>');
+ICON.shield=svg('0 0 24 24','<path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/>');
 const wsvg=id=>svg('0 0 100 40',WICON[id]||WICON.rifle);
 
 /* ---- default catalog (engine may override via setCatalog) ---- */
@@ -58,7 +67,12 @@ let CAT={
 const SLOTS=[['primary','ui.primary'],['secondary','ui.secondary'],['melee','ui.melee']];
 
 /* ---- strings (registered in I18N when present, English fallback otherwise) ---- */
-const EN={'ui.subtitle':'arena shooter','ui.mode':'Mode','ui.map':'Map','ui.bots':'Bots','ui.botdiff':'Bot difficulty','ui.primary':'Primary','ui.secondary':'Secondary','ui.melee':'Melee',
+const EN={'ui.tab.shop':'Shop','ui.shop.weapons':'Weapons','ui.armor':'Armor','ui.buy':'Buy','ui.owned':'Owned','ui.equip':'Equip','ui.equipped':'Equipped','ui.locked':'Locked','ui.noarmor':'No armor',
+'ui.shield':'+{n} shield','ui.coins':'Coins','ui.earned':'+{n} coins','ui.earnhint':'Kill +10 · headshot +10 · every 3 kills in a row +15 · win +60 (hard bots ×1.5, easy ×0.6)','ui.need':'{n} more','ui.bought':'Unlocked: {name}','ui.armorhint':'Shield soaks damage before health and refills every life.',
+'arm.none':'No armor','arm.light':'Light vest','arm.combat':'Combat vest','arm.heavy':'Heavy plate',
+'w.dm':'Marksman Rifle','w.lmg':'Machine Gun','w.as':'Auto Shotgun','w.gl':'Grenade Launcher','w.rv':'Revolver','w.mp':'Machine Pistol','w.ax':'Cleaver',
+'wt.ar':'Steady all-rounder','wt.smg':'Fast and close','wt.sg':'Huge burst up close','wt.sr':'One shot, long range','wt.rl':'Splash damage, rocket jumps','wt.pi':'Reliable sidearm','wt.kn':'Quick melee',
+'wt.dm':'Precise, zooms 2×','wt.lmg':'70-round belt, slow reload','wt.as':'Full-auto buckshot','wt.gl':'Arcing grenades, boom on impact','wt.rv':'Heavy six-shooter','wt.mp':'Full-auto sidearm','wt.ax':'Slow, heavy, long reach','ui.subtitle':'arena shooter','ui.mode':'Mode','ui.map':'Map','ui.bots':'Bots','ui.botdiff':'Bot difficulty','ui.primary':'Primary','ui.secondary':'Secondary','ui.melee':'Melee',
 'ui.tab.play':'Play','ui.tab.loadout':'Loadout','ui.tab.settings':'Settings','ui.match':'Match','ui.go':'Play','ui.clickhint':'Click the screen to capture the mouse.',
 'ui.dmg':'Damage','ui.rate':'Rate','ui.range':'Range','ui.ctrl':'Controls and audio','ui.sens':'Sensitivity','ui.fov':'Field of view','ui.vol':'Volume','ui.lang':'Language','ui.online':'Play online','ui.size':'Players','ui.blue':'Blue','ui.red':'Red','ui.fighters':'Fighters','ui.you':'You','ui.vs':'vs','ui.addhint':'Empty slots are filled with bots.',
 'ui.k.move':'move','ui.k.sprint':'sprint','ui.k.jump':'jump','ui.k.slide':'slide','ui.k.reload':'reload','ui.k.weapons':'weapons','ui.k.pause':'pause',
@@ -68,7 +82,12 @@ const EN={'ui.subtitle':'arena shooter','ui.mode':'Mode','ui.map':'Map','ui.bots
 'map.plaza':'Plaza','map.plaza.d':'Sunny square with a raised plaza','map.docks':'Docks','map.docks.d':'Shipping containers and lanes','map.temple':'Temple','map.temple.d':'Desert pyramid at sunset','map.range':'Range','map.range.d':'Clean training blocks',
 'diff.easy':'Easy','diff.normal':'Normal','diff.hard':'Hard',
 'w.ar':'Assault Rifle','w.smg':'SMG','w.sg':'Shotgun','w.sr':'Sniper Rifle','w.rl':'Rocket Launcher','w.pi':'Pistol','w.kn':'Knife'};
-const RU={'ui.subtitle':'аренный шутер','ui.mode':'Режим','ui.map':'Карта','ui.bots':'Боты','ui.botdiff':'Сложность ботов','ui.primary':'Основное','ui.secondary':'Пистолет','ui.melee':'Ближний бой',
+const RU={'ui.tab.shop':'Магазин','ui.shop.weapons':'Оружие','ui.armor':'Броня','ui.buy':'Купить','ui.owned':'Куплено','ui.equip':'Взять','ui.equipped':'Выбрано','ui.locked':'Закрыто','ui.noarmor':'Без брони',
+'ui.shield':'+{n} щита','ui.coins':'Монеты','ui.earned':'+{n} монет','ui.earnhint':'Убийство +10 · в голову +10 · каждые 3 убийства подряд +15 · победа +60 (сложные боты ×1.5, лёгкие ×0.6)','ui.need':'ещё {n}','ui.bought':'Открыто: {name}','ui.armorhint':'Щит принимает урон раньше здоровья и восстанавливается каждую жизнь.',
+'arm.none':'Без брони','arm.light':'Лёгкий жилет','arm.combat':'Боевой жилет','arm.heavy':'Тяжёлая броня',
+'w.dm':'Марксманская винтовка','w.lmg':'Пулемёт','w.as':'Автодробовик','w.gl':'Гранатомёт','w.rv':'Револьвер','w.mp':'Автопистолет','w.ax':'Тесак',
+'wt.ar':'Надёжная универсальная','wt.smg':'Быстрый, вблизи','wt.sg':'Огромный урон вблизи','wt.sr':'Один выстрел, далеко','wt.rl':'Урон по площади, ракетные прыжки','wt.pi':'Надёжный пистолет','wt.kn':'Быстрый удар',
+'wt.dm':'Точная, прицел 2×','wt.lmg':'Лента на 70, долгая перезарядка','wt.as':'Автоматическая картечь','wt.gl':'Гранаты по дуге, взрыв при ударе','wt.rv':'Тяжёлый шестизарядный','wt.mp':'Автоматический пистолет','wt.ax':'Медленный, тяжёлый, длинный','ui.subtitle':'аренный шутер','ui.mode':'Режим','ui.map':'Карта','ui.bots':'Боты','ui.botdiff':'Сложность ботов','ui.primary':'Основное','ui.secondary':'Пистолет','ui.melee':'Ближний бой',
 'ui.tab.play':'Игра','ui.tab.loadout':'Арсенал','ui.tab.settings':'Настройки','ui.match':'Матч','ui.go':'В бой','ui.clickhint':'Кликните по экрану, чтобы захватить мышь.',
 'ui.dmg':'Урон','ui.rate':'Темп','ui.range':'Дальн.','ui.ctrl':'Управление и звук','ui.sens':'Чувствительность','ui.fov':'Поле зрения','ui.vol':'Громкость','ui.lang':'Язык','ui.online':'Играть по сети','ui.size':'Игроки','ui.blue':'Синие','ui.red':'Красные','ui.fighters':'Бойцы','ui.you':'Вы','ui.vs':'против','ui.addhint':'Свободные места занимают боты.',
 'ui.k.move':'бег','ui.k.sprint':'спринт','ui.k.jump':'прыжок','ui.k.slide':'подкат','ui.k.reload':'перезарядка','ui.k.weapons':'оружие','ui.k.pause':'пауза',
@@ -101,7 +120,7 @@ function fixCfg(){
  if(!CAT.difficulties.some(m=>m.id===cfg.difficulty))cfg.difficulty=CAT.difficulties[1]?CAT.difficulties[1].id:CAT.difficulties[0].id;
  cfg.loadout=Object.assign({},cfg.loadout);
  cfg.teams={a:clamp(cfg.teams&&cfg.teams.a||3,1,TMAX),b:clamp(cfg.teams&&cfg.teams.b||3,1,TMAX)};cfg.players=clamp(cfg.players||8,PMIN,PMAX);
- for(const[s]of SLOTS){const ws=CAT.weapons.filter(w=>w.slot===s);if(ws.length&&!ws.some(w=>w.id===cfg.loadout[s]))cfg.loadout[s]=ws[0].id}
+ for(const[s]of SLOTS){const ws=CAT.weapons.filter(w=>w.slot===s),ok=ws.filter(w=>owns(w.id));if(ws.length&&!ok.some(w=>w.id===cfg.loadout[s]))cfg.loadout[s]=(ok[0]||ws[0]).id}
 }
 const nm=(kind,id)=>{const x=CAT[kind].find(x=>x.id===id);return x?tn(kind,x):id};
 
@@ -113,20 +132,41 @@ function paintRange(el){const p=(el.value-el.min)/(el.max-el.min)*100;el.style.s
 
 /* ---- menu ---- */
 function menuHTML(){
- const sum=[[T('ui.mode'),nm('modes',cfg.mode)+' · '+sizeTxt()],[T('ui.map'),nm('maps',cfg.map)],[T('ui.bots'),nm('difficulties',cfg.difficulty)],...SLOTS.map(([s,l])=>[T(l),nm('weapons',cfg.loadout[s])])];
+ const sum=[[T('ui.mode'),nm('modes',cfg.mode)+' · '+sizeTxt()],[T('ui.map'),nm('maps',cfg.map)],[T('ui.bots'),nm('difficulties',cfg.difficulty)],...SLOTS.map(([s,l])=>[T(l),nm('weapons',cfg.loadout[s])]),...(EC()?[[T('ui.armor'),T('arm.'+EC().armorId)]]:[])];
  const play=`<div class="col">
   <div class="sec"><h3>${T('ui.mode')}</h3><div class="row">${CAT.modes.map(m=>`<button class="card mode${m.id===cfg.mode?' on':''}" data-mode="${m.id}">${ICON[m.id]||ICON.ffa}<div><b>${esc(tn('modes',m))}</b><span>${esc(td('modes',m))}</span></div></button>`).join('')}</div></div>
   ${sizeHTML()}
   <div class="sec"><h3>${T('ui.map')}</h3><div class="row">${CAT.maps.map(m=>`<button class="card map${m.id===cfg.map?' on':''}" data-map="${m.id}"><i style="background:${m.bg||'#333'}">${mapArt(m.id)}</i><div><b>${esc(tn('maps',m))}</b><span>${esc(td('maps',m))}</span></div></button>`).join('')}</div></div>
   <div class="sec"><h3>${T('ui.botdiff')}</h3><div class="seg">${CAT.difficulties.map(d=>`<button class="${d.id===cfg.difficulty?'on':''}" data-diff="${d.id}">${esc(tn('difficulties',d))}</button>`).join('')}</div></div>
  </div>`;
- const loadout=`<div class="col">${SLOTS.map(([s,l])=>{const ws=CAT.weapons.filter(w=>w.slot===s);return ws.length?`<div class="sec"><h3>${T(l)}</h3><div class="row">${ws.map(w=>`<button class="card wpn${cfg.loadout[s]===w.id?' on':''}" data-wpn="${w.id}" data-slot="${s}">${wsvg(w.icon||w.id)}<div style="flex:1"><b>${esc(tn('weapons',w))}</b><div class="stats">${[[T('ui.dmg'),w.dmg],[T('ui.rate'),w.rate],[T('ui.range'),w.range]].map(([a,v])=>v==null?'':`${a}<div class="bar"><i style="width:${v*100}%"></i></div>`).join('')}</div></div></button>`).join('')}</div></div>`:''}).join('')}</div>`;
+ const loadout=`<div class="col">${SLOTS.map(([s,l])=>{const ws=CAT.weapons.filter(w=>w.slot===s).sort(byLock);return ws.length?`<div class="sec"><h3>${T(l)}</h3><div class="row">${ws.map(w=>`<button class="card wpn${cfg.loadout[s]===w.id?' on':''}${owns(w.id)?'':' lock'}" data-wpn="${w.id}" data-slot="${s}">${wsvg(w.icon||w.id)}${owns(w.id)?'':`<em class="lk">${ICON.lock}${ICON.coin}${EC().price(w.id)}</em>`}<div style="flex:1"><b>${esc(tn('weapons',w))}</b><div class="stats">${[[T('ui.dmg'),w.dmg],[T('ui.rate'),w.rate],[T('ui.range'),w.range]].map(([a,v])=>v==null?'':`${a}<div class="bar"><i style="width:${v*100}%"></i></div>`).join('')}</div></div></button>`).join('')}</div></div>`:''}).join('')}</div>`;
  const sets=`<div class="col"><div class="sec"><h3>${T('ui.ctrl')}</h3>${setHTML()}</div><div class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ${T('ui.k.move')} · <kbd>Shift</kbd> ${T('ui.k.sprint')} · <kbd>Space</kbd> ${T('ui.k.jump')} · <kbd>C</kbd> ${T('ui.k.slide')} · <kbd>R</kbd> ${T('ui.k.reload')} · <kbd>1</kbd>–<kbd>3</kbd> ${T('ui.k.weapons')} · <kbd>Esc</kbd> ${T('ui.k.pause')}</div></div>`;
  return `<div class="top"><div class="logo">${esc(CAT.title)}<small>${esc(I&&CAT.subtitle===DEF_SUB?T('ui.subtitle'):CAT.subtitle)}</small></div>
- <nav class="tabs">${['play','loadout','settings'].map(t=>`<button class="tab${t===tab?' on':''}" data-tab="${t}">${T('ui.tab.'+t)}</button>`).join('')}</nav>${I?`<div class="seg lsw">${I.langs.map(l=>`<button class="${l.id===I.lang?'on':''}" data-lang="${l.id}">${l.short}</button>`).join('')}</div>`:''}</div>
- <div class="body">${tab==='play'?play:tab==='loadout'?loadout:sets}
+ <nav class="tabs">${(EC()?['play','loadout','shop','settings']:['play','loadout','settings']).map(t=>`<button class="tab${t===tab?' on':''}" data-tab="${t}">${T('ui.tab.'+t)}</button>`).join('')}</nav>${I?`${coinPill()}<div class="seg lsw">${I.langs.map(l=>`<button class="${l.id===I.lang?'on':''}" data-lang="${l.id}">${l.short}</button>`).join('')}</div>`:''}</div>
+ <div class="body">${tab==='play'?play:tab==='loadout'?loadout:tab==='shop'?shopHTML():sets}
  <aside class="side"><h3 style="font-size:12px;color:var(--mut);letter-spacing:.18em">${T('ui.match')}</h3>${sum.map(([a,b])=>`<div class="sum"><span>${a}</span><em>${esc(b)}</em></div>`).join('')}
  <button class="play" data-act="start">${T('ui.go')}</button><button class="btn online" data-act="online">${ICON.globe}${T('ui.online')}</button><div class="hint">${T('ui.clickhint')}</div></aside></div>`;
+}
+/* ---- shop (coins from window.ECON, src/econ) ---- */
+const EC=()=>window.ECON||null;
+const owns=id=>!EC()||EC().owns(id);
+const byLock=(a,b)=>(owns(b.id)-owns(a.id))||((EC()?EC().price(a.id)-EC().price(b.id):0));
+const coinPill=()=>EC()?`<div class="coins" title="${T('ui.coins')}">${ICON.coin}<b>${EC().coins}</b></div>`:'';
+let shopFocus=null,justBought=null;
+const priceBtn=id=>{const E=EC(),p=E.price(id),poor=E.coins<p;return `<button class="btn buy${poor?' poor':''}" data-buy="${id}" ${poor?'disabled':''}>${ICON.coin}${p}${poor?`<small>${T('ui.need',{n:p-E.coins})}</small>`:''}</button>`};
+function shopHTML(){
+ const E=EC();if(!E)return '<div class="col"></div>';
+ const stat=w=>`<div class="stats">${[[T('ui.dmg'),w.dmg],[T('ui.rate'),w.rate],[T('ui.range'),w.range]].map(([a,v])=>v==null?'':`${a}<div class="bar"><i style="width:${v*100}%"></i></div>`).join('')}</div>`;
+ const wcard=w=>{const own=E.owns(w.id),eq=cfg.loadout[w.slot]===w.id;
+  return `<div class="card shopi${own?' own':''}${eq?' on':''}${shopFocus===w.id?' focus':''}${justBought===w.id?' just':''}" data-item="${w.id}">${wsvg(w.icon||w.id)}<div class="info"><b>${esc(tn('weapons',w))}</b><span>${esc(I&&I.has('wt.'+w.id)?T('wt.'+w.id):(w.type||''))}</span>${stat(w)}</div>
+  <div class="act">${own?(eq?`<button class="btn eq" disabled>${T('ui.equipped')}</button>`:`<button class="btn" data-equip="${w.id}" data-slot="${w.slot}">${T('ui.equip')}</button>`):priceBtn(w.id)}</div></div>`};
+ const acard=a=>{const own=E.owns(a.id),eq=E.armorId===a.id;
+  return `<div class="card shopi arm${own?' own':''}${eq?' on':''}${justBought===a.id?' just':''}" data-item="${a.id}"><i class="shi" style="--lv:${a.shield/60}">${ICON.shield}</i><div class="info"><b>${T('arm.'+a.id)}</b><span>${a.shield?T('ui.shield',{n:a.shield}):'—'}</span></div>
+  <div class="act">${own?(eq?`<button class="btn eq" disabled>${T('ui.equipped')}</button>`:`<button class="btn" data-armor="${a.id}">${T('ui.equip')}</button>`):priceBtn(a.id)}</div></div>`};
+ const ws=[...CAT.weapons].sort((a,b)=>(E.owns(a.id)-E.owns(b.id))||(E.price(a.id)-E.price(b.id)));
+ return `<div class="col shop"><div class="wallet">${ICON.coin}<b>${E.coins}</b><span>${T('ui.earnhint')}</span></div>
+ <div class="sec"><h3>${T('ui.shop.weapons')}</h3><div class="row">${ws.map(wcard).join('')}</div></div>
+ <div class="sec"><h3>${T('ui.armor')}</h3><div class="hint" style="margin:-4px 0 8px">${T('ui.armorhint')}</div><div class="row">${E.ARMOR.map(acard).join('')}</div></div></div>`;
 }
 const sizeTxt=()=>cfg.mode==='ffa'?String(cfg.players):cfg.mode==='duel'?'1 '+T('ui.vs')+' 1':cfg.teams.a+' '+T('ui.vs')+' '+cfg.teams.b;
 const slots=(n,team,me)=>`<div class="slots">${Array.from({length:n},(_,i)=>`<i class="${team}${me&&!i?' me':''}" title="${me&&!i?T('ui.you'):'Bot'}">${me&&!i?ICON.star:''}</i>`).join('')}</div>`;
@@ -144,22 +184,25 @@ function mapArt(id){
  let x=0,d='M0 92';while(x<300){h=(h*1103515245+12345)>>>0;const w=14+h%34,y=40+(h>>>8)%40;d+=`V${y}H${x+w}`;x+=w}
  return `<svg viewBox="0 0 300 92" preserveAspectRatio="none" style="width:100%;height:100%"><path d="${d}V92z" fill="rgba(10,10,25,.45)"/></svg>`;
 }
-function renderMenu(){const m=$('.menu');m.innerHTML=menuHTML();$$('input[type=range]',m).forEach(paintRange)}
+function renderMenu(){const m=$('.menu');m.innerHTML=menuHTML();$$('input[type=range]',m).forEach(paintRange);if(tab==='shop'&&shopFocus){const f=$('.shopi.focus',m);if(f&&f.scrollIntoView)f.scrollIntoView({block:'center'});shopFocus=null}justBought=null}
 
 /* ---- HUD ---- */
 const hudHTML=`<div class="vig"></div><div class="dmg"></div>
 <div class="xh"><i></i><i></i><i></i><i></i><b></b></div><div class="hm">${ICON.hit}</div><div class="rl"></div>
 <div class="sc"><div class="a">0</div><div class="mid"><div class="t">0:00</div><div class="lb"></div></div><div class="b">0</div></div>
 <div class="kf"></div><div class="toast"></div>
-<div class="hp">${ICON.cross}<div class="n">100</div><div class="bar"><i style="width:100%"></i></div></div>
+<div class="hp">${ICON.cross}<div class="n">100</div><div class="bars"><div class="sh">${ICON.shield}<div class="bar"><i style="width:0"></i></div><em>0</em></div><div class="bar hb"><i style="width:100%"></i></div></div></div>
+<div class="cn">${ICON.coin}<b>0</b><em></em></div>
 <div class="am"><div>${wsvg('rifle')}<div class="wn">—</div></div><div class="mag">30</div><div class="res">/ 90</div></div>`;
 function retrig(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 let roundN=1,scoreLabel=null,curW=null,lastRE=null;
 const hud={
  show(){$('.hud').classList.add('on')}, hide(){$('.hud').classList.remove('on')},
- setHealth(hp,max){max=max||100;hp=Math.max(0,Math.round(hp));const f=hp/max;$('.hp .n').textContent=hp;$('.hp .bar i').style.width=f*100+'%';$('.hp').classList.toggle('low',f<=.3);$('.vig').style.opacity=f<.5?(1-f*2)*.9:0},
+ setHealth(hp,max){max=max||100;hp=Math.max(0,Math.round(hp));const f=hp/max;$('.hp .n').textContent=hp;$('.hp .hb i').style.width=f*100+'%';$('.hp').classList.toggle('low',f<=.3);$('.vig').style.opacity=f<.5?(1-f*2)*.9:0},
  setAmmo(mag,res){const m=$('.am .mag'),r=$('.am .res');if(mag==null||mag===Infinity){m.textContent='∞';r.textContent='';return}m.textContent=mag;r.textContent=res==null?'':'/ '+res;const am=$('.am');am.classList.toggle('empty',mag===0);am.classList.toggle('low',mag>0&&hud._cap&&mag<=hud._cap*.25)},
  setMagSize(n){hud._cap=n},
+ setArmor(v,max){const h=$('.hp');v=Math.max(0,Math.ceil(v||0));h.classList.toggle('arm',max>0);if(!(max>0))return;$('.hp .sh .bar i').style.width=Math.min(100,v/max*100)+'%';$('.hp .sh em').textContent=v;h.classList.toggle('shoff',v<=0)},
+ coins(total,gain){const c=$('.cn');$('.cn b').textContent=total;c.classList.add('on');if(gain){const e=$('.cn em');e.textContent='+'+gain;retrig(e,'go');retrig(c,'pop')}},
  setWeapon(id){curW=id;const w=CAT.weapons.find(x=>x.id===id)||{id,name:id};const box=$('.am>div');box.innerHTML=wsvg(w.icon||w.id)+`<div class="wn">${esc(tn('weapons',w))}</div>`;if(w.slot==='melee')hud.setAmmo(null)},
  setScore(a,b,label){$('.sc .a').textContent=a;$('.sc .b').textContent=b;if(label!=null){scoreLabel=label;$('.sc .lb').textContent=typeof label==='number'?T('ui.firstto',{n:label}):label}},
  setRound(n){roundN=n;scoreLabel=null;$('.sc .lb').textContent=T('ui.round',{n})},
@@ -186,7 +229,8 @@ function showRoundEnd(r){
  const sc=r.scores?`<div class="big"><span class="a">${r.scores.a}</span><i>:</i><span class="b">${r.scores.b}</span></div>`:'';
  const tb=st.length?`<table><tr><th>${T('ui.player')}</th><th>${T('ui.kills')}</th><th>${T('ui.deaths')}</th></tr>${st.map(s=>`<tr class="${s.me?'me':''}"><td><span class="dot ${s.team==='a'?'ta':s.team==='b'?'tb':''}"></span>${esc(s.name)}</td><td>${s.kills|0}</td><td>${s.deaths|0}</td></tr>`).join('')}</table>`:'';
  const p=$('.roundend');
- p.innerHTML=`<div class="box res"><h2 class="${r.win===true?'win':r.win===false?'lose':''}">${esc(r.title||T(r.win===true?'ui.victory':r.win===false?'ui.defeat':'ui.draw'))}</h2>${sc}${tb}
+ const cn=r.coins?`<div class="earn">${ICON.coin}<b>${T('ui.earned',{n:r.coins.earned})}</b><span>${ICON.coin}${r.coins.total}</span></div>`:'';
+ p.innerHTML=`<div class="box res"><h2 class="${r.win===true?'win':r.win===false?'lose':''}">${esc(r.title||T(r.win===true?'ui.victory':r.win===false?'ui.defeat':'ui.draw'))}</h2>${sc}${cn}${tb}
  ${r.final?`<button class="btn pri" data-act="again">${T('ui.again')}</button>`:`<button class="btn pri" data-act="next-round">${T('ui.next')}</button>`}<button class="btn" data-act="quit">${T('ui.menu')}</button></div>`;
  hud.setReloading(false);show('roundend');
 }
@@ -207,6 +251,10 @@ function onClick(e){
   if(k==='p')cfg.players=clamp(cfg.players+(up?1:-1),PMIN,PMAX);
   else{if(cfg.mode==='duel'){cfg.mode='teams';cfg.teams={a:1,b:1}}cfg.teams[k]=clamp(cfg.teams[k]+(up?1:-1),1,TMAX)}
   store.set('match',cfg);renderMenu();return}
+ if(d.wpn&&!owns(d.wpn)){tab='shop';shopFocus=d.wpn;renderMenu();return}
+ if(d.buy&&EC()){const E=EC(),r=E.buy(d.buy);if(r.ok){justBought=d.buy;const w=CAT.weapons.find(x=>x.id===d.buy);if(w){cfg.loadout[w.slot]=w.id;store.set('match',cfg)}emit('buy',{id:d.buy})}renderMenu();return}
+ if(d.equip){cfg.loadout[d.slot]=d.equip;store.set('match',cfg);renderMenu();return}
+ if(d.armor&&EC()){EC().equipArmor(d.armor);renderMenu();return}
  if(d.mode){cfg.mode=d.mode}else if(d.map){cfg.map=d.map}else if(d.diff){cfg.difficulty=d.diff}else if(d.wpn){cfg.loadout[d.slot]=d.wpn}
  if(d.mode||d.map||d.diff||d.wpn){store.set('match',cfg);renderMenu();return}
  switch(d.act){
@@ -250,6 +298,7 @@ const UI={
   // stop menu clicks from reaching the game canvas (pointer lock)
   root.addEventListener('mousedown',e=>{if(e.target.closest('.scr.on:not(.hud)'))e.stopPropagation()});
   if(I)I.on('change',relang);
+  if(EC())EC().on('change',()=>{fixCfg();if(screen==='menu')renderMenu();hud.coins(EC().coins)});hud.coins(EC()?EC().coins:0);
   relang();fixCfg();return UI;
  },
  setCatalog(c){c=c||{};const D={maps:CAT.maps,weapons:CAT.weapons};Object.keys(c).forEach(k=>{if(c[k]!=null)CAT[k]=c[k]});

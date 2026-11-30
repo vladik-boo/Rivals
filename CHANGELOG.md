@@ -8,11 +8,19 @@ commit. After the next green deploy, CI turns `Unreleased` into the next version
 `## Unreleased (minor)` for a minor bump), commits it, deploys, tags it and creates the GitHub release.
 Keep the empty `## Unreleased` template at the top.
 
-## Unreleased
+## Unreleased (minor)
 
 ### en
+- Coins: earn them for kills (+10), headshots (+10 more), every 3 kills in a row (+15) and at match end (+60 for a win); harder bots pay more
+- Shop tab: spend coins on weapons and armor; the assault rifle, SMG, pistol and knife are free, everything else unlocks with coins
+- 7 new weapons: marksman rifle, machine gun, auto shotgun, grenade launcher, revolver, machine pistol and cleaver; bots use them too
+- Armor: a shield that soaks damage before health, refills every life and shows as a blue bar next to your health
 
 ### ru
+- Монеты: даются за убийства (+10), выстрелы в голову (ещё +10), каждые 3 убийства подряд (+15) и в конце матча (+60 за победу); сложные боты дают больше
+- Вкладка «Магазин»: покупайте оружие и броню за монеты; штурмовая винтовка, ПП, пистолет и нож бесплатны, остальное открывается за монеты
+- 7 новых пушек: марксманская винтовка, пулемёт, автодробовик, гранатомёт, револьвер, автопистолет и тесак; боты тоже ими пользуются
+- Броня: щит принимает урон раньше здоровья, восстанавливается каждую жизнь и виден синей полоской рядом со здоровьем
 
 ## 0.3.1 — 2026-11-30
 

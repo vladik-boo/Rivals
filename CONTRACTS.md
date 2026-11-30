@@ -16,7 +16,7 @@ Single-file game. `node tools/build.js` → `index.html` (repo root, committed, 
   Pitch positive = up, clamped ±1.5.
 - Player: height 1.8 (crouch 1.25), radius 0.38, eye = height−0.18, step-up 0.62 (on ground), gravity 22,
   jump v=7.3 (≈1.2 m), walk 7.2, sprint 9.6, crouch 3.6 m/s. HP 100, regen after 5 s.
-- Weapon ids: `ar smg sg sr rl` (primary), `pi` (secondary), `kn` (melee). Map ids: `plaza docks temple range`.
+- Weapon ids: `ar smg sg sr rl dm lmg as gl` (primary), `pi rv mp` (secondary), `kn ax` (melee). `W[id].slot` gives the slot. Map ids: `plaza docks temple range`.
 - Modes: `duel` (1×1 rounds, first to 5), `teams` (3×3 rounds), `ffa` (8 players, first to 20). Difficulty `easy normal hard`.
 
 ## Module APIs (as agreed with each thread)
@@ -29,6 +29,9 @@ Single-file game. `node tools/build.js` → `index.html` (repo root, committed, 
   `{moveX,moveZ,sprint,jump,crouch,yaw,pitch,fire,reload,weapon}`; core applies cmd with the same physics as the player.
   `world.los(a,b)`; events `sys.onDamage(victim,attacker)`, `sys.onNoise(pos,r)`.
 - **UI**: see `src/ui/README.md`.
+- **ECON** (`src/econ`, before `ui`): coins, unlocks, armor in localStorage `versus.econ`. `coins`, `owns(id)`, `price(id)`, `buy(id)`,
+  `equipArmor(id)`, `shield()`, `beginMatch({difficulty})`, `kill({head,streak})`, `matchEnd(win)`, `on('change'|'earn'|'buy')`, `grant(n)`/`reset()` for tests.
+  Starters `ar smg pi kn` are free; unpriced ids count as owned. Core gives entities `sh/shMax` (shield soaks damage first); UI hud adds `setArmor(v,max)`, `coins(total,gain)`.
 - **Versions & updates** (`src/update`): the build defines `BUILD={version,build,date,releases}` (semver from `package.json`,
   EN/RU notes from `CHANGELOG.md`, `build` = hash of the sources) and writes the same object to `version.json`.
   `UPDATER`: `version`, `build`, `check()`, `showNotes()`, `apply()`; polls `version.json` (http(s) only) and shows the banner.

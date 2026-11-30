@@ -8,9 +8,18 @@ sg:{n:'Ram',t:'Shotgun',dmg:12,pel:10,rate:.85,mag:6,rel:2.1,sp:.075,ads:.06,zoo
 sr:{n:'Needle',t:'Sniper rifle',dmg:95,rate:1.25,mag:5,rel:2.4,sp:.08,ads:0,zoom:4,scope:1,kick:.07,fo:999,hs:2.2,mz:-.94,lh:-.4,pr:30},
 rl:{n:'Boomtube',t:'Rocket launcher',proj:1,dmg:105,rate:1,mag:4,rel:2.5,sp:.006,ads:.002,zoom:1.2,kick:.06,mz:-.66,lh:-.3,pr:14},
 pi:{n:'Hornet',t:'Pistol',dmg:27,rate:.17,mag:12,rel:1.2,sp:.014,ads:.004,zoom:1.25,kick:.025,fo:25,mz:-.21,lh:0,pr:12},
-kn:{n:'Blade',t:'Melee',melee:1,auto:1,dmg:55,rate:.5,rng:2.7,mz:-.4,lh:0,pr:0}};
-for(const k in W)W[k].k=k;
-const AC_={ar:0x39d0ff,smg:0xff5fb0,sg:0xffa030,sr:0x6dff7a,rl:0xff4040,pi:0xffe14a,kn:0x39d0ff};
+kn:{n:'Blade',t:'Melee',melee:1,auto:1,dmg:55,rate:.5,rng:2.7,mz:-.4,lh:0,pr:0},
+// unlockable (shop, src/econ)
+dm:{n:'Lance',t:'Marksman rifle',dmg:46,rate:.3,mag:12,rel:2,sp:.012,ads:.0015,zoom:2.2,kick:.03,fo:60,hs:2,mz:-.82,lh:-.38,pr:24},
+lmg:{n:'Bulwark',t:'Machine gun',auto:1,dmg:21,rate:.085,mag:70,rel:3.6,sp:.038,ads:.012,zoom:1.3,kick:.011,fo:30,mz:-.74,lh:-.4,pr:15},
+as:{n:'Tempest',t:'Auto shotgun',auto:1,dmg:8,pel:8,rate:.26,mag:10,rel:2.6,sp:.09,ads:.07,zoom:1.12,kick:.04,fo:9,mz:-.62,lh:-.36,pr:5},
+gl:{n:'Thumper',t:'Grenade launcher',proj:1,grav:13,spd:27,rad:4,dmg:85,rate:.75,mag:6,rel:2.8,sp:.008,ads:.003,zoom:1.15,kick:.05,mz:-.46,lh:-.3,pr:16},
+rv:{n:'Viper',t:'Revolver',dmg:48,rate:.42,mag:6,rel:2,sp:.01,ads:.002,zoom:1.3,kick:.05,fo:35,hs:2,mz:-.27,lh:0,pr:15},
+mp:{n:'Sting',t:'Machine pistol',auto:1,dmg:13,rate:.06,mag:20,rel:1.3,sp:.04,ads:.02,zoom:1.15,kick:.008,fo:14,mz:-.2,lh:0,pr:8},
+ax:{n:'Cleaver',t:'Melee',melee:1,auto:1,dmg:80,rate:.75,rng:3.1,mz:-.4,lh:0,pr:0}};
+const SLOT={pi:'secondary',rv:'secondary',mp:'secondary',kn:'melee',ax:'melee'};
+for(const k in W){W[k].k=k;W[k].slot=SLOT[k]||'primary'}
+const AC_={ar:0x39d0ff,smg:0xff5fb0,sg:0xffa030,sr:0x6dff7a,rl:0xff4040,pi:0xffe14a,kn:0x39d0ff,dm:0x9b8cff,lmg:0xff8a3d,as:0xff3df0,gl:0x9dff3d,rv:0xffc857,mp:0x3dffd2,ax:0xff5050};
 // gun parts: x,y,z,sx,sy,sz,color ('A' accent, 'E' emissive accent)
 const GM={
 ar:[[0,.02,-.2,.075,.11,.5,0x2a2e38],[0,.035,-.54,.04,.04,.22,0x15171c],[0,0,.13,.065,.1,.2,0x2a2e38],[0,-.1,-.16,.05,.16,.08,'A'],[0,.1,-.14,.035,.05,.14,0x15171c],[.04,.03,-.22,.006,.025,.3,'E'],[-.04,.03,-.22,.006,.025,.3,'E'],[0,-.08,-.02,.05,.12,.06,0x15171c]],
@@ -20,7 +29,16 @@ sr:[[0,.02,-.15,.07,.1,.45,0x2c3a2e],[0,.04,-.66,.03,.03,.56,0x121412],[0,.12,-.
 rl:[[0,.04,-.2,.15,.15,.8,0x4d5a3a],[0,.04,-.62,.17,.17,.05,'A'],[0,.04,.2,.17,.17,.05,0x222222],[0,-.08,-.05,.05,.12,.06,0x222222],[-.09,.1,-.25,.02,.06,.05,0x222222],[0,.04,-.645,.11,.11,.01,'E']],
 pi:[[0,.04,-.08,.055,.065,.24,0x2a2a30],[0,0,-.07,.05,.04,.2,0x3a3a40],[0,-.08,0,.05,.13,.07,0x2a2a30],[0,.075,-.08,.057,.01,.15,'A'],[.029,.04,-.1,.004,.02,.12,'E'],[-.029,.04,-.1,.004,.02,.12,'E']],
 kn:[[0,-.02,0,.04,.05,.14,0x202020],[0,0,-.08,.1,.03,.03,'A'],[0,0,-.28,.012,.06,.36,0xdde4ea],[0,-.035,-.28,.014,.012,.34,'E']]};
-const GUNS=['ar','smg','sg','sr','rl'];
+Object.assign(GM,{
+dm:[[0,.02,-.18,.065,.1,.48,0x3a3330],[0,.035,-.6,.032,.032,.4,0x15171c],[0,.11,-.18,.05,.05,.22,0x15171c],[0,.11,-.295,.04,.04,.01,'E'],[0,-.01,.16,.06,.12,.26,0x3a3330],[0,-.1,-.16,.045,.14,.07,'A'],[0,-.08,-.02,.05,.12,.06,0x15171c],[.034,.03,-.3,.006,.02,.18,'E'],[-.034,.03,-.3,.006,.02,.18,'E']],
+lmg:[[0,.02,-.15,.09,.13,.5,0x34383a],[0,.035,-.55,.045,.045,.38,0x121416],[0,.035,-.45,.07,.07,.2,0x23262a],[.02,-.12,-.12,.12,.12,.15,'A'],[0,0,.16,.07,.11,.24,0x34383a],[0,.12,-.2,.025,.04,.12,0x121416],[0,-.09,-.01,.05,.12,.06,0x121416],[.047,.03,-.15,.006,.025,.34,'E'],[-.047,.03,-.15,.006,.025,.34,'E']],
+as:[[0,.02,-.12,.085,.12,.36,0x2e2a36],[0,.04,-.44,.055,.055,.36,0x16161a],[0,-.11,-.18,.1,.13,.13,'A'],[0,-.01,.15,.07,.11,.22,0x2e2a36],[0,.085,-.12,.087,.012,.26,'E'],[0,-.08,-.01,.05,.12,.06,0x16161a]],
+gl:[[0,.03,-.22,.13,.13,.42,0x5a4a2a],[0,-.02,-.06,.17,.17,.15,'A'],[0,.03,-.44,.1,.1,.01,'E'],[0,.1,-.3,.03,.05,.08,0x2a2520],[0,-.03,.14,.06,.1,.2,0x2a2520],[0,-.09,.0,.05,.12,.06,0x2a2520]],
+rv:[[0,.05,-.14,.04,.05,.24,0x55585e],[0,.03,-.03,.065,.065,.08,'A'],[0,0,-.02,.05,.06,.12,0x3a3a40],[0,-.08,.04,.045,.13,.06,0x5a3a22],[0,.08,-.14,.01,.01,.2,'E']],
+mp:[[0,.04,-.07,.055,.065,.22,0x24262c],[0,0,-.06,.05,.04,.18,0x34343a],[0,-.11,0,.045,.2,.06,'A'],[0,.075,-.07,.057,.01,.13,'E'],[0,.04,-.2,.03,.03,.06,0x15171c]],
+ax:[[0,-.02,0,.045,.05,.18,0x4a2e1c],[0,0,-.09,.08,.04,.04,'A'],[0,.03,-.25,.016,.15,.3,0xc9d0d6],[0,.105,-.25,.018,.012,.3,'E']]});
+// GUNS = primaries (append-only: OPT.gun stores an index), SECS/MELEES = other slots
+const GUNS=['ar','smg','sg','sr','rl','dm','lmg','as','gl'],SECS=['pi','rv','mp'],MELEES=['kn','ax'];
 const DIFF=[{n:'Easy',react:.8,turn:4,err:.075,jump:.05},{n:'Normal',react:.45,turn:7,err:.04,jump:.15},{n:'Hard',react:.22,turn:12,err:.017,jump:.3}];
 const MODES=[{n:'Duel 1v1',a:1,b:1},{n:'Teams 3v3',a:3,b:3},{n:'Free for all',ffa:8}];
 const NAMES=['Pixel','Bagel','Cactus','Thunder','Hedgehog','Vortex','Falcon','Bumble','Kraken','Tofu','Rocket','Dino','Beaver','Phantom','Pretzel'];

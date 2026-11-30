@@ -34,6 +34,8 @@ test('menu: pick mode, map, difficulty, loadout and start', async ({ page }) => 
   await page.click('[data-tab="loadout"]');
   await expect(page.locator('#ui [data-wpn]')).toHaveCount(7);
   await shot(page, 'loadout');
+  // sniper and rocket launcher are shop unlocks: buy them first
+  await page.evaluate(() => { ECON.grant(5000); ECON.buy('sr'); ECON.buy('rl'); });
   await page.click('[data-wpn="sr"]');
   await page.click('[data-wpn="rl"]');
   await page.click('[data-act="start"]');

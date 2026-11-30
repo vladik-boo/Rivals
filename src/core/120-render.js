@@ -63,7 +63,7 @@ function render(dt){
  gl.uniform1f(U.uTx,0);gl.activeTexture(gl.TEXTURE0);
  gl.bindVertexArray(CUBE.v);
  if(G.state!=='menu'){for(const e of ents)if(e!==P&&e!==SPEC)drawChar(e,false);if(!P.alive)drawChar(P,false);}
- for(const r of rockets){const d=nrm(r.v);cube(beam(r.p,sub(r.p,scl(d,.7)),.16),[.35,.42,.25]);cube(M(T(...r.p),S(.12,.12,.12)),[1,.5,.2],1)}
+ for(const r of rockets){const d=nrm(r.v);if(r.w==='gl'){cube(M(T(...r.p),RY(r.t*9),RX(r.t*7),S(.13,.13,.13)),[.3,.38,.2]);cube(M(T(...r.p),S(.06,.06,.06)),hx(AC_.gl),1);continue}cube(beam(r.p,sub(r.p,scl(d,.7)),.16),[.35,.42,.25]);cube(M(T(...r.p),S(.12,.12,.12)),[1,.5,.2],1)}
  for(const q of parts){const s=q.s*clamp(q.t/q.l*1.5,0,1);cube(M(T(...q.p),S(s,s,s)),q.c,q.e)}
  for(const t of tracers)cube(beam(t.a,t.b,.025),[1,.9,.55],1);
  for(const d of decals)cube(d,[.12,.12,.13]);
