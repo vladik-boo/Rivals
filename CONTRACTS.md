@@ -32,7 +32,8 @@ Single-file game. `node tools/build.js` → `index.html` (repo root, committed, 
 - **Versions & updates** (`src/update`): the build defines `BUILD={version,build,date,releases}` (semver from `package.json`,
   EN/RU notes from `CHANGELOG.md`, `build` = hash of the sources) and writes the same object to `version.json`.
   `UPDATER`: `version`, `build`, `check()`, `showNotes()`, `apply()`; polls `version.json` (http(s) only) and shows the banner.
-  Language from `I18N.lang` / `I18N.on('change')`, falling back to localStorage `versus.lang`. Every release: bump
-  `package.json` version + new top section in `CHANGELOG.md` (`### en` and `### ru`); CI then tags `vX.Y.Z` and creates the GitHub release.
+  Language from `I18N.lang` / `I18N.on('change')`, falling back to localStorage `versus.lang`. **Every player-visible
+  change: add a bullet in both languages under `## Unreleased` in `CHANGELOG.md`.** After the next green deploy CI cuts it
+  into the next version (patch; `## Unreleased (minor)` for minor), commits `Release vX.Y.Z`, deploys, tags it and creates the GitHub release.
 - **Test hook** (CI thread): `window.__game` = `{ready,version,maps(),weapons(),start(mapId,{bots,mode,weapon}),state(),input{move,look,fire,jump,reload,switchWeapon},step(ms)}`.
   `?test=1` disables audio and pointer lock.

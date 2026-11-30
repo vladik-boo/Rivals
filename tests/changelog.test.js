@@ -32,3 +32,18 @@ test('updater: no update offered for the same or older version', () => {
   const U = require('../src/update/update.js');
   assert.strictEqual(U.cmp('0.3.0', '0.2.9') > 0, true);
 });
+
+test('Unreleased section is cut into the next version (patch, minor, one language copied)', () => {
+  const md = '# C\n\n## Unreleased\n\n### en\n- New gun\n\n### ru\n- Новое оружие\n\n## 1.2.3 — 2026-01-01\n\n### en\n- Old\n\n### ru\n- Старое\n';
+  const r = CL.cut(md, '1.2.3', '2026-02-02');
+  assert.strictEqual(r.version, '1.2.4');
+  const all = CL.parse(r.md);
+  assert.deepStrictEqual(all[0], { version: '1.2.4', date: '2026-02-02', notes: { en: ['New gun'], ru: ['Новое оружие'] } });
+  assert.strictEqual(all.length, 2);
+  const u = CL.unreleased(r.md);
+  assert.deepStrictEqual(u.notes, { en: [], ru: [] }, 'fresh empty Unreleased template');
+  assert.strictEqual(CL.cut(r.md, '1.2.4', 'x'), null, 'nothing to release');
+  assert.strictEqual(CL.cut(md.replace('## Unreleased', '## Unreleased (minor)'), '1.2.3', 'd').version, '1.3.0');
+  const one = CL.cut(md.replace('- Новое оружие', ''), '1.2.3', 'd');
+  assert.deepStrictEqual(CL.parse(one.md)[0].notes.ru, ['New gun']);
+});

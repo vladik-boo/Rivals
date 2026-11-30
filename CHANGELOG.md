@@ -1,10 +1,40 @@
 # Changelog
 
-Release notes for VERSUS. Each release has an English (`### en`) and a Russian (`### ru`) section.
-The build bakes these notes into `index.html` and publishes the newest ones in `version.json`;
-CI tags every new version (`v0.2.0`) and creates a GitHub release from its section.
+Release notes for VERSUS, in English (`### en`) and Russian (`### ru`). The build bakes them into `index.html`
+and publishes the newest ones in `version.json`, so players see them in the game's update banner.
 
-To ship a release: bump `version` in `package.json` and add a section at the top of this file.
+**Shipping a player-visible change?** Add one short bullet in BOTH languages under `## Unreleased` in the same
+commit. After the next green deploy, CI turns `Unreleased` into the next version (patch bump; write
+`## Unreleased (minor)` for a minor bump), commits it, deploys, tags it and creates the GitHub release.
+Keep the empty `## Unreleased` template at the top.
+
+## Unreleased
+
+### en
+
+### ru
+
+## 0.3.0 — 2026-11-30
+
+### en
+- Touch controls for phones and tablets: joystick to move, drag to look, on-screen buttons; pinch to change the field of view
+- Mouse support on iPad, and the page no longer zooms by accident
+- The whole game is in English and Russian, and you can switch the language at any time, even mid-match
+- Pick team sizes (1 to 6 per side) and the number of fighters in free-for-all (2 to 12); empty slots are filled with bots
+- Real forward slide, instant jumps, and jumps pressed slightly early or late still count
+- Rocket jumps: your own rockets push you but no longer hurt you, and teammates can't damage each other
+- All weapons deal a third of their old damage, so fights last longer
+- Bots now move like people: animated legs and arms when walking, running, strafing, crouching, jumping and sliding
+
+### ru
+- Сенсорное управление для телефонов и планшетов: джойстик для движения, обзор свайпом, кнопки на экране; щипок меняет угол обзора
+- Поддержка мыши на iPad, страница больше не масштабируется случайно
+- Вся игра на английском и русском, язык можно переключить в любой момент, даже во время матча
+- Выбор размера команд (от 1 до 6 с каждой стороны) и числа бойцов в режиме «все против всех» (от 2 до 12); свободные места занимают боты
+- Настоящий подкат вперёд, мгновенный прыжок, и прыжок засчитывается, даже если нажать чуть раньше или позже
+- Рокет-джампы: свои ракеты подбрасывают, но больше не ранят, а по союзникам урон не проходит
+- Всё оружие наносит в три раза меньше урона, перестрелки стали дольше
+- Боты двигаются как люди: анимация ног и рук при ходьбе, беге, стрейфе, приседании, прыжке и подкате
 
 ## 0.2.0 — 2026-11-30
 

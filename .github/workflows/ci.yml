@@ -88,3 +88,42 @@ jobs:
           node tools/changelog.js notes "$V" > notes.md
           printf '\n▶️ Play: https://%s.github.io/%s/\n' "${GITHUB_REPOSITORY_OWNER}" "${GITHUB_REPOSITORY#*/}" >> notes.md
           gh release create "v$V" --target "$GITHUB_SHA" --title "VERSUS v$V" --notes-file notes.md
+
+  # Routine releases: if CHANGELOG.md has notes under "## Unreleased", turn them into the next
+  # version (tools/release.js), rebuild, commit "Release vX.Y.Z" to main and start a new pipeline
+  # run (pushes made with GITHUB_TOKEN don't trigger workflows, workflow_dispatch does). That run
+  # tests, deploys and, in the release job above, tags the version and publishes the GitHub release.
+  bump:
+    needs: release
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Cut release from Unreleased notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          # Retry from the latest main if another push lands in between.
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            V=$(node tools/release.js)
+            if [ -z "$V" ]; then echo "No unreleased notes"; exit 0; fi
+            npm run build
+            git add -A CHANGELOG.md package.json package-lock.json index.html version.json
+            git commit -qm "Release v$V"
+            if git push origin HEAD:main; then gh workflow run ci.yml --ref main; echo "Released v$V"; exit 0; fi
+            sleep $((i * 10))
+          done
+          exit 1
