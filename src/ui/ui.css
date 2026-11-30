@@ -160,3 +160,5 @@ position:fixed;inset:0;z-index:10;pointer-events:none;color:var(--tx);font:500 1
 #ui .slots i.sa{color:var(--blue)}#ui .slots i.sb{color:var(--red)}#ui .slots i.sf{color:var(--acc2)}
 #ui .slots i.me{opacity:1;box-shadow:0 0 0 2px #fff}#ui .slots i svg{width:15px;height:15px;color:#fff}
 @media (max-width:900px){#ui .vs{flex-basis:100%;text-align:center}#ui .pm button{width:56px;height:56px}}
+#ui .online{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;font-size:15px}
+#ui .online svg{width:20px;height:20px;color:var(--blue)}

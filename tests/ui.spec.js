@@ -171,3 +171,12 @@ test('team picker on a phone', async ({ browser }) => {
   expect(errors).toEqual([]);
   await ctx.close();
 });
+
+test('play online button emits online', async ({ page }) => {
+  const errors = await open(page, 'menu');
+  await page.evaluate(() => { window.on = 0; UI.on('online', () => window.on++); });
+  await expect(page.locator('#ui .side [data-act="online"]')).toHaveCount(1);
+  await page.click('#ui .side [data-act="online"]');
+  expect(await page.evaluate(() => [window.on, UI.screen])).toEqual([1, 'menu']);
+  expect(errors).toEqual([]);
+});

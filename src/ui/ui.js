@@ -24,6 +24,7 @@ const ICON={
  cross:svg('0 0 24 24','<path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/>'),
  skull:svg('0 0 24 24','<path d="M12 2a9 9 0 00-9 9c0 3 1.5 5 3 6v3h3v-2h2v2h2v-2h2v2h3v-3c1.5-1 3-3 3-6a9 9 0 00-9-9zM8 10a2 2 0 110 4 2 2 0 010-4zm8 0a2 2 0 110 4 2 2 0 010-4z"/>'),
  hit:'<svg viewBox="0 0 36 36" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 4l8 8M32 4l-8 8M4 32l8-8M32 32l-8-8"/></svg>',
+ globe:svg('0 0 24 24','<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6h-3a15 15 0 00-1.3-3.9A8 8 0 0118.9 8zM12 4c.8 1.1 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.9 1.9-4zM4.3 14a8 8 0 010-4h3.4a16 16 0 000 4zm.8 2h3a15 15 0 001.3 3.9A8 8 0 015.1 16zm3-8h-3a8 8 0 014.3-3.9A15 15 0 008.1 8zM12 20c-.8-1.1-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.9-1.9 4zm2.3-6H9.7a14 14 0 010-4h4.6a14 14 0 010 4zm.3 5.9a15 15 0 001.3-3.9h3a8 8 0 01-4.3 3.9zm1.7-5.9a16 16 0 000-4h3.4a8 8 0 010 4z"/>'),
  star:svg('0 0 24 24','<path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/>'),
  play:svg('0 0 24 24','<path d="M7 4l13 8-13 8z"/>'),
  gear:svg('0 0 24 24','<path d="M10.3 2h3.4l.5 2.7 1.8.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.8 2.7.5v3.4l-2.7.5-.8 1.8 1.6 2.3-2.4 2.4-2.3-1.6-1.8.8-.5 2.7h-3.4l-.5-2.7-1.8-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.8L1.5 13.7v-3.4l2.7-.5.8-1.8-1.6-2.3 2.4-2.4 2.3 1.6 1.8-.8zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/>'),
@@ -59,7 +60,7 @@ const SLOTS=[['primary','ui.primary'],['secondary','ui.secondary'],['melee','ui.
 /* ---- strings (registered in I18N when present, English fallback otherwise) ---- */
 const EN={'ui.subtitle':'arena shooter','ui.mode':'Mode','ui.map':'Map','ui.bots':'Bots','ui.botdiff':'Bot difficulty','ui.primary':'Primary','ui.secondary':'Secondary','ui.melee':'Melee',
 'ui.tab.play':'Play','ui.tab.loadout':'Loadout','ui.tab.settings':'Settings','ui.match':'Match','ui.go':'Play','ui.clickhint':'Click the screen to capture the mouse.',
-'ui.dmg':'Damage','ui.rate':'Rate','ui.range':'Range','ui.ctrl':'Controls and audio','ui.sens':'Sensitivity','ui.fov':'Field of view','ui.vol':'Volume','ui.lang':'Language','ui.size':'Players','ui.blue':'Blue','ui.red':'Red','ui.fighters':'Fighters','ui.you':'You','ui.vs':'vs','ui.addhint':'Empty slots are filled with bots.',
+'ui.dmg':'Damage','ui.rate':'Rate','ui.range':'Range','ui.ctrl':'Controls and audio','ui.sens':'Sensitivity','ui.fov':'Field of view','ui.vol':'Volume','ui.lang':'Language','ui.online':'Play online','ui.size':'Players','ui.blue':'Blue','ui.red':'Red','ui.fighters':'Fighters','ui.you':'You','ui.vs':'vs','ui.addhint':'Empty slots are filled with bots.',
 'ui.k.move':'move','ui.k.sprint':'sprint','ui.k.jump':'jump','ui.k.slide':'slide','ui.k.reload':'reload','ui.k.weapons':'weapons','ui.k.pause':'pause',
 'ui.reloading':'Reloading','ui.round':'Round {n}','ui.firstto':'First to {n}','ui.paused':'Paused','ui.resume':'Resume','ui.quit':'Quit to menu',
 'ui.victory':'Victory','ui.defeat':'Defeat','ui.draw':'Draw','ui.player':'Player','ui.kills':'Kills','ui.deaths':'Deaths','ui.again':'Play again','ui.next':'Next round','ui.menu':'Main menu',
@@ -69,7 +70,7 @@ const EN={'ui.subtitle':'arena shooter','ui.mode':'Mode','ui.map':'Map','ui.bots
 'w.ar':'Assault Rifle','w.smg':'SMG','w.sg':'Shotgun','w.sr':'Sniper Rifle','w.rl':'Rocket Launcher','w.pi':'Pistol','w.kn':'Knife'};
 const RU={'ui.subtitle':'аренный шутер','ui.mode':'Режим','ui.map':'Карта','ui.bots':'Боты','ui.botdiff':'Сложность ботов','ui.primary':'Основное','ui.secondary':'Пистолет','ui.melee':'Ближний бой',
 'ui.tab.play':'Игра','ui.tab.loadout':'Арсенал','ui.tab.settings':'Настройки','ui.match':'Матч','ui.go':'В бой','ui.clickhint':'Кликните по экрану, чтобы захватить мышь.',
-'ui.dmg':'Урон','ui.rate':'Темп','ui.range':'Дальн.','ui.ctrl':'Управление и звук','ui.sens':'Чувствительность','ui.fov':'Поле зрения','ui.vol':'Громкость','ui.lang':'Язык','ui.size':'Игроки','ui.blue':'Синие','ui.red':'Красные','ui.fighters':'Бойцы','ui.you':'Вы','ui.vs':'против','ui.addhint':'Свободные места занимают боты.',
+'ui.dmg':'Урон','ui.rate':'Темп','ui.range':'Дальн.','ui.ctrl':'Управление и звук','ui.sens':'Чувствительность','ui.fov':'Поле зрения','ui.vol':'Громкость','ui.lang':'Язык','ui.online':'Играть по сети','ui.size':'Игроки','ui.blue':'Синие','ui.red':'Красные','ui.fighters':'Бойцы','ui.you':'Вы','ui.vs':'против','ui.addhint':'Свободные места занимают боты.',
 'ui.k.move':'бег','ui.k.sprint':'спринт','ui.k.jump':'прыжок','ui.k.slide':'подкат','ui.k.reload':'перезарядка','ui.k.weapons':'оружие','ui.k.pause':'пауза',
 'ui.reloading':'Перезарядка','ui.round':'Раунд {n}','ui.firstto':'До {n} убийств','ui.paused':'Пауза','ui.resume':'Продолжить','ui.quit':'Выйти в меню',
 'ui.victory':'Победа','ui.defeat':'Поражение','ui.draw':'Ничья','ui.player':'Игрок','ui.kills':'Убийства','ui.deaths':'Смерти','ui.again':'Ещё матч','ui.next':'Следующий раунд','ui.menu':'Главное меню',
@@ -125,7 +126,7 @@ function menuHTML(){
  <nav class="tabs">${['play','loadout','settings'].map(t=>`<button class="tab${t===tab?' on':''}" data-tab="${t}">${T('ui.tab.'+t)}</button>`).join('')}</nav>${I?`<div class="seg lsw">${I.langs.map(l=>`<button class="${l.id===I.lang?'on':''}" data-lang="${l.id}">${l.short}</button>`).join('')}</div>`:''}</div>
  <div class="body">${tab==='play'?play:tab==='loadout'?loadout:sets}
  <aside class="side"><h3 style="font-size:12px;color:var(--mut);letter-spacing:.18em">${T('ui.match')}</h3>${sum.map(([a,b])=>`<div class="sum"><span>${a}</span><em>${esc(b)}</em></div>`).join('')}
- <button class="play" data-act="start">${T('ui.go')}</button><div class="hint">${T('ui.clickhint')}</div></aside></div>`;
+ <button class="play" data-act="start">${T('ui.go')}</button><button class="btn online" data-act="online">${ICON.globe}${T('ui.online')}</button><div class="hint">${T('ui.clickhint')}</div></aside></div>`;
 }
 const sizeTxt=()=>cfg.mode==='ffa'?String(cfg.players):cfg.mode==='duel'?'1 '+T('ui.vs')+' 1':cfg.teams.a+' '+T('ui.vs')+' '+cfg.teams.b;
 const slots=(n,team,me)=>`<div class="slots">${Array.from({length:n},(_,i)=>`<i class="${team}${me&&!i?' me':''}" title="${me&&!i?T('ui.you'):'Bot'}">${me&&!i?ICON.star:''}</i>`).join('')}</div>`;
@@ -210,6 +211,7 @@ function onClick(e){
  if(d.mode||d.map||d.diff||d.wpn){store.set('match',cfg);renderMenu();return}
  switch(d.act){
   case 'start':start();break;
+  case 'online':emit('online');break;
   case 'resume':show('none');emit('resume');break;
   case 'quit':show('menu');emit('quit');break;
   case 'next-round':show('none');emit('next-round');break;
