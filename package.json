@@ -1,7 +1,7 @@
 {
   "name": "rivals",
   "private": true,
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Browser arena FPS. Sources in src/ are inlined by the build into one index.html (dist/index.html or ./index.html).",
   "scripts": {
     "build": "node tools/build.js",
