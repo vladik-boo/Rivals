@@ -4,8 +4,8 @@
 'use strict';
 const KEY='versus.econ';
 // starter weapons are free; everything else is bought with coins
-const STARTER=['ar','smg','pi','kn'];
-const PRICES={sg:250,mp:250,ax:300,rv:400,sr:600,dm:650,lmg:800,rl:900,as:1100,gl:1300};
+const STARTER=['ar','smg','pi','kn','bandage','frag'];
+const PRICES={cracker:150,smoke:200,medkit:300,trap:350,sg:250,mp:250,ax:300,rv:400,sr:600,dm:650,lmg:800,rl:900,as:1100,gl:1300};
 const ARMOR=[{id:'none',shield:0,price:0},{id:'light',shield:20,price:350},{id:'combat',shield:40,price:900},{id:'heavy',shield:60,price:1800}];
 // coin rewards; scaled by bot difficulty
 const REWARD={kill:10,head:10,streak:15,streakEvery:3,win:60,finish:20};

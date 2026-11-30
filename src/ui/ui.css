@@ -218,3 +218,4 @@ position:fixed;inset:0;z-index:10;pointer-events:none;color:var(--tx);font:500 1
 #ui .earn span svg{width:15px;height:15px}
 @media (max-width:900px){#ui .shopi{width:100%}#ui .hp .sh .bar{width:70px}#ui .coins{margin-left:auto}}
 @media (max-width:900px){#ui .tabs{order:4;width:100%;margin-left:0;flex-wrap:wrap}#ui .tab{flex:1;justify-content:center;padding:10px 8px;min-height:44px}}
+#ui .shopi.gad .shi svg{width:34px;height:34px;color:var(--acc2)}

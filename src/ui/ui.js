@@ -67,7 +67,7 @@ let CAT={
 const SLOTS=[['primary','ui.primary'],['secondary','ui.secondary'],['melee','ui.melee']];
 
 /* ---- strings (registered in I18N when present, English fallback otherwise) ---- */
-const EN={'ui.tab.shop':'Shop','ui.shop.weapons':'Weapons','ui.armor':'Armor','ui.buy':'Buy','ui.owned':'Owned','ui.equip':'Equip','ui.equipped':'Equipped','ui.locked':'Locked','ui.noarmor':'No armor',
+const EN={'ui.gadgets':'Gadgets','ui.tab.shop':'Shop','ui.shop.weapons':'Weapons','ui.armor':'Armor','ui.buy':'Buy','ui.owned':'Owned','ui.equip':'Equip','ui.equipped':'Equipped','ui.locked':'Locked','ui.noarmor':'No armor',
 'ui.shield':'+{n} shield','ui.coins':'Coins','ui.earned':'+{n} coins','ui.earnhint':'Kill +10 · headshot +10 · every 3 kills in a row +15 · win +60 (hard bots ×1.5, easy ×0.6)','ui.need':'{n} more','ui.bought':'Unlocked: {name}','ui.armorhint':'Shield soaks damage before health and refills every life.',
 'arm.none':'No armor','arm.light':'Light vest','arm.combat':'Combat vest','arm.heavy':'Heavy plate',
 'w.dm':'Marksman Rifle','w.lmg':'Machine Gun','w.as':'Auto Shotgun','w.gl':'Grenade Launcher','w.rv':'Revolver','w.mp':'Machine Pistol','w.ax':'Cleaver',
@@ -82,7 +82,7 @@ const EN={'ui.tab.shop':'Shop','ui.shop.weapons':'Weapons','ui.armor':'Armor','u
 'map.plaza':'Plaza','map.plaza.d':'Sunny square with a raised plaza','map.docks':'Docks','map.docks.d':'Shipping containers and lanes','map.temple':'Temple','map.temple.d':'Desert pyramid at sunset','map.range':'Range','map.range.d':'Clean training blocks',
 'diff.easy':'Easy','diff.normal':'Normal','diff.hard':'Hard',
 'w.ar':'Assault Rifle','w.smg':'SMG','w.sg':'Shotgun','w.sr':'Sniper Rifle','w.rl':'Rocket Launcher','w.pi':'Pistol','w.kn':'Knife'};
-const RU={'ui.tab.shop':'Магазин','ui.shop.weapons':'Оружие','ui.armor':'Броня','ui.buy':'Купить','ui.owned':'Куплено','ui.equip':'Взять','ui.equipped':'Выбрано','ui.locked':'Закрыто','ui.noarmor':'Без брони',
+const RU={'ui.gadgets':'Гаджеты','ui.tab.shop':'Магазин','ui.shop.weapons':'Оружие','ui.armor':'Броня','ui.buy':'Купить','ui.owned':'Куплено','ui.equip':'Взять','ui.equipped':'Выбрано','ui.locked':'Закрыто','ui.noarmor':'Без брони',
 'ui.shield':'+{n} щита','ui.coins':'Монеты','ui.earned':'+{n} монет','ui.earnhint':'Убийство +10 · в голову +10 · каждые 3 убийства подряд +15 · победа +60 (сложные боты ×1.5, лёгкие ×0.6)','ui.need':'ещё {n}','ui.bought':'Открыто: {name}','ui.armorhint':'Щит принимает урон раньше здоровья и восстанавливается каждую жизнь.',
 'arm.none':'Без брони','arm.light':'Лёгкий жилет','arm.combat':'Боевой жилет','arm.heavy':'Тяжёлая броня',
 'w.dm':'Марксманская винтовка','w.lmg':'Пулемёт','w.as':'Автодробовик','w.gl':'Гранатомёт','w.rv':'Револьвер','w.mp':'Автопистолет','w.ax':'Тесак',
@@ -166,8 +166,14 @@ function shopHTML(){
  const ws=[...CAT.weapons].sort((a,b)=>(E.owns(a.id)-E.owns(b.id))||(E.price(a.id)-E.price(b.id)));
  return `<div class="col shop"><div class="wallet">${ICON.coin}<b>${E.coins}</b><span>${T('ui.earnhint')}</span></div>
  <div class="sec"><h3>${T('ui.shop.weapons')}</h3><div class="row">${ws.map(wcard).join('')}</div></div>
+ ${gadgetsHTML(E)}
  <div class="sec"><h3>${T('ui.armor')}</h3><div class="hint" style="margin:-4px 0 8px">${T('ui.armorhint')}</div><div class="row">${E.ARMOR.map(acard).join('')}</div></div></div>`;
 }
+/* gadgets come from window.GADGETS.list [{id,name,price,charges,icon}] (gadgets thread); shown only when present */
+function gadgetsHTML(E){const G=window.GADGETS;if(!G||!Array.isArray(G.list)||!G.list.length)return '';
+ const gn=g=>I&&I.has('g.'+g.id)?T('g.'+g.id):(g.name||g.id);
+ return `<div class="sec"><h3>${T('ui.gadgets')}</h3><div class="row">${G.list.map(g=>{const own=E.owns(g.id);return `<div class="card shopi gad${own?' own':''}${justBought===g.id?' just':''}" data-item="${esc(g.id)}"><i class="shi">${g.icon&&/^<svg/.test(g.icon)?g.icon:ICON.star}</i><div class="info"><b>${esc(gn(g))}</b><span>${g.charges?'×'+(g.charges|0):''}</span></div>
+ <div class="act">${own?`<button class="btn eq" disabled>${T('ui.owned')}</button>`:priceBtn(g.id)}</div></div>`}).join('')}</div></div>`}
 const sizeTxt=()=>cfg.mode==='ffa'?String(cfg.players):cfg.mode==='duel'?'1 '+T('ui.vs')+' 1':cfg.teams.a+' '+T('ui.vs')+' '+cfg.teams.b;
 const slots=(n,team,me)=>`<div class="slots">${Array.from({length:n},(_,i)=>`<i class="${team}${me&&!i?' me':''}" title="${me&&!i?T('ui.you'):'Bot'}">${me&&!i?ICON.star:''}</i>`).join('')}</div>`;
 const pm=(k,v,lo,hi)=>`<div class="pm"><button data-sz="${k}-" aria-label="−" ${v<=lo?'disabled':''}>−</button><b>${v}</b><button data-sz="${k}+" aria-label="+" ${v>=hi?'disabled':''}>+</button></div>`;
