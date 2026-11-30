@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>Материалы</title>
+<style>body{margin:0;background:#111;color:#fff;font:600 13px system-ui;overflow:hidden}canvas{display:block}
+.l{position:absolute;padding:3px 8px;background:#0008;border-radius:6px}</style>
+<canvas id="c"></canvas><script src="textures.js"></script><script>
+// Standalone material preview: each material on a rounded box, lit by TEX sky. ?flat shows raw albedo/normal maps.
+const cv=document.getElementById('c'),gl=cv.getContext('webgl2'),W=innerWidth,Hh=innerHeight;cv.width=W;cv.height=Hh;
+const names=Object.keys(TEX.MAT),cols=Math.ceil(Math.sqrt(names.length*W/Hh)),rows=Math.ceil(names.length/cols),tw=W/cols|0,th=Hh/rows|0;
+const fs=`#version 300 es
+precision highp float;uniform sampler2D A,B;uniform vec4 R;uniform vec3 tint,sun;uniform float metal,scale,flat_;out vec4 o;
+${TEX.GLSL}
+mat3 rot;float box(vec3 p){p=rot*p;vec3 q=abs(p)-vec3(.75);return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-.08;}
+void main(){vec2 uv=(gl_FragCoord.xy-R.xy)/R.zw*2.-1.;uv.x*=R.z/R.w;
+ if(flat_>.5){vec2 t=(gl_FragCoord.xy-R.xy)/R.zw;o=t.x<.5?vec4(texture(A,t*vec2(2,1)).rgb,1):vec4(texture(B,t*vec2(2,1)-vec2(1,0)).rgb,1);return;}
+ float a=.65,b=.35;rot=mat3(cos(a),0,sin(a),0,1,0,-sin(a),0,cos(a))*mat3(1,0,0,0,cos(b),-sin(b),0,sin(b),cos(b));
+ vec3 ro=vec3(0,.3,3.3),rd=normalize(vec3(uv,-1.9));float t=0.,d;
+ for(int i=0;i<80;i++){d=box(ro+rd*t);if(d<.001||t>8.)break;t+=d;}
+ if(t>8.){o=vec4(sky(normalize(rd+vec3(0,.35,0)),sun),1);return;}
+ vec3 p=ro+rd*t;vec2 e=vec2(.001,0);vec3 n=normalize(vec3(box(p+e.xyy)-box(p-e.xyy),box(p+e.yxy)-box(p-e.yxy),box(p+e.yyx)-box(p-e.yyx)));
+ vec3 q=rot*p,nl=rot*n,tp=q*scale*4.;
+ vec4 al=triTex(A,tp,nl);vec3 nn=transpose(rot)*triNrm(B,tp,nl);
+ float r=al.a,df=max(dot(nn,sun),0.);vec3 c=al.rgb*tint,amb=mix(vec3(.32,.33,.36),vec3(.55,.66,.85),nn.y*.5+.5);
+ vec3 h=normalize(sun-rd),env=sky(reflect(rd,nn),sun);float fr=mix(.04,1.,metal)+(1.-mix(.04,1.,metal))*pow(1.-max(dot(-rd,nn),0.),5.)*(1.-r);
+ vec3 col=c*(1.-metal)*(df*vec3(1.,.95,.85)*1.1+amb*.75)+env*fr*mix(vec3(1),c,metal)*(1.-r*.75)+pow(max(dot(nn,h),0.),mix(300.,10.,r))*(1.-r)*1.5*mix(vec3(1),c,metal)*df;
+ o=vec4(pow(col/(1.+col*.25),vec3(.95)),1);}`;
+const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);gl.getShaderParameter(x,gl.COMPILE_STATUS)||console.error(gl.getShaderInfoLog(x));return x};
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
+void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0,1);}`));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+const t0=performance.now(),T=TEX.loadAll(gl,256),gen=performance.now()-t0,U=n=>gl.getUniformLocation(pr,n),flat=location.search.includes('flat');
+gl.uniform1i(U('A'),0);gl.uniform1i(U('B'),1);gl.uniform3fv(U('sun'),TEX.sunDir);gl.uniform1f(U('flat_'),+flat);gl.enable(gl.SCISSOR_TEST);
+names.forEach((n,i)=>{const m=TEX.MAT[n],x=i%cols*tw,y=Hh-(1+(i/cols|0))*th;
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[m.tex].albedo);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,T[m.tex].normal);
+ gl.viewport(x,y,tw,th);gl.scissor(x,y,tw-2,th-2);gl.uniform4f(U('R'),x,y,tw,th);gl.uniform3fv(U('tint'),m.tint);gl.uniform1f(U('metal'),m.metal);gl.uniform1f(U('scale'),m.scale);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ const l=document.createElement('div');l.className='l';l.textContent=n;l.style.left=x+8+'px';l.style.top=(i/cols|0)*th+8+'px';document.body.append(l);});
+document.title='ready '+gen.toFixed(0)+'ms';
+</script>
