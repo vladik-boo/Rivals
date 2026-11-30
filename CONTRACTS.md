@@ -29,5 +29,10 @@ Single-file game. `node tools/build.js` → `index.html` (repo root, committed, 
   `{moveX,moveZ,sprint,jump,crouch,yaw,pitch,fire,reload,weapon}`; core applies cmd with the same physics as the player.
   `world.los(a,b)`; events `sys.onDamage(victim,attacker)`, `sys.onNoise(pos,r)`.
 - **UI**: see `src/ui/README.md`.
+- **Versions & updates** (`src/update`): the build defines `BUILD={version,build,date,releases}` (semver from `package.json`,
+  EN/RU notes from `CHANGELOG.md`, `build` = hash of the sources) and writes the same object to `version.json`.
+  `UPDATER`: `version`, `build`, `check()`, `showNotes()`, `apply()`; polls `version.json` (http(s) only) and shows the banner.
+  Language from `I18N.lang` / `I18N.on('change')`, falling back to localStorage `versus.lang`. Every release: bump
+  `package.json` version + new top section in `CHANGELOG.md` (`### en` and `### ru`); CI then tags `vX.Y.Z` and creates the GitHub release.
 - **Test hook** (CI thread): `window.__game` = `{ready,version,maps(),weapons(),start(mapId,{bots,mode,weapon}),state(),input{move,look,fire,jump,reload,switchWeapon},step(ms)}`.
   `?test=1` disables audio and pointer lock.

@@ -1,0 +1,35 @@
+/* update banner, release notes, after-update toast */
+#upd{--a:#ff4d3d;--a2:#ffb02e;font:500 14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f3f5fa}
+#upd button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:7px 14px;font-weight:800;color:#fff}
+#upd .u-go{background:linear-gradient(90deg,var(--a),var(--a2));box-shadow:0 4px 16px rgba(255,77,61,.35)}
+#upd .u-ghost{background:rgba(255,255,255,.1)}
+#upd .u-x{background:none;color:#9aa3b5;font-size:20px;padding:2px 8px}
+#upd .u-x:hover{color:#fff}
+#upd .u-bar,#upd .u-toast{position:fixed;left:50%;transform:translate(-50%,-140%);z-index:60;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;
+ background:rgba(12,14,22,.92);border:1px solid rgba(255,255,255,.14);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45);backdrop-filter:blur(8px);transition:transform .35s,opacity .35s;white-space:nowrap;max-width:calc(100vw - 24px)}
+#upd .u-bar{top:10px}#upd .u-toast{top:10px;z-index:61}
+#upd .u-bar.on,#upd .u-toast.on{transform:translate(-50%,0)}
+#upd.play .u-bar.on{top:56px;opacity:.75;transform:translate(-50%,0) scale(.85)}
+#upd .u-bar b{cursor:pointer}
+#upd .u-dot{width:9px;height:9px;border-radius:50%;background:#3ee08f;box-shadow:0 0 0 0 rgba(62,224,143,.7);animation:u-p 1.6s infinite}
+@keyframes u-p{70%{box-shadow:0 0 0 9px rgba(62,224,143,0)}100%{box-shadow:0 0 0 0 rgba(62,224,143,0)}}
+#upd .u-tag{position:fixed;left:12px;bottom:10px;z-index:55;background:rgba(12,14,22,.55);color:#c9d0de;font-size:12px;font-weight:700;padding:5px 10px;display:none}
+#upd .u-tag:hover{color:#fff;background:rgba(12,14,22,.85)}
+#upd .u-tag.on{display:block}
+#upd .u-modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(5,6,10,.6);backdrop-filter:blur(4px)}
+#upd .u-modal.on{display:flex}
+#upd .u-pn{position:relative;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:rgba(14,16,26,.97);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:22px 24px;box-shadow:0 20px 70px rgba(0,0,0,.6)}
+#upd .u-pn>.u-x{position:absolute;right:10px;top:8px}
+#upd h2{margin:0 0 4px;font-size:22px;font-weight:900;font-style:italic;text-transform:uppercase;background:linear-gradient(90deg,var(--a),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#upd .u-sub{margin:0 0 8px;color:#3ee08f;font-weight:700}
+#upd .u-fix{margin:0 0 8px;color:#c9d0de}
+#upd .u-list{overflow:auto;margin:6px -6px 14px 0;padding-right:6px}
+#upd section{padding:10px 12px;border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.04)}
+#upd section.new{background:linear-gradient(160deg,rgba(255,77,61,.18),rgba(255,77,61,.03));border:1px solid rgba(255,77,61,.35)}
+#upd h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+#upd h3 small{color:#9aa3b5;font-weight:500}
+#upd h3 em,#upd h3 i{font-style:normal;font-size:10px;text-transform:uppercase;letter-spacing:.1em;padding:2px 7px;border-radius:6px;background:var(--a)}
+#upd h3 i{background:rgba(255,255,255,.14)}
+#upd ul{margin:0;padding-left:18px;color:#dfe4ee}
+#upd li{margin:3px 0}
+#upd .u-btns{display:flex;gap:10px;justify-content:flex-end}

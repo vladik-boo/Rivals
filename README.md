@@ -18,6 +18,7 @@ A fast arena shooter that runs in your browser. Everything (3D engine, textures,
 | ⚙️ CI runs | https://github.com/vladik-boo/Rivals/actions/workflows/ci.yml |
 | 📄 Module contracts | [CONTRACTS.md](CONTRACTS.md) |
 | 🧪 Testing & deploy | [TESTING.md](TESTING.md) |
+| 📝 Release notes (EN/RU) | [CHANGELOG.md](CHANGELOG.md) · [Releases](https://github.com/vladik-boo/Rivals/releases) |
 
 ## What's in it
 

@@ -1,7 +1,7 @@
 // test hook
 const TEST=/[?&]test=1/.test(location.search);
 let fpsA=60,lastStepRender=0;
-window.__game={ready:true,version:'0.1.0',
+window.__game={ready:true,version:typeof BUILD!=='undefined'?BUILD.version:'0.0.0',build:typeof BUILD!=='undefined'?BUILD.build:'',
  maps:()=>MAPID.slice(),weapons:()=>Object.keys(W),
  start(mapId,o={}){const mi=typeof mapId==='number'?mapId:MAPID.indexOf(mapId)>=0?MAPID.indexOf(mapId):(+mapId||0);OPT.map=mi;OPT.mode=o.mode!==undefined?o.mode:2;if(o.weapon&&GUNS.includes(o.weapon))OPT.gun=GUNS.indexOf(o.weapon);if(o.bots!==undefined)MODES[2].ffa=1+o.bots;startMatch();return true},
  state(){const sc=G.state==='menu'?'menu':G.state==='end'?'over':G.paused?'paused':'playing';return{scene:sc,map:MAP?MAPID[MAP.id]:null,weapon:P?P.ws[P.wi]:null,hp:P?P.hp:0,ammo:P?P.ammo[P.wi]:0,kills:P?P.k:0,deaths:P?P.d:0,fps:Math.round(fpsA),round:G.round,score:[G.sa,G.sb],
