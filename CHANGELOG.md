@@ -11,8 +11,10 @@ Keep the empty `## Unreleased` template at the top.
 ## Unreleased
 
 ### en
+- After you die you watch the match through another player's eyes; switch between players with ◀ ▶ (or arrows, Q/E, mouse click)
 
 ### ru
+- После смерти вы смотрите матч глазами другого игрока; переключайтесь между игроками кнопками ◀ ▶ (или стрелками, Q/E, кликом мыши)
 
 ## 0.3.0 — 2026-11-30
 

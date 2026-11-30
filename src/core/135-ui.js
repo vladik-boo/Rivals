@@ -23,9 +23,9 @@ function uiInit(){
  $('menu').style.display='none';UIX.showMenu();
 }
 function uiHud(){
- if(!UIX||G.state!=='play'||!P)return;const h=UIX.hud,w=W[P.ws[P.wi]];
- if(uiW!==P.ws[P.wi]){uiW=P.ws[P.wi];h.setWeapon(uiW);h.setMagSize(w.mag||0)}
- h.setHealth(P.hp,100);if(w.melee)h.setAmmo(null);else h.setAmmo(P.ammo[P.wi],'∞');h.setReloading(P.rl>0);
+ if(!UIX||G.state!=='play'||!P)return;const h=UIX.hud,V=SPEC&&SPEC.alive?SPEC:P,w=W[V.ws[V.wi]];
+ if(uiW!==V.ws[V.wi]){uiW=V.ws[V.wi];h.setWeapon(uiW);h.setMagSize(w.mag||0)}
+ h.setHealth(V.hp,100);if(w.melee)h.setAmmo(null);else h.setAmmo(V.ammo[V.wi],'∞');h.setReloading(V.rl>0);
  let sp=w.melee?0:(P.ads?w.ads:w.sp);if(!P.ground)sp=sp*1.5+.01;if(!P.ads)sp+=hyp(P.vel[0],P.vel[2])*.0012;h.setCrosshairSpread(sp*12);
  h.setCrosshairVisible(P.alive&&!(w.scope&&P.at>.3));
  if(isRounds()){h.setScore(G.sa,G.sb);h.setTimer(G.rs==='live'?max(0,120-G.rtime):G.rt)}

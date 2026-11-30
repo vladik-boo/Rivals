@@ -36,6 +36,7 @@ function render(dt){
  fov*=TCH.fovK;
  if(G.state==='play'&&P){
   if(P.alive){ey=eye(P);yaw=P.yaw;pitch=P.pitch;const w=W[P.ws[P.wi]];P.at+=((P.ads?1:0)-P.at)*min(1,dt*14);fov=fov/(1+(w.zoom?w.zoom-1:0)*P.at);P.bob+=hyp(P.vel[0],P.vel[2])*dt*1.5}
+  else if(SPEC&&SPEC.alive){ey=eye(SPEC);yaw=SPEC.yaw;pitch=SPEC.pitch}
   else{const k=P.killer&&P.killer!==P&&P.killer.alive?P.killer:null;ey=[P.pos[0],P.pos[1]+2.6+min(P.dead,1)*1.5,P.pos[2]];const tg=k?add(k.pos,[0,1.2,0]):[P.pos[0]+.01,P.pos[1],P.pos[2]-.01];const v=sub(tg,ey);yaw=atan2(-v[0],-v[2]);pitch=atan2(v[1],hyp(v[0],v[2]))}
  }else{G.orbit+=dt*.06;const R=max(MAP.W,MAP.D)*.48;ey=[cos(G.orbit)*R,16,sin(G.orbit)*R];const v=sub([0,1,0],ey);yaw=atan2(-v[0],-v[2]);pitch=atan2(v[1],hyp(v[0],v[2]))}
  if(GA&&GA.setListener)try{const f=fwdOf(yaw,pitch);GA.setListener({x:ey[0],y:ey[1],z:ey[2]},{x:f[0],y:f[1],z:f[2]})}catch(e){}
@@ -61,7 +62,7 @@ function render(dt){
  for(const g of MAP.groups){const t=g.tex&&TXS[g.tex];gl.bindTexture(gl.TEXTURE_2D,t||null);gl.uniform1f(U.uTx,t?1:0);gl.uniform1f(U.uSc,g.scale);gl.bindVertexArray(g.vao.v);gl.drawArrays(gl.TRIANGLES,0,g.vao.n)}
  gl.uniform1f(U.uTx,0);gl.activeTexture(gl.TEXTURE0);
  gl.bindVertexArray(CUBE.v);
- if(G.state!=='menu'){for(const e of ents)if(e!==P||!P.alive?e!==P||!P.alive:false)drawChar(e,false);if(!P.alive)drawChar(P,false);}
+ if(G.state!=='menu'){for(const e of ents)if(e!==P&&e!==SPEC)drawChar(e,false);if(!P.alive)drawChar(P,false);}
  for(const r of rockets){const d=nrm(r.v);cube(beam(r.p,sub(r.p,scl(d,.7)),.16),[.35,.42,.25]);cube(M(T(...r.p),S(.12,.12,.12)),[1,.5,.2],1)}
  for(const q of parts){const s=q.s*clamp(q.t/q.l*1.5,0,1);cube(M(T(...q.p),S(s,s,s)),q.c,q.e)}
  for(const t of tracers)cube(beam(t.a,t.b,.025),[1,.9,.55],1);
@@ -75,6 +76,8 @@ function render(dt){
    if(w.lh)cube(M(gm,T(-.01,-.035,w.lh),S(.09,.08,.11)),P.skin),cube(M(gm,T(-.06,-.08,w.lh+.2),RY(-.25),S(.1,.1,.34)),P.col);
    else if(!w.melee)cube(M(gm,T(-.04,-.11,0),S(.085,.09,.11)),P.skin);
    drawGun(gm,P.ws[P.wi],P,true)}}
- else $('scope').style.display='none';
+ else{$('scope').style.display='none';
+  if(SPEC&&SPEC.alive&&G.state==='play'){gl.clear(gl.DEPTH_BUFFER_BIT);const wk=SPEC.ws[SPEC.wi],gm=M(cam,T(.22,-.22,-.4),RX(SPEC.kick*2),S(.8,.8,.8));SPEC.mzw=xf(gm,[0,.04,W[wk].mz]);
+   cube(M(gm,T(0,-.1,-.02),S(.085,.09,.11)),SPEC.skin);cube(M(gm,T(.02,-.14,.16),S(.1,.1,.28)),SPEC.col);drawGun(gm,wk,SPEC,true)}}
 }
 
