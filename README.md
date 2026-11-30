@@ -39,6 +39,8 @@ A fast arena shooter that runs in your browser. Everything (3D engine, textures,
 | C | Crouch (slide while sprinting) |
 | R | Reload |
 | 1 / 2 / 3 | Switch weapon |
+| 4 – 9 | Gadgets: bandage, medkit, frag, firecracker, smoke, snare trap (hold to aim the throw, release to throw) |
+| G / T | Use the selected gadget / select the next one |
 | Tab | Scoreboard |
 | Esc | Pause |
 

@@ -13,7 +13,7 @@ function botUpdate(b,dt){
  const D=DIFF[OPT.diff],w=W[b.ws[b.wi]],frz=G.rs==='pre';b.wj=0;
  b.tk-=dt;
  if(b.tk<=0){b.tk=.16+rnd()*.12;let best=null,bs=1e9;const be=eye(b);
-  for(const o of ents){if(o===b||!o.alive||!enemy(b,o))continue;const c=[o.pos[0],o.pos[1]+o.h-.4,o.pos[2]],v=sub(c,be),d=len(v);if(d>95)continue;let s=d*(o===b.aggro?.5:1);if(s<bs&&!rayWorld(be,scl(v,1/d),d)){bs=s;best=o}}
+  for(const o of ents){if(o===b||!o.alive||!enemy(b,o))continue;const c=[o.pos[0],o.pos[1]+o.h-.4,o.pos[2]],v=sub(c,be),d=len(v);if(d>95)continue;let s=d*(o===b.aggro?.5:1);if(s<bs&&!rayWorld(be,scl(v,1/d),d)&&!smokeBlocks(be,c)){bs=s;best=o}}
   if(best!==b.tgt){b.tgt=best;if(best)b.react=D.react*(.7+rnd()*.6)}
   if(best){b.ls=best.pos.slice();b.lst=0}}
  b.lst+=dt;if(b.tgt&&!b.tgt.alive)b.tgt=null;
@@ -51,7 +51,7 @@ function botsInit(){
    return p.length?p.map(q=>{const f=q.h-h>.62?1:0;h=q.h;return[q.x,q.h,q.z,f]}):null},
   random:r=>{const N=MAP.nav;for(let i=0;i<200;i++){const c=(r()*N.nx*N.nz)|0;if(N.h[c]<1.5)return[N.ox+c%N.nx+.5,N.h[c],N.oz+((c/N.nx)|0)+.5]}return[0,0,0]}};
  BS=BOTS.create({nav,map:{cover:MAP.cover,patrol:MAP.patrol},weapons:W,
-  world:{los:(a,b)=>{const v=sub(b,a),d=len(v);return d<1e-3||!rayWorld(a,scl(v,1/d),d)}},
+  world:{los:gdLos},
   difficulty:['easy','normal','hard'][OPT.diff]||'normal',seed:(rnd()*1e9)|0});
  ents.forEach((e,i)=>{if(e.bot)BS.add({id:i,team:e.team})});
 }
@@ -63,7 +63,7 @@ function botsUpdate(dt){
  ents.forEach((b,i)=>{if(!b.bot||!b.alive)return;const c=cm.get(i);if(!c)return;
   if(c.weapon){const k=b.ws.indexOf(c.weapon);if(k>=0)switchW(b,k)}
   if(c.reload)reload(b);
-  b.yaw=c.yaw;b.pitch=c.pitch;
+  b.yaw=c.yaw+gdJit(b,0);b.pitch=c.pitch+gdJit(b,1);
   const sp=c.crouch?3.6:c.sprint?9.6:7.2,wish=frz?[0,0]:[c.moveX*sp,c.moveZ*sp];
   if(c.fire&&!frz)tryFire(b);
   phys(b,dt,wish,!frz&&c.jump,c.crouch);

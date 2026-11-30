@@ -67,6 +67,7 @@ function render(dt){
  for(const q of parts){const s=q.s*clamp(q.t/q.l*1.5,0,1);cube(M(T(...q.p),S(s,s,s)),q.c,q.e)}
  for(const t of tracers)cube(beam(t.a,t.b,.025),[1,.9,.55],1);
  for(const d of decals)cube(d,[.12,.12,.13]);
+ gadgetsDraw(vp,cam,ey);
  // viewmodel
  if(G.state==='play'&&P&&P.alive){const w=W[P.ws[P.wi]];
   const scoped=w.scope&&P.at>.85;$('scope').style.display=scoped?'block':'none';

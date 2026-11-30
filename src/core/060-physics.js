@@ -13,6 +13,7 @@ function moveEnt(e,dt){
  for(const b of MAP.col){if(!overl(e,b))continue;if(py+e.h<=b.a[1]+.05&&e.vel[1]>0){e.pos[1]=b.a[1]-e.h-1e-4;e.vel[1]=0}else{e.pos[1]=b.b[1];if(e.vel[1]<-9&&!was)e.land=1;e.vel[1]=0;e.ground=true}}
 }
 function phys(e,dt,wish,jump,crouch){
+ if(e.root>0){wish=[0,0];jump=false}else if(e.stun>0)wish=[wish[0]*.6,wish[1]*.6]; // gadgets: snare trap roots, firecracker slows
  const th=e.slide>0?1.0:crouch?1.25:1.8;if(th>e.h&&blockedAt(e,e.pos[1]+.05)){}else e.h+=(th-e.h)*min(1,dt*12);
  // jump buffer (a tap just before landing still jumps) + coyote time (just after leaving a ledge)
  if(jump&&!e.jw)e.jb=.2;e.jw=jump;e.jb=(e.jb||0)-dt;e.coy=e.ground?.1:(e.coy||0)-dt;
