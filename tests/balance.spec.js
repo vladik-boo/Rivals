@@ -78,3 +78,21 @@ test('no self-damage (rocket jump boosts but does not hurt) and no team damage',
   expect(r.mateHp).toBe(100);
   expect(errors).toEqual([]);
 });
+
+test('team sizes picked in the menu are used in the match (2 vs 4, and 12-player FFA)', async ({ page }) => {
+  const errors = await openGame(page);
+  await waitReady(page);
+  const count = async (cfg) => {
+    await page.evaluate((c) => localStorage.setItem('ui.match', JSON.stringify(c)), cfg);
+    await page.reload();
+    await waitReady(page);
+    await page.locator('#ui [data-act=start]').click();
+    return page.evaluate(() => { window.__game.step(100); const s = window.__game.state(); return { a: s.bots.filter((b) => b.team === 0).length + 1, b: s.bots.filter((b) => b.team === 1).length, n: s.bots.length + 1 }; });
+  };
+  const base = { map: 'plaza', difficulty: 'normal', loadout: { primary: 'ar', secondary: 'pi', melee: 'kn' } };
+  const t = await count({ ...base, mode: 'teams', teams: { a: 2, b: 4 }, players: 8 });
+  expect({ a: t.a, b: t.b }).toEqual({ a: 2, b: 4 });
+  const f = await count({ ...base, mode: 'ffa', teams: { a: 3, b: 3 }, players: 12 });
+  expect(f.n).toBe(12);
+  expect(errors).toEqual([]);
+});
