@@ -11,6 +11,12 @@ Keep the empty `## Unreleased` template at the top.
 ## Unreleased
 
 ### en
+
+### ru
+
+## 0.4.1 — 2026-11-30
+
+### en
 - Gadgets: bandage (+30 HP), medkit (full heal), frag grenade, firecracker (stuns: shaky aim, slower, ringing), smoke bomb (blocks sight, bots too) and snare trap (holds an enemy in place). Keys 4-9 or G, hold to see the throw arc, release to throw; a gadget button on touch screens
 - Bandage and frag are free; buy the medkit, firecracker, smoke and trap in the Shop. Charges refill every life, each gadget has a cooldown. Bots use gadgets too
 
