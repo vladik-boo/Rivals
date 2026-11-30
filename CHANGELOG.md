@@ -8,7 +8,13 @@ commit. After the next green deploy, CI turns `Unreleased` into the next version
 `## Unreleased (minor)` for a minor bump), commits it, deploys, tags it and creates the GitHub release.
 Keep the empty `## Unreleased` template at the top.
 
-## Unreleased (minor)
+## Unreleased
+
+### en
+
+### ru
+
+## 0.4.0 — 2026-11-30
 
 ### en
 - Coins: earn them for kills (+10), headshots (+10 more), every 3 kills in a row (+15) and at match end (+60 for a win); harder bots pay more
