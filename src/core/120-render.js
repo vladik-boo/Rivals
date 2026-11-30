@@ -12,6 +12,8 @@ function drawChar(e,shadow){
  const co=1.8-e.h,hh=.8-co,hs=hyp(e.vel[0],e.vel[2]);
  let y=e.pos[1];let base=M(T(e.pos[0],y,e.pos[2]),RY(e.yaw));
  if(!e.alive){const f=min(1,e.dead/.4);base=M(T(e.pos[0],y-max(0,e.dead-2)*1.2,e.pos[2]),RY(e.yaw),RX(f*1.45))}
+ if(typeof ANIM!=='undefined'){const wk=e.ws[e.wi],R=ANIM.pose(e,W[wk]),C={col:e.col,skin:e.skin,hair:e.hair,pants:[.17,.19,.26],dark:[.12,.12,.14]};
+  for(const q of R.parts)cube(mul(base,q[0]),C[q[1]]);const gm=mul(base,R.gun);drawGun(gm,wk,e,false);e.mzw=xf(gm,[0,.04,W[wk].mz]);return}
  const sw=e.ground&&e.alive?sin(e.walk)*.7*min(1,hs/6):0,pants=[.17,.19,.26];
  for(const s of[-1,1])cube(M(base,T(s*.15,hh,0),RX(s*sw+(co>.2?.5:0)),T(0,-hh/2,0),S(.22,hh,.26)),pants);
  cube(M(base,T(0,hh+.34,0),S(.62,.68,.34)),e.col);

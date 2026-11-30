@@ -36,5 +36,5 @@ function playerUpdate(dt){
 function entTimers(e,dt){e.cd-=dt;e.flash-=dt;e.swing-=dt;e.swap-=dt;e.lastDmg+=dt;e.kick*=Math.exp(-dt*12);
  if(e.rl>0){e.rl-=dt;if(e.rl<=0){e.rl=0;e.ammo[e.wi]=W[e.ws[e.wi]].mag}}
  if(e.alive&&e.lastDmg>5&&e.hp<100)e.hp=min(100,e.hp+dt*14);
- e.walk+=hyp(e.vel[0],e.vel[2])*dt*1.7;if(!e.alive)e.dead+=dt}
+ e.walk+=hyp(e.vel[0],e.vel[2])*dt*1.7;if(typeof ANIM!=='undefined')ANIM.tick(e,W[e.ws[e.wi]],dt);if(!e.alive)e.dead+=dt}
 
