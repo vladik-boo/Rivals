@@ -1,0 +1,18 @@
+{
+  "name": "rivals",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Browser arena FPS. Sources in src/ are inlined by the build into one index.html (dist/index.html or ./index.html).",
+  "scripts": {
+    "build": "echo 'no build step yet (core thread adds scripts/build.js)'",
+    "test:unit": "node --test",
+    "test:e2e": "playwright test",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:headed": "playwright test --headed",
+    "serve": "node scripts/serve.js",
+    "build:site": "bash scripts/build-site.sh"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
