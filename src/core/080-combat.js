@@ -45,7 +45,7 @@ function kill(e,by,wk,head){e.alive=false;e.dead=0;e.d++;e.resp=3;if(by&&by!==e)
  burst([e.pos[0],e.pos[1]+1,e.pos[2]],18,e.col,6,.14,.8);
  feed.unshift({a:by?by.name:'',ac:by?by.col:null,w:wk?W[wk].n:'',v:e.name,vc:e.col,h:head,t:5});if(feed.length>5)feed.pop();renderFeed();
  if(UIX){const tm=x=>!x?'':isRounds()?(x.team?'b':'a'):(x===P?'a':'b');UIX.hud.killFeed({killer:by&&by!==e?by.name:'',victim:e.name,weapon:wk||'ar',headshot:!!head,killerTeam:tm(by),victimTeam:tm(e),killerIsMe:by===P,victimIsMe:e===P});if(by===P&&e!==P)UIX.hud.hit(true)}
- if(by===P&&e!==P){G.hmk=1;G.hm=1;snd('kill');showMsg('','Eliminated '+e.name+(head?' (headshot)':''),1.5)}
- if(e===P){P.killer=by;showMsg('','Eliminated by '+(by&&by!==P?by.name:'the world'),3)}
+ if(by===P&&e!==P){G.hmk=1;G.hm=1;snd('kill');showMsg('',tr(head?'c.elimHead':'c.elim',{name:e.name}),1.5)}
+ if(e===P){P.killer=by;showMsg('',tr('c.elimBy',{name:by&&by!==P?by.name:tr('c.world')}),3)}
 }
 

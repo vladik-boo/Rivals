@@ -13,10 +13,10 @@ function update(dt){
  let fc=0;for(const f of feed)if((f.t-=dt)<=0)fc=1;if(fc){feed=feed.filter(f=>f.t>0);renderFeed()}
  // rules
  if(isRounds()){
-  if(G.rs==='pre'){G.rt-=dt;if(G.rt<=0){G.rs='live';showMsg('FIGHT!','',1);snd('go')}}
+  if(G.rs==='pre'){G.rt-=dt;if(G.rt<=0){G.rs='live';showMsg(tr('c.fight'),'',1);snd('go')}}
   else if(G.rs==='live'){G.rtime+=dt;const a=ents.filter(e=>e.alive&&e.team===0).length,b=ents.filter(e=>e.alive&&e.team===1).length;
    let win=-1;if(!a||!b)win=a?0:1;else if(G.rtime>120){const ha=ents.filter(e=>e.team===0).reduce((s,e)=>s+(e.alive?e.hp:0),0),hb=ents.filter(e=>e.team===1).reduce((s,e)=>s+(e.alive?e.hp:0),0);win=ha>=hb?0:1}
-   if(win>=0){if(win)G.sb++;else G.sa++;G.rs='post';G.rt=3;showMsg(win?'RED WINS THE ROUND':'BLUE WINS THE ROUND','Blue '+G.sa+' : '+G.sb+' Red',3)}}
+   if(win>=0){if(win)G.sb++;else G.sa++;G.rs='post';G.rt=3;showMsg(tr(win?'c.redRound':'c.blueRound'),tr('c.score',{a:G.sa,b:G.sb}),3)}}
   else if(G.rs==='post'){G.rt-=dt;if(G.rt<=0){if(G.sa>=G.goal||G.sb>=G.goal)endMatch(G.sa>G.sb);else{G.round++;startRound()}}}
  }else{
   for(const e of ents)if(!e.alive){e.resp-=dt;if(e.resp<=0)spawn(e,pickSpawn(e))}

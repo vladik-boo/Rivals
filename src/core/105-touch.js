@@ -34,8 +34,9 @@ body.touch #hp{left:66px;top:12px;bottom:auto}body.touch #am{left:66px;right:aut
 #tc .p{width:44px;height:44px;left:12px;top:12px;border-radius:10px}`;
  document.head.appendChild(st);
  el=document.createElement('div');el.id='tc';
- el.innerHTML='<div class="jh">MOVE</div><div class="jb"><div class="jk"></div></div><button class="f" data-b="fire">FIRE</button><button class="a" data-b="aim">AIM</button><button class="j" data-b="jump">JUMP</button><button class="c" data-b="crouch">SLIDE</button><button class="r" data-b="reload">R</button><button class="w" data-b="swap">⇄</button><button class="p" data-b="pause">II</button>';
- document.body.appendChild(el);
+ const lbl=()=>'<div class="jh">'+tr('t.move')+'</div><div class="jb"><div class="jk"></div></div><button class="f" data-b="fire">'+tr('t.fire')+'</button><button class="a" data-b="aim">'+tr('t.aim')+'</button><button class="j" data-b="jump">'+tr('t.jump')+'</button><button class="c" data-b="crouch">'+tr('t.slide')+'</button><button class="r" data-b="reload">R</button><button class="w" data-b="swap">⇄</button><button class="p" data-b="pause">II</button>';
+ el.innerHTML=lbl();document.body.appendChild(el);
+ addEventListener('langchange',()=>{for(const[s,k]of[['.jh','t.move'],['.f','t.fire'],['.a','t.aim'],['.j','t.jump'],['.c','t.slide']])el.querySelector(s).textContent=tr(k)});
  const jb=el.querySelector('.jb'),jk=el.querySelector('.jk');
  let joy=null,looks=new Map();const R=55;
  const playing=()=>G.state==='play'&&!G.paused&&P;

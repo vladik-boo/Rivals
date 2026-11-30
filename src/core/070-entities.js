@@ -23,17 +23,17 @@ function startMatch(){
  if(!MAP||MAP.id!==OPT.map)MAP=genMap(OPT.map);
  G.mode=MODES[OPT.mode];ents=[];rockets=[];parts=[];tracers=[];decals=[];feed=[];renderFeed();
  const names=[...NAMES].sort(()=>rnd()-.5);let ni=0;const bg=()=>GUNS[(rnd()*GUNS.length)|0];
- if(G.mode.ffa){P=newEnt('You',0,false,FFAC[0],GUNS[OPT.gun]);ents.push(P);for(let i=1;i<G.mode.ffa;i++)ents.push(newEnt(names[ni++],i,true,FFAC[i],bg()))}
- else{P=newEnt('You',0,false,0x3b82f6,GUNS[OPT.gun]);ents.push(P);for(let i=1;i<G.mode.a;i++)ents.push(newEnt(names[ni++],0,true,0x3b82f6,bg()));for(let i=0;i<G.mode.b;i++)ents.push(newEnt(names[ni++],1,true,0xef4444,bg()))}
+ if(G.mode.ffa){P=newEnt(tr('c.you'),0,false,FFAC[0],GUNS[OPT.gun]);ents.push(P);for(let i=1;i<G.mode.ffa;i++)ents.push(newEnt(names[ni++],i,true,FFAC[i],bg()))}
+ else{P=newEnt(tr('c.you'),0,false,0x3b82f6,GUNS[OPT.gun]);ents.push(P);for(let i=1;i<G.mode.a;i++)ents.push(newEnt(names[ni++],0,true,0x3b82f6,bg()));for(let i=0;i<G.mode.b;i++)ents.push(newEnt(names[ni++],1,true,0xef4444,bg()))}
  G.sa=G.sb=0;G.round=1;G.time=0;G.state='play';G.paused=false;
  botsInit();
- if(isRounds())startRound();else{for(const e of ents)spawn(e,pickSpawn(e));G.rs='live';showMsg('FIGHT!','First to '+G.ffaGoal+' kills',2);snd('go')}
+ if(isRounds())startRound();else{for(const e of ents)spawn(e,pickSpawn(e));G.rs='live';showMsg(tr('c.fight'),tr('c.firstTo',{n:G.ffaGoal}),2);snd('go')}
  $('menu').style.display=$('end').style.display=$('pause').style.display='none';$('hud').style.display='block';buildSlots();uiW=null;if(UIX){if(UIX.screen!=='none'){if(UIX.hideAll)UIX.hideAll();else document.querySelectorAll('#ui .scr:not(.hud)').forEach(x=>x.classList.remove('on'))}UIX.hud.show();UIX.hud.setRound(G.round)}
 }
-function startRound(){for(const e of ents)e.alive=false;for(const e of ents)spawn(e,pickSpawn(e,e.team));G.rs='pre';G.rt=2.5;G.rtime=0;UIX&&UIX.hud.setRound(G.round);showMsg('ROUND '+G.round,'Blue '+G.sa+' : '+G.sb+' Red',2.5)}
+function startRound(){for(const e of ents)e.alive=false;for(const e of ents)spawn(e,pickSpawn(e,e.team));G.rs='pre';G.rt=2.5;G.rtime=0;UIX&&UIX.hud.setRound(G.round);showMsg(tr('c.round',{n:G.round}),tr('c.score',{a:G.sa,b:G.sb}),2.5)}
 function endMatch(win){G.state='end';G.paused=false;if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();$('hud').style.display='none';
- if(UIX){UIX.hud.hide();UIX.showRoundEnd({title:win?'VICTORY!':'DEFEAT',win,scores:isRounds()?{a:G.sa,b:G.sb}:{a:P.k,b:ents.reduce((m,e)=>max(m,e.k),0)},stats:[...ents].sort((a,b)=>b.k-a.k).map(e=>({name:e.name,team:isRounds()?(e.team?'b':'a'):(e===P?'a':'b'),kills:e.k,deaths:e.d,me:e===P})),final:true});return}
+ if(UIX){UIX.hud.hide();UIX.showRoundEnd({win,scores:isRounds()?{a:G.sa,b:G.sb}:{a:P.k,b:ents.reduce((m,e)=>max(m,e.k),0)},stats:[...ents].sort((a,b)=>b.k-a.k).map(e=>({name:e.name,team:isRounds()?(e.team?'b':'a'):(e===P?'a':'b'),kills:e.k,deaths:e.d,me:e===P})),final:true});return}
  $('end').style.display='flex';
- $('res').textContent=win?'VICTORY!':'DEFEAT';$('res').style.color=win?'#ffd24a':'#ff6a6a';$('ends').innerHTML=scoreTable();}
+ $('res').textContent=win?tr('c.victory'):tr('c.defeat');$('res').style.color=win?'#ffd24a':'#ff6a6a';$('ends').innerHTML=scoreTable();}
 function showMsg(a,b,t){$('msg').textContent=a;$('sub').textContent=b||'';G.msgT=t}
 

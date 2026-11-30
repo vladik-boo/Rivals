@@ -28,6 +28,6 @@ function uiHud(){
  let sp=w.melee?0:(P.ads?w.ads:w.sp);if(!P.ground)sp=sp*1.5+.01;if(!P.ads)sp+=hyp(P.vel[0],P.vel[2])*.0012;h.setCrosshairSpread(sp*12);
  h.setCrosshairVisible(P.alive&&!(w.scope&&P.at>.3));
  if(isRounds()){h.setScore(G.sa,G.sb);h.setTimer(G.rs==='live'?max(0,120-G.rtime):G.rt)}
- else{const lead=ents.reduce((a,b)=>b.k>a.k?b:a);h.setScore(P.k,lead===P?ents.filter(e=>e!==P).reduce((m,e)=>max(m,e.k),0):lead.k,'First to '+G.ffaGoal);h.setTimer(G.time)}
+ else{const lead=ents.reduce((a,b)=>b.k>a.k?b:a);h.setScore(P.k,lead===P?ents.filter(e=>e!==P).reduce((m,e)=>max(m,e.k),0):lead.k,G.ffaGoal);h.setTimer(G.time)}
 }
 function uiDamageDir(by){if(!by||by===P)return 0;const v=sub(by.pos,P.pos),a=atan2(-v[0],-v[2]);return -wrap(a-P.yaw)}
