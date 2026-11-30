@@ -12,7 +12,7 @@ function uiInit(){
   modes:[{id:'duel',name:'Duel',desc:'1 vs 1, first to 5 rounds'},{id:'teams',name:'Teams',desc:'3 vs 3, first to 5 rounds'},{id:'ffa',name:'Free for all',desc:'8 fighters, first to 20'}],
   maps:MAPID.map((id,i)=>({id,name:MAPN[i],desc:['Sunny square with a raised plaza','Shipping containers and lanes','Desert pyramid at sunset','Clean training blocks'][i],bg:['linear-gradient(160deg,#9fd0ff,#e8b27a 60%,#5a3a2a)','linear-gradient(160deg,#b8c6d6,#d8452f 55%,#22324a)','linear-gradient(160deg,#ffb784,#c9a46a 50%,#3b4f8c)','linear-gradient(160deg,#e6f4ff,#5ecbff 55%,#1d3a5a)'][i]})),
   difficulties:DIFF.map((d,i)=>({id:DIFFID[i],name:d.n})),
-  weapons:Object.keys(W).map(k=>Object.assign({id:k,name:W[k].n,slot:W[k].slot,type:W[k].t},st(W[k])))});
+  weapons:Object.keys(W).filter(k=>!W[k].gadget).map(k=>Object.assign({id:k,name:W[k].n,slot:W[k].slot,type:W[k].t},st(W[k])))});
  uiApplySettings(UIX.getSettings());
  UIX.on('settings',uiApplySettings);
  UIX.on('start',c=>{OPT.mode=max(0,MODEID.indexOf(c.mode));OPT.map=max(0,MAPID.indexOf(c.map));OPT.diff=max(0,DIFFID.indexOf(c.difficulty));const lo=c.loadout||{},own=id=>typeof ECON==='undefined'||ECON.owns(id),g=GUNS.indexOf(lo.primary);if(g>=0&&own(lo.primary))OPT.gun=g;else if(!own(GUNS[OPT.gun]))OPT.gun=0;
