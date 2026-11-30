@@ -140,3 +140,7 @@ position:fixed;inset:0;z-index:10;pointer-events:none;color:var(--tx);font:500 1
 @keyframes uiToast{0%{opacity:0;transform:translate(-50%,10px) scale(1.2)}12%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0}}
 
 @media (max-width:900px){#ui .body{grid-template-columns:1fr;padding:8px 16px 20px}#ui .top{padding:16px;flex-wrap:wrap}#ui .wpn{width:100%}#ui .hp .bar{width:90px}#ui .opt{grid-template-columns:1fr;gap:8px}}
+#ui .lsw{margin-left:16px;padding:3px}
+#ui .lsw button{padding:6px 10px;font-size:12px}
+#ui .tabs+.lsw,#ui .lsw{order:3}
+#ui .opt.lang .seg button{padding:7px 14px;font-size:12px}

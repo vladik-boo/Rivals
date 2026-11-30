@@ -102,3 +102,30 @@ test('hideAll hides overlays without events', async ({ page }) => {
   expect(await page.evaluate(() => [UI.screen, window.ev])).toEqual(['none', 0]);
   await expect(page.locator('#ui .pause')).toBeHidden();
 });
+
+test('language switches live and is remembered', async ({ page }) => {
+  const errors = await open(page, 'menu');
+  await page.evaluate(() => localStorage.removeItem('versus.lang'));
+  await page.reload(); await page.waitForFunction(() => window.UI);
+  expect(await page.evaluate(() => I18N.lang)).toBe('en');
+  await expect(page.locator('#ui .play')).toHaveText('Play');
+  await page.click('#ui .lsw [data-lang="ru"]');
+  await expect(page.locator('#ui .play')).toHaveText('В бой');
+  await expect(page.locator('#ui [data-map="docks"] b')).toHaveText('Доки');
+  await shot(page, 'menu-ru');
+  await page.click('[data-tab="loadout"]');
+  await expect(page.locator('#ui [data-wpn="rl"] b')).toHaveText('Ракетомёт');
+  await page.reload(); await page.waitForFunction(() => window.UI);
+  expect(await page.evaluate(() => I18N.lang)).toBe('ru');
+  // live in a match: pause menu and HUD follow the switch
+  await page.click('[data-act="start"]');
+  await page.evaluate(() => { UI.hud.setWeapon('sg'); UI.hud.setReloading(true); UI.showPause(); });
+  await expect(page.locator('#ui .pause h2')).toHaveText('Пауза');
+  await shot(page, 'pause-ru');
+  await page.click('#ui .pause [data-lang="en"]');
+  await expect(page.locator('#ui .pause h2')).toHaveText('Paused');
+  await expect(page.locator('#ui .am .wn')).toHaveText('Shotgun');
+  await expect(page.locator('#ui .rl')).toHaveText('Reloading');
+  await expect(page.locator('#ui .sc .lb')).toHaveText('Round 4');
+  expect(errors).toEqual([]);
+});
