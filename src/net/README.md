@@ -19,3 +19,6 @@ guest→host `p` (own state 30 Hz) `sh` `rk` `hit` `fall` `quit`.
 ## Model
 Host runs rules, HP, bots, rockets. Guests move/aim themselves (client-authoritative movement), report bullet/melee hits;
 others are drawn from snapshots with 100 ms interpolation. Guest leaving mid-match → their fighter becomes a bot.
+Host handoff: `NET.makeHost(pid)` sends `migrate` (room snapshot); the new host re-registers the same room id (PeerJS retries while
+the old id frees), everyone else rejoins with the same player id, so teams/settings survive. If the host disappears, the first
+remaining player in the list does the same automatically. After a match everyone returns to the lobby (rematch).

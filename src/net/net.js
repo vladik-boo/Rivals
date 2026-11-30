@@ -70,17 +70,19 @@ function mqttRelay(url){
  return R;
 }
 // Signal hub: every relay at once; resolves when the first opens; drops duplicate messages.
-function signal(id,onMsg){
- const S={id,relays:[],seen:new Set()};
+function signal(id,onMsg,retryTaken){
+ const S={id,relays:[],seen:new Set(),dead:false};
  const mk=[];
  if(CFG.relays.includes('peerjs'))mk.push(peerjsRelay(CFG.peerjs));
  if(CFG.relays.includes('mqtt'))for(const u of CFG.mqtt)mk.push(mqttRelay(u));
  const got=v=>{if(!v||!v.mid||S.seen.has(v.mid))return;S.seen.add(v.mid);if(S.seen.size>500)S.seen=new Set([...S.seen].slice(-200));log('sig <',v.t,v.from);onMsg(v)};
  S.ready=new Promise((res,rej)=>{let left=mk.length,taken=false;if(!left)rej(Error('no relays'));
-  for(const r of mk){S.relays.push(r);r.open(id,got).then(()=>{emit('relays',S.status());res()},e=>{if(e&&e.taken)taken=true;emit('relays',S.status());if(--left===0&&!S.relays.some(x=>x.ok)){const er=Error('no relay');er.taken=taken;rej(er)}})}});
+  const start=(r,n)=>r.open(id,got).then(()=>{emit('relays',S.status());res()},e=>{if(e&&e.taken&&retryTaken&&n<10&&!S.dead){setTimeout(()=>{if(!S.dead)start(r,n+1)},1500);if(n===0&&--left===0&&!S.relays.some(x=>x.ok))setTimeout(()=>{if(!S.relays.some(x=>x.ok))rej(Error('no relay'))},16000);return}
+   if(e&&e.taken)taken=true;emit('relays',S.status());if(n===0&&--left===0&&!S.relays.some(x=>x.ok)){const er=Error('no relay');er.taken=taken;rej(er)}});
+  for(const r of mk){S.relays.push(r);start(r,0)}});
  S.send=(to,v)=>{v.mid=v.mid||rid(10);v.from=id;for(const r of S.relays)if(r.ok)try{r.send(to,v)}catch(e){}};
  S.status=()=>S.relays.map(r=>({name:r.name,ok:r.ok}));
- S.close=()=>{for(const r of S.relays)r.close();S.relays=[]};
+ S.close=()=>{S.dead=true;for(const r of S.relays)r.close();S.relays=[]};
  return S;
 }
 
@@ -133,11 +135,11 @@ function fixTeams(){if(!room)return;const s=room.settings;if(s.mode==='ffa')retu
 function myPlayer(){return room&&room.players.find(p=>p.id===me.id)}
 
 async function host(opts={}){
- leave(true);role='host';code=opts.code||newCode();me.ready=true;
- room={code,host:me.id,state:'lobby',settings:defSettings(),players:[{id:me.id,name:me.name,gun:me.gun,team:0,ready:true,host:true,ping:0}],v:0};
+ leave(true);role='host';code=opts.code||newCode();me.ready=true;const k=opts.keep,mp=k&&k.players.find(p=>p.id===me.id);
+ room={code,host:me.id,state:'lobby',settings:k?k.settings:defSettings(),players:[{id:me.id,name:me.name,gun:me.gun,team:mp?mp.team:0,ready:true,host:true,ping:0}],v:0,prev:k?k.players.filter(p=>p.id!==me.id&&p.id!==k.host).map(p=>({id:p.id,team:p.team})):[]};
  setStatus(T('n.st.relays'));show();
- const tryOpen=async()=>{sig=signal(CFG.prefix+code,onSignal);
-  try{await sig.ready;setStatus(T('n.st.waiting'),'ok')}
+ const tryOpen=async()=>{sig=signal(CFG.prefix+code,onSignal,!!opts.keep);if(opts.keep)setStatus(T('n.st.waitback'));
+  try{await sig.ready;if(!opts.keep)setStatus(T('n.st.waiting'),'ok');else setTimeout(()=>{if(isHost())setStatus(T('n.st.waiting'),'ok')},8000)}
   catch(e){sig.close();if(e.taken&&!opts.code){code=newCode();room.code=code;render();return tryOpen()}setStatus(T('n.st.norelay'),'warn')}};
  await tryOpen();
  clearInterval(pingT);pingT=setInterval(()=>{const t=performance.now();for(const c of conns.values())if(c.open){c.send({t:'ping',ts:t});if(t-c.last>12000)c.close()}},2000);
@@ -160,7 +162,7 @@ function hostAccept(pid){
 }
 function hostMsg(m,c){
  if(m.t==='hello'){c.joined=true;if(!room.players.some(p=>p.id===c.id)){const n=[0,0];for(const p of room.players)n[p.team]++;
-   room.players.push({id:c.id,name:String(m.name||'Player').slice(0,16),gun:GUNS.includes(m.gun)?m.gun:'ar',team:n[1]<n[0]?1:0,ready:false,host:false,ping:0,ver:m.ver});fixTeams()}
+   const pv=(room.prev||[]).find(p=>p.id===c.id);room.players.push({id:c.id,name:String(m.name||'Player').slice(0,16),gun:GUNS.includes(m.gun)?m.gun:'ar',team:pv?pv.team:n[1]<n[0]?1:0,ready:false,host:false,ping:0,ver:m.ver});fixTeams()}
   c.send({t:'welcome',you:c.id,ver:buildVer()});hostBroadcastRoom();toast(T('n.joined',{name:m.name}));emit('peerjoin',c.id);return}
  const p=room.players.find(p=>p.id===c.id);if(!p)return;
  if(m.t==='pong'){p.ping=Math.round(performance.now()-m.ts);c.rtt=p.ping;if(Math.random()<.5)hostBroadcastRoom();return}
@@ -169,9 +171,9 @@ function hostMsg(m,c){
 }
 
 async function join(c,opts={}){
- leave(true);role='guest';code=normCode(c);me.ready=false;room=null;show();
+ leave(true);role='guest';code=normCode(c);me.ready=false;room=null;show();const limit=opts.rejoin?45000:CFG.joinTimeout;
  if(opts.offer)return manualGuest(opts.offer);
- setStatus(T('n.st.joining',{code}));
+ setStatus(T(opts.rejoin?'n.st.rejoin':'n.st.joining',{code}));
  const myId=CFG.prefix+me.id;sig=signal(myId,onSignal);
  try{await sig.ready}catch(e){return fail(T('n.err.norelay'),true)}
  setStatus(T('n.st.offer'));
@@ -181,13 +183,15 @@ async function join(c,opts={}){
  const send=()=>sig&&sig.send(CFG.prefix+code,{t:'join',sdp,jid:hc.jid,name:me.name});
  send();let n=0;clearInterval(joinTimer);joinTimer=setInterval(()=>{if(hc.open||hostConn!==hc)return clearInterval(joinTimer);
   if(!hc.accepted){send();setStatus(T('n.st.waithost',{code}))}else setStatus(T('n.st.p2p'));
-  if(++n*3000>CFG.joinTimeout){clearInterval(joinTimer);fail(T(hc.accepted?'n.err.p2p':'n.err.nohost',{code}),true)}},3000);
+  if(++n*3000>limit){clearInterval(joinTimer);fail(T(hc.accepted?'n.err.p2p':'n.err.nohost',{code}),true)}},3000);
 }
 function guestConn(pid){
  const c=mkConn(pid);
  c.onopen=c=>{clearInterval(joinTimer);if(sig){sig.close();sig=null}setStatus(T('n.st.connected'),'ok');c.send({t:'hello',name:me.name,gun:me.gun,ver:buildVer()})};
  c.onmsg=(m,c)=>guestMsg(m,c);
- c.onclose=()=>{if(hostConn!==c||role!=='guest')return;const was=room;room=null;emit('hostlost',was);if(was)fail(T('n.err.lost'),true)};
+ c.onclose=()=>{if(hostConn!==c||role!=='guest')return;const was=room;room=null;emit('hostlost',was);if(!was)return;
+  const nx=was.players.find(p=>p.id!==was.host);if(c.manual||!nx){fail(T('n.err.lost'),true);return}
+  migrate(nx.id,was);toast(nx.id===me.id?T('n.youhost'):T('n.newhost',{name:nx.name}))};
  return c;
 }
 function guestMsg(m,c){
@@ -195,6 +199,7 @@ function guestMsg(m,c){
  if(m.t==='welcome'){if(m.you)me.id=m.you;if(m.ver&&m.ver!==buildVer())toast(T('n.ver',{v:m.ver}));return}
  if(m.t==='room'){room=m.room;const p=myPlayer();if(p){me.team=p.team;me.ready=p.ready}emit('room',room);render();return}
  if(m.t==='kick'){leave();fail(T('n.err.kicked'));return}
+ if(m.t==='migrate'){if(hostConn)hostConn.onclose=null;const nx=m.room.players.find(p=>p.id===m.host);toast(m.host===me.id?T('n.youhost'):T('n.newhost',{name:nx?nx.name:'?'}));migrate(m.host,m.room);return}
  if(m.t==='g')emit('game',m,'host');
 }
 function fail(msg,retry){setStatus(msg,'err');UIS.retry=!!retry;render()}
@@ -213,7 +218,7 @@ async function manualAccept(text){
 async function manualGuest(blob){
  setStatus(T('n.st.manual'));
  let o;try{o=await unpack(blob)}catch(e){return fail(T('n.err.code'))}
- code=o.c||code;const hc=hostConn=guestConn('host');
+ code=o.c||code;const hc=hostConn=guestConn('host');hc.manual=true;
  try{const sdp=await hc.answer(o.s);UIS.reply=await pack({s:sdp});setStatus(T('n.st.reply'));}catch(e){fail(T('n.err.webrtc'))}
 }
 
@@ -233,6 +238,10 @@ function leave(silent){
  manualC=null;const was=role;role=null;room=null;UIS.manual=null;UIS.reply=null;UIS.retry=false;
  if(!silent){hide();if(/[?&]join=|#o=/.test(location.href))history.replaceState(null,'',location.pathname);emit('leave',was)}
 }
+// host handoff: same room code; the new host claims the relay id, everyone else (old host too) rejoins
+function migrate(hid,snap){if(hid===me.id)host({code:snap.code,keep:snap});else setTimeout(()=>join(snap.code,{rejoin:true}),hid===snap.host?0:1200)}
+function makeHost(pid){if(!isHost()||pid===me.id||!room.players.some(p=>p.id===pid))return;const snap=JSON.parse(JSON.stringify(room));snap.players.forEach(p=>p.host=p.id===pid);
+ for(const c of conns.values())if(c.open&&c.joined)c.send({t:'migrate',host:pid,room:snap});setTimeout(()=>{if(sig){sig.close();sig=null}snap.host=me.id;migrate(pid,snap)},300)}
 function startBlock(){const s=room.settings;if(s.bots)return'';if(s.mode==='ffa')return room.players.length<2?T('n.need2'):'';
  return room.players.some(p=>p.team===0)&&room.players.some(p=>p.team===1)?'':T('n.needteams')}
 function startMatch(){if(!isHost()||startBlock())return;room.state='playing';hostBroadcastRoom();emit('hoststart',JSON.parse(JSON.stringify(room)));hide()}
@@ -253,7 +262,7 @@ const STR={en:{'n.title':'Online lobby','n.code':'Room code','n.invite':'Scan to
  'n.err.p2p':'Found the host, but a direct connection failed (strict network). Try another Wi-Fi or mobile data, or manual pairing.','n.err.full':'The room is full.','n.err.reject':'The host declined.',
  'n.err.lost':'Lost connection to the host.','n.err.kicked':'The host removed you from the room.','n.err.code':'That code didn\'t work. Copy it again.','n.retry':'Try again','n.left':'{name} left','n.joined':'{name} joined',
  'n.ver':'Host runs version {v}; refresh if something looks off.','n.ping':'{n} ms','n.relays':'Relays','n.inmatch':'Match in progress','n.mode.duel':'Duel','n.mode.teams':'Teams','n.mode.ffa':'Free for all',
- 'n.diff.easy':'Easy','n.diff.normal':'Normal','n.diff.hard':'Hard','n.hostlabel':'Host controls the match','n.need2':'Need 2 players or bots','n.needteams':'Each team needs a player or bots'},
+ 'n.diff.easy':'Easy','n.diff.normal':'Normal','n.diff.hard':'Hard','n.hostlabel':'Host controls the match','n.need2':'Need 2 players or bots','n.makehost':'Make host','n.youhost':'You are the host now','n.newhost':'{name} is the host now','n.st.rejoin':'Reconnecting to room {code}…','n.st.waitback':'You are the host now. Waiting for players to reconnect…','n.needteams':'Each team needs a player or bots'},
  ru:{'n.title':'Сетевое лобби','n.code':'Код комнаты','n.invite':'Отсканируйте или отправьте ссылку','n.copy':'Копировать ссылку','n.copied':'Ссылка скопирована','n.share':'Поделиться',
  'n.players':'Игроки','n.you':'вы','n.host':'хост','n.ready':'Готов','n.notready':'Не готов','n.makeready':'Я готов','n.unready':'Не готов',
  'n.start':'Начать матч','n.waitall':'Ждём, пока все будут готовы','n.waithoststart':'Ждём, когда хост начнёт','n.leave':'Выйти',
@@ -267,7 +276,7 @@ const STR={en:{'n.title':'Online lobby','n.code':'Room code','n.invite':'Scan to
  'n.err.p2p':'Хост найден, но прямое соединение не удалось (строгая сеть). Попробуйте другой Wi‑Fi, мобильный интернет или ручное соединение.','n.err.full':'Комната заполнена.','n.err.reject':'Хост отклонил подключение.',
  'n.err.lost':'Связь с хостом потеряна.','n.err.kicked':'Хост удалил вас из комнаты.','n.err.code':'Код не подошёл. Скопируйте его ещё раз.','n.retry':'Повторить','n.left':'{name} вышел','n.joined':'{name} зашёл',
  'n.ver':'У хоста версия {v}; обновите страницу, если что-то не так.','n.ping':'{n} мс','n.relays':'Связь','n.inmatch':'Идёт матч','n.mode.duel':'Дуэль','n.mode.teams':'Команды','n.mode.ffa':'Все против всех',
- 'n.diff.easy':'Лёгкие','n.diff.normal':'Обычные','n.diff.hard':'Сложные','n.hostlabel':'Матчем управляет хост','n.need2':'Нужно 2 игрока или боты','n.needteams':'В каждой команде нужен игрок или боты'}};
+ 'n.diff.easy':'Лёгкие','n.diff.normal':'Обычные','n.diff.hard':'Сложные','n.hostlabel':'Матчем управляет хост','n.need2':'Нужно 2 игрока или боты','n.makehost':'Сделать хостом','n.youhost':'Теперь вы хост','n.newhost':'Теперь хост: {name}','n.st.rejoin':'Переподключаемся к комнате {code}…','n.st.waitback':'Теперь вы хост. Ждём, пока игроки переподключатся…','n.needteams':'В каждой команде нужен игрок или боты'}};
 if(window.I18N)I18N.add(STR);
 const T=(k,v)=>window.I18N?I18N.t(k,v):String(STR.en[k]||k).replace(/\{(\w+)\}/g,(m,x)=>v&&v[x]!=null?v[x]:m);
 
@@ -305,7 +314,7 @@ function render(){
  const teamsOn=s&&s.mode!=='ffa';
  const prow=p=>`<div class="pl t${teamsOn?p.team:'f'}" data-pid="${p.id}"><span class="dot"></span><b>${esc(p.name)}</b>${p.id===me.id?`<em>${T('n.you')}</em>`:''}${p.host?`<span class="hb">★ ${T('n.host')}</span>`:''}
   <span class="sp"></span>${p.host?'':`<span class="rd ${p.ready?'y':''}">${p.ready?'✓ '+T('n.ready'):T('n.notready')}</span>`}${p.host?'':`<span class="pg" data-ping="${p.id}"></span>`}
-  ${teamsOn&&s.mode!=='duel'&&(host_||p.id===me.id)?`<button class="ic" data-a="swap" data-pid="${p.id}" title="${T('n.swap')}">⇄</button>`:''}${host_&&!p.host?`<button class="ic x" data-a="kick" data-pid="${p.id}" title="${T('n.kick')}">✕</button>`:''}</div>`;
+  ${teamsOn&&s.mode!=='duel'&&(host_||p.id===me.id)?`<button class="ic" data-a="swap" data-pid="${p.id}" title="${T('n.swap')}">⇄</button>`:''}${host_&&!p.host&&room.state!=='playing'?`<button class="ic" data-a="mkhost" data-pid="${p.id}" title="${T('n.makehost')}">★</button>`:''}${host_&&!p.host?`<button class="ic x" data-a="kick" data-pid="${p.id}" title="${T('n.kick')}">✕</button>`:''}</div>`;
  const plist=room?(teamsOn?[0,1].map(t=>`<div class="tm t${t}"><h4>${T(t?'n.red':'n.blue')} <small>${pl.filter(p=>p.team===t).length}/${t?s.teams.b:s.teams.a}</small></h4>${pl.filter(p=>p.team===t).map(prow).join('')||'<div class="pl empty">—</div>'}</div>`).join('')
    :`<div class="tm">${pl.map(prow).join('')}</div>`):'';
  const allReady=room&&pl.every(p=>p.host||p.ready),why=room?startBlock():'';
@@ -344,6 +353,7 @@ function onClick(e){const b=e.target.closest('[data-a]');if(!b||b.disabled)retur
  if(a==='ready'){const p=myPlayer();sendMe({ready:!(p&&p.ready)})}
  if(a==='swap'){const p=room.players.find(p=>p.id===b.dataset.pid);if(p)setTeam(p.id,1-p.team)}
  if(a==='kick')kick(b.dataset.pid);
+ if(a==='mkhost')makeHost(b.dataset.pid);
  if(a==='set'){const k=b.dataset.k,v=b.dataset.v;if(k==='bots')setSettings(v==='off'?{bots:false}:{bots:true,diff:v});else setSettings({[k]:v})}
  if(a==='size'){const k=b.dataset.k,d=+b.dataset.d,s=room.settings;if(k==='players')setSettings({players:Math.max(Math.max(2,room.players.length),Math.min(12,s.players+d))});
   else{const t=Object.assign({},s.teams),need=room.players.filter(p=>p.team===(k==='a'?0:1)).length;t[k]=Math.max(Math.max(1,need),Math.min(6,t[k]+d));setSettings({teams:t})}}
@@ -362,7 +372,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
 
-const NET={on,emit,toast,host,join,leave,startMatch,backToLobby,send,setSettings,sendMe,setTeam,kick,manualHost,manualAccept,show,hide,
+const NET={on,emit,toast,host,makeHost,join,leave,startMatch,backToLobby,send,setSettings,sendMe,setTeam,kick,manualHost,manualAccept,show,hide,
  get role(){return role},get id(){return me.id},get me(){return me},get room(){return room},get code(){return code},get status(){return status},get open(){return UIS.open},
  get conns(){return conns},get hostConn(){return hostConn},get reply(){return UIS.reply},get manualLink(){return UIS.manual&&UIS.manual.link},
  inviteUrl,pack,unpack,normCode,CFG,debug:/[?&]netdebug=1/.test(location.search)};

@@ -163,3 +163,25 @@ test('online teams with bots: bots run on the host and move on the guest; guest 
   await expect.poll(async () => (await st(host)).ents[gi].bot, { timeout: 30000 }).toBe(true);
   await hc.close();
 });
+
+test('host handoff with "Make host", then automatic migration when the host leaves', async ({ browser }) => {
+  const hub = new Map();
+  const { hc, gc, host, guest, code } = await hostAndJoin(browser, hub);
+  await host.locator('#net [data-k="map"][data-v="docks"]').click();
+  const gid = await guest.evaluate(() => NET.id);
+  await host.locator(`#net [data-a="mkhost"][data-pid="${gid}"]`).click();
+  // roles swap, same code, settings kept
+  await expect.poll(() => guest.evaluate(() => NET.role), { timeout: 30000 }).toBe('host');
+  await expect.poll(() => host.evaluate(() => NET.role === 'guest' && !!NET.room), { timeout: 60000 }).toBe(true);
+  expect(await guest.evaluate(() => NET.code)).toBe(code);
+  await expect(host.locator('#net .pl', { hasText: 'host' })).toHaveCount(1);
+  await expect(guest.locator('#net [data-k="map"][data-v="docks"]')).toHaveClass(/on/);
+  await expect(guest.locator('#net .pl')).toHaveCount(2);
+  await shot(host, 'net-handoff-oldhost');
+  // the new host leaves -> the remaining player takes over automatically
+  await guest.locator('#net [data-a="leave"]').click();
+  await expect.poll(() => host.evaluate(() => NET.role), { timeout: 30000 }).toBe('host');
+  await expect(host.locator('#net .pl:not(.empty)')).toHaveCount(1);
+  expect(await host.evaluate(() => NET.code)).toBe(code);
+  await hc.close(); await gc.close();
+});

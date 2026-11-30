@@ -32,6 +32,7 @@ Keep the empty `## Unreleased` template at the top.
 - 7 new weapons: marksman rifle, machine gun, auto shotgun, grenade launcher, revolver, machine pistol and cleaver; bots use them too
 - Armor: a shield that soaks damage before health, refills every life and shows as a blue bar next to your health
 - Online play: press Play online, show friends the QR code or send the link, and fight together over a direct peer-to-peer connection; the host picks mode, map and bots, everyone picks a name, team and weapon
+- Online: the host can hand the host role to another player (★), and if the host leaves, the next player takes over the same room automatically
 
 ### ru
 - Монеты: даются за убийства (+10), выстрелы в голову (ещё +10), каждые 3 убийства подряд (+15) и в конце матча (+60 за победу); сложные боты дают больше
@@ -39,6 +40,7 @@ Keep the empty `## Unreleased` template at the top.
 - 7 новых пушек: марксманская винтовка, пулемёт, автодробовик, гранатомёт, револьвер, автопистолет и тесак; боты тоже ими пользуются
 - Броня: щит принимает урон раньше здоровья, восстанавливается каждую жизнь и виден синей полоской рядом со здоровьем
 - Игра по сети: нажмите «Играть по сети», покажите друзьям QR-код или отправьте ссылку и играйте вместе по прямому соединению; хост выбирает режим, карту и ботов, каждый выбирает имя, команду и оружие
+- По сети: хост может передать роль хоста другому игроку (★), а если хост ушёл, комнату автоматически подхватывает следующий игрок
 
 ## 0.3.1 — 2026-11-30
 
