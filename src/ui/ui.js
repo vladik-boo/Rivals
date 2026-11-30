@@ -202,6 +202,7 @@ const UI={
  showMenu(){show('menu');return UI},
  showPause(){if(screen==='none')showPause();return UI},
  hidePause(){if(screen==='pause')show('none');return UI},
+ hideAll(){show('none');return UI},
  showRoundEnd,start,
  hud,
 };

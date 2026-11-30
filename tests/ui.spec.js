@@ -95,3 +95,10 @@ test('setCatalog keeps default visuals for known ids', async ({ page }) => {
   expect(await page.evaluate(() => UI.getConfig().map)).toMatch(/docks|new/);
   expect(errors).toEqual([]);
 });
+
+test('hideAll hides overlays without events', async ({ page }) => {
+  await open(page, 'pause');
+  await page.evaluate(() => { window.ev = 0; ['resume', 'quit'].forEach((e) => UI.on(e, () => window.ev++)); UI.hideAll(); });
+  expect(await page.evaluate(() => [UI.screen, window.ev])).toEqual(['none', 0]);
+  await expect(page.locator('#ui .pause')).toBeHidden();
+});

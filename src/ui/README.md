@@ -14,7 +14,7 @@ DOM/CSS overlay over the game canvas. Plain script (no imports): `ui.css` + `ui.
 - `resume`, `quit`, `next-round`
 
 ## Screens
-`UI.showPause()` (engine calls it when pointer lock is lost), `UI.hidePause()`,
+`UI.showPause()` (engine calls it when pointer lock is lost), `UI.hidePause()`, `UI.hideAll()` (hides menu/pause/round end, no events),
 `UI.showRoundEnd({title, win, scores:{a,b}, stats:[{name,team:'a'|'b',kills,deaths,me}], final})`,
 `UI.screen` ('menu'|'pause'|'roundend'|'none'), `UI.isBlocking()`.
 
