@@ -225,3 +225,27 @@ test('still defines the global after the build strips module.exports', () => {
   vm.runInContext(`'use strict';\n;${src}`, ctx);
   assert.strictEqual(typeof ctx.BOTS.create, 'function');
 });
+
+test('bots navigate and fight on every real map (src/maps)', (t) => {
+  let M; try { M = require('../maps/maps.js'); } catch (e) { t.skip('maps module not present'); return; }
+  let kills = 0, runs = 0;
+  for (const id of M.ids) {
+    const m = M.get(id), nav = M.nav(m);
+    for (let s = 1; s <= 3; s++) {
+      const sim = makeSim({ nav }, s);
+      const mkb = (sd) => BOTS.create({ map: m, nav, weapons: WEAPONS, difficulty: 'normal', seed: sd, world: { los: (a, b) => M.los(m, a, b) } });
+      const sa = mkb(s), sb = mkb(s + 50), a = m.spawns.a[0], b = m.spawns.b[0];
+      const A = sim.spawn('A', 'a', a[0], a[2]); sa.add({ id: 'A', team: 'a' });
+      const B = sim.spawn('B', 'b', b[0], b[2]); sb.add({ id: 'B', team: 'b' });
+      let moved = 0;
+      for (let i = 0; i < 30 * 60 && A.alive && B.alive; i++) {
+        sim.step([{ sys: sa }, { sys: sb }], DT);
+        assert.ok(sim.grid.okWorld(A.pos.x, A.pos.z), `${id}: bot stays on walkable ground`);
+        moved = Math.max(moved, Math.hypot(A.pos.x - a[0], A.pos.z - a[2]));
+      }
+      assert.ok(moved > 5, `${id}: bot left its spawn (${moved.toFixed(1)} m)`);
+      runs++; if (!A.alive || !B.alive) kills++;
+    }
+  }
+  assert.ok(kills >= runs * 0.6, `duels end in a kill: ${kills}/${runs}`);
+});
