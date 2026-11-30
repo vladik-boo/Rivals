@@ -24,6 +24,7 @@ const ICON={
  cross:svg('0 0 24 24','<path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/>'),
  skull:svg('0 0 24 24','<path d="M12 2a9 9 0 00-9 9c0 3 1.5 5 3 6v3h3v-2h2v2h2v-2h2v2h3v-3c1.5-1 3-3 3-6a9 9 0 00-9-9zM8 10a2 2 0 110 4 2 2 0 010-4zm8 0a2 2 0 110 4 2 2 0 010-4z"/>'),
  hit:'<svg viewBox="0 0 36 36" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 4l8 8M32 4l-8 8M4 32l8-8M32 32l-8-8"/></svg>',
+ star:svg('0 0 24 24','<path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/>'),
  play:svg('0 0 24 24','<path d="M7 4l13 8-13 8z"/>'),
  gear:svg('0 0 24 24','<path d="M10.3 2h3.4l.5 2.7 1.8.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.8 2.7.5v3.4l-2.7.5-.8 1.8 1.6 2.3-2.4 2.4-2.3-1.6-1.8.8-.5 2.7h-3.4l-.5-2.7-1.8-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.8L1.5 13.7v-3.4l2.7-.5.8-1.8-1.6-2.3 2.4-2.4 2.3 1.6 1.8-.8zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/>'),
 };
@@ -58,21 +59,21 @@ const SLOTS=[['primary','ui.primary'],['secondary','ui.secondary'],['melee','ui.
 /* ---- strings (registered in I18N when present, English fallback otherwise) ---- */
 const EN={'ui.subtitle':'arena shooter','ui.mode':'Mode','ui.map':'Map','ui.bots':'Bots','ui.botdiff':'Bot difficulty','ui.primary':'Primary','ui.secondary':'Secondary','ui.melee':'Melee',
 'ui.tab.play':'Play','ui.tab.loadout':'Loadout','ui.tab.settings':'Settings','ui.match':'Match','ui.go':'Play','ui.clickhint':'Click the screen to capture the mouse.',
-'ui.dmg':'Damage','ui.rate':'Rate','ui.range':'Range','ui.ctrl':'Controls and audio','ui.sens':'Sensitivity','ui.fov':'Field of view','ui.vol':'Volume','ui.lang':'Language',
+'ui.dmg':'Damage','ui.rate':'Rate','ui.range':'Range','ui.ctrl':'Controls and audio','ui.sens':'Sensitivity','ui.fov':'Field of view','ui.vol':'Volume','ui.lang':'Language','ui.size':'Players','ui.blue':'Blue','ui.red':'Red','ui.fighters':'Fighters','ui.you':'You','ui.vs':'vs','ui.addhint':'Empty slots are filled with bots.',
 'ui.k.move':'move','ui.k.sprint':'sprint','ui.k.jump':'jump','ui.k.slide':'slide','ui.k.reload':'reload','ui.k.weapons':'weapons','ui.k.pause':'pause',
 'ui.reloading':'Reloading','ui.round':'Round {n}','ui.firstto':'First to {n}','ui.paused':'Paused','ui.resume':'Resume','ui.quit':'Quit to menu',
 'ui.victory':'Victory','ui.defeat':'Defeat','ui.draw':'Draw','ui.player':'Player','ui.kills':'Kills','ui.deaths':'Deaths','ui.again':'Play again','ui.next':'Next round','ui.menu':'Main menu',
-'mode.duel':'Duel','mode.duel.d':'1 vs 1, first to 5 rounds','mode.teams':'Teams','mode.teams.d':'3 vs 3, first to 5 rounds','mode.ffa':'Free for all','mode.ffa.d':'8 fighters, first to 20',
+'mode.duel':'Duel','mode.duel.d':'1 vs 1, first to 5 rounds','mode.teams':'Teams','mode.teams.d':'{a} vs {b}, first to 5 rounds','mode.ffa':'Free for all','mode.ffa.d':'{n} fighters, first to 20',
 'map.plaza':'Plaza','map.plaza.d':'Sunny square with a raised plaza','map.docks':'Docks','map.docks.d':'Shipping containers and lanes','map.temple':'Temple','map.temple.d':'Desert pyramid at sunset','map.range':'Range','map.range.d':'Clean training blocks',
 'diff.easy':'Easy','diff.normal':'Normal','diff.hard':'Hard',
 'w.ar':'Assault Rifle','w.smg':'SMG','w.sg':'Shotgun','w.sr':'Sniper Rifle','w.rl':'Rocket Launcher','w.pi':'Pistol','w.kn':'Knife'};
 const RU={'ui.subtitle':'аренный шутер','ui.mode':'Режим','ui.map':'Карта','ui.bots':'Боты','ui.botdiff':'Сложность ботов','ui.primary':'Основное','ui.secondary':'Пистолет','ui.melee':'Ближний бой',
 'ui.tab.play':'Игра','ui.tab.loadout':'Арсенал','ui.tab.settings':'Настройки','ui.match':'Матч','ui.go':'В бой','ui.clickhint':'Кликните по экрану, чтобы захватить мышь.',
-'ui.dmg':'Урон','ui.rate':'Темп','ui.range':'Дальн.','ui.ctrl':'Управление и звук','ui.sens':'Чувствительность','ui.fov':'Поле зрения','ui.vol':'Громкость','ui.lang':'Язык',
+'ui.dmg':'Урон','ui.rate':'Темп','ui.range':'Дальн.','ui.ctrl':'Управление и звук','ui.sens':'Чувствительность','ui.fov':'Поле зрения','ui.vol':'Громкость','ui.lang':'Язык','ui.size':'Игроки','ui.blue':'Синие','ui.red':'Красные','ui.fighters':'Бойцы','ui.you':'Вы','ui.vs':'против','ui.addhint':'Свободные места занимают боты.',
 'ui.k.move':'бег','ui.k.sprint':'спринт','ui.k.jump':'прыжок','ui.k.slide':'подкат','ui.k.reload':'перезарядка','ui.k.weapons':'оружие','ui.k.pause':'пауза',
 'ui.reloading':'Перезарядка','ui.round':'Раунд {n}','ui.firstto':'До {n} убийств','ui.paused':'Пауза','ui.resume':'Продолжить','ui.quit':'Выйти в меню',
 'ui.victory':'Победа','ui.defeat':'Поражение','ui.draw':'Ничья','ui.player':'Игрок','ui.kills':'Убийства','ui.deaths':'Смерти','ui.again':'Ещё матч','ui.next':'Следующий раунд','ui.menu':'Главное меню',
-'mode.duel':'Дуэль','mode.duel.d':'1 на 1, до 5 раундов','mode.teams':'Команды','mode.teams.d':'3 на 3, до 5 раундов','mode.ffa':'Все против всех','mode.ffa.d':'8 бойцов, до 20 убийств',
+'mode.duel':'Дуэль','mode.duel.d':'1 на 1, до 5 раундов','mode.teams':'Команды','mode.teams.d':'{a} на {b}, до 5 раундов','mode.ffa':'Все против всех','mode.ffa.d':'{n} бойцов, до 20 убийств',
 'map.plaza':'Площадь','map.plaza.d':'Солнечная площадь с возвышением','map.docks':'Доки','map.docks.d':'Контейнеры и узкие проходы','map.temple':'Храм','map.temple.d':'Пирамида в пустыне на закате','map.range':'Полигон','map.range.d':'Чистые тренировочные блоки',
 'diff.easy':'Лёгкие','diff.normal':'Средние','diff.hard':'Сложные',
 'w.ar':'Штурмовая винтовка','w.smg':'Пистолет-пулемёт','w.sg':'Дробовик','w.sr':'Снайперская винтовка','w.rl':'Ракетомёт','w.pi':'Пистолет','w.kn':'Нож'};
@@ -81,12 +82,13 @@ const T=(k,v)=>I?I.t(k,v):(EN[k]||k).replace(/\{(\w+)\}/g,(m,x)=>v&&v[x]!=null?v
 /* catalog names: translated by id when a key exists, else the name the engine passed */
 const kindKey={modes:'mode',maps:'map',difficulties:'diff',weapons:'w'};
 const tn=(kind,x)=>{const k=kindKey[kind]+'.'+x.id;return I&&I.has(k)||!I&&EN[k]?T(k):x.name};
-const td=(kind,x)=>{const k=kindKey[kind]+'.'+x.id+'.d';return I&&I.has(k)||!I&&EN[k]?T(k):(x.desc||'')};
+const td=(kind,x)=>{const k=kindKey[kind]+'.'+x.id+'.d';return I&&I.has(k)||!I&&EN[k]?T(k,{a:cfg.teams.a,b:cfg.teams.b,n:cfg.players}):(x.desc||'')};
+const TMAX=6,PMIN=2,PMAX=12,clamp=(v,a,b)=>Math.max(a,Math.min(b,v|0));
 
 /* ---- persistent state ---- */
 const store={get(k,d){try{const v=localStorage.getItem('ui.'+k);return v?Object.assign({},d,JSON.parse(v)):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ui.'+k,JSON.stringify(v))}catch(e){}}};
 let settings=store.get('settings',{sensitivity:1,fov:90,volume:70});
-let cfg=store.get('match',{mode:'teams',map:'plaza',difficulty:'normal',loadout:{primary:'ar',secondary:'pi',melee:'kn'}});
+let cfg=store.get('match',{mode:'teams',map:'plaza',difficulty:'normal',loadout:{primary:'ar',secondary:'pi',melee:'kn'},teams:{a:3,b:3},players:8});
 let tab='play', screen='none', lastStart=null;
 const ls={};
 const emit=(e,d)=>(ls[e]||[]).forEach(f=>{try{f(d)}catch(err){console.error(err)}});
@@ -97,6 +99,7 @@ function fixCfg(){
  if(!CAT.maps.some(m=>m.id===cfg.map))cfg.map=CAT.maps[0].id;
  if(!CAT.difficulties.some(m=>m.id===cfg.difficulty))cfg.difficulty=CAT.difficulties[1]?CAT.difficulties[1].id:CAT.difficulties[0].id;
  cfg.loadout=Object.assign({},cfg.loadout);
+ cfg.teams={a:clamp(cfg.teams&&cfg.teams.a||3,1,TMAX),b:clamp(cfg.teams&&cfg.teams.b||3,1,TMAX)};cfg.players=clamp(cfg.players||8,PMIN,PMAX);
  for(const[s]of SLOTS){const ws=CAT.weapons.filter(w=>w.slot===s);if(ws.length&&!ws.some(w=>w.id===cfg.loadout[s]))cfg.loadout[s]=ws[0].id}
 }
 const nm=(kind,id)=>{const x=CAT[kind].find(x=>x.id===id);return x?tn(kind,x):id};
@@ -109,9 +112,10 @@ function paintRange(el){const p=(el.value-el.min)/(el.max-el.min)*100;el.style.s
 
 /* ---- menu ---- */
 function menuHTML(){
- const sum=[[T('ui.mode'),nm('modes',cfg.mode)],[T('ui.map'),nm('maps',cfg.map)],[T('ui.bots'),nm('difficulties',cfg.difficulty)],...SLOTS.map(([s,l])=>[T(l),nm('weapons',cfg.loadout[s])])];
+ const sum=[[T('ui.mode'),nm('modes',cfg.mode)+' · '+sizeTxt()],[T('ui.map'),nm('maps',cfg.map)],[T('ui.bots'),nm('difficulties',cfg.difficulty)],...SLOTS.map(([s,l])=>[T(l),nm('weapons',cfg.loadout[s])])];
  const play=`<div class="col">
   <div class="sec"><h3>${T('ui.mode')}</h3><div class="row">${CAT.modes.map(m=>`<button class="card mode${m.id===cfg.mode?' on':''}" data-mode="${m.id}">${ICON[m.id]||ICON.ffa}<div><b>${esc(tn('modes',m))}</b><span>${esc(td('modes',m))}</span></div></button>`).join('')}</div></div>
+  ${sizeHTML()}
   <div class="sec"><h3>${T('ui.map')}</h3><div class="row">${CAT.maps.map(m=>`<button class="card map${m.id===cfg.map?' on':''}" data-map="${m.id}"><i style="background:${m.bg||'#333'}">${mapArt(m.id)}</i><div><b>${esc(tn('maps',m))}</b><span>${esc(td('maps',m))}</span></div></button>`).join('')}</div></div>
   <div class="sec"><h3>${T('ui.botdiff')}</h3><div class="seg">${CAT.difficulties.map(d=>`<button class="${d.id===cfg.difficulty?'on':''}" data-diff="${d.id}">${esc(tn('difficulties',d))}</button>`).join('')}</div></div>
  </div>`;
@@ -122,6 +126,16 @@ function menuHTML(){
  <div class="body">${tab==='play'?play:tab==='loadout'?loadout:sets}
  <aside class="side"><h3 style="font-size:12px;color:var(--mut);letter-spacing:.18em">${T('ui.match')}</h3>${sum.map(([a,b])=>`<div class="sum"><span>${a}</span><em>${esc(b)}</em></div>`).join('')}
  <button class="play" data-act="start">${T('ui.go')}</button><div class="hint">${T('ui.clickhint')}</div></aside></div>`;
+}
+const sizeTxt=()=>cfg.mode==='ffa'?String(cfg.players):cfg.mode==='duel'?'1 '+T('ui.vs')+' 1':cfg.teams.a+' '+T('ui.vs')+' '+cfg.teams.b;
+const slots=(n,team,me)=>`<div class="slots">${Array.from({length:n},(_,i)=>`<i class="${team}${me&&!i?' me':''}" title="${me&&!i?T('ui.you'):'Bot'}">${me&&!i?ICON.star:''}</i>`).join('')}</div>`;
+const pm=(k,v,lo,hi)=>`<div class="pm"><button data-sz="${k}-" aria-label="−" ${v<=lo?'disabled':''}>−</button><b>${v}</b><button data-sz="${k}+" aria-label="+" ${v>=hi?'disabled':''}>+</button></div>`;
+function sizeHTML(){
+ const duel=cfg.mode==='duel',a=duel?1:cfg.teams.a,b=duel?1:cfg.teams.b;
+ const body=cfg.mode==='ffa'
+  ?`<div class="team xf"><span>${T('ui.fighters')}</span>${pm('p',cfg.players,PMIN,PMAX)}${slots(cfg.players,'sf',1)}</div>`
+  :`<div class="team xa"><span>${T('ui.blue')}</span>${pm('a',a,1,TMAX)}${slots(a,'sa',1)}</div><i class="vs">VS</i><div class="team xb"><span>${T('ui.red')}</span>${pm('b',b,1,TMAX)}${slots(b,'sb',0)}</div>`;
+ return `<div class="sec"><h3>${T('ui.size')}</h3><div class="size">${body}</div><div class="hint" style="margin-top:6px">${T('ui.addhint')}</div></div>`;
 }
 /* small skyline silhouettes so map cards differ beyond colour */
 function mapArt(id){
@@ -188,6 +202,10 @@ function onClick(e){
  const d=b.dataset;
  if(d.tab){tab=d.tab;renderMenu();return}
  if(d.lang){I&&I.set(d.lang);return}
+ if(d.sz){const k=d.sz[0],up=d.sz[1]==='+';
+  if(k==='p')cfg.players=clamp(cfg.players+(up?1:-1),PMIN,PMAX);
+  else{if(cfg.mode==='duel'){cfg.mode='teams';cfg.teams={a:1,b:1}}cfg.teams[k]=clamp(cfg.teams[k]+(up?1:-1),1,TMAX)}
+  store.set('match',cfg);renderMenu();return}
  if(d.mode){cfg.mode=d.mode}else if(d.map){cfg.map=d.map}else if(d.diff){cfg.difficulty=d.diff}else if(d.wpn){cfg.loadout[d.slot]=d.wpn}
  if(d.mode||d.map||d.diff||d.wpn){store.set('match',cfg);renderMenu();return}
  switch(d.act){
@@ -199,7 +217,7 @@ function onClick(e){
  }
 }
 function start(c){
- c=c||JSON.parse(JSON.stringify(cfg));lastStart=c;
+ if(!c){c=JSON.parse(JSON.stringify(cfg));if(c.mode==='duel')c.teams={a:1,b:1};if(c.mode==='ffa')delete c.teams;else delete c.players}lastStart=c;
  roundN=1;hud.setRound(1);hud.setScore(0,0);hud.setHealth(100,100);hud.setReloading(false);$('.kf').innerHTML='';
  show('none');hud.show();emit('start',c);
 }

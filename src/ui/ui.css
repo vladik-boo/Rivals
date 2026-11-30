@@ -144,3 +144,19 @@ position:fixed;inset:0;z-index:10;pointer-events:none;color:var(--tx);font:500 1
 #ui .lsw button{padding:6px 10px;font-size:12px}
 #ui .tabs+.lsw,#ui .lsw{order:3}
 #ui .opt.lang .seg button{padding:7px 14px;font-size:12px}
+#ui .size{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap}
+#ui .team{flex:1;min-width:220px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--bg2);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+#ui .team.xa{box-shadow:inset 4px 0 0 var(--blue)}#ui .team.xb{box-shadow:inset 4px 0 0 var(--red)}#ui .team.xf{box-shadow:inset 4px 0 0 var(--acc2)}
+#ui .team>span{font-weight:900;text-transform:uppercase;letter-spacing:.08em;min-width:70px}
+#ui .team.xa>span{color:var(--blue)}#ui .team.xb>span{color:var(--red)}#ui .team.xf>span{color:var(--acc2)}
+#ui .vs{align-self:center;font:900 italic 20px/1 system-ui;color:var(--mut)}
+#ui .pm{display:flex;align-items:center;gap:6px;margin-left:auto}
+#ui .pm b{min-width:34px;text-align:center;font:900 26px/1 system-ui;font-variant-numeric:tabular-nums}
+#ui .pm button{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid var(--ln);font:900 28px/1 system-ui;display:flex;align-items:center;justify-content:center;touch-action:manipulation;transition:background .1s,transform .08s}
+#ui .pm button:hover{background:rgba(255,255,255,.18)}#ui .pm button:active{transform:scale(.92);background:var(--acc)}
+#ui .pm button:disabled{opacity:.3;pointer-events:none}
+#ui .slots{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}
+#ui .slots i{width:26px;height:26px;border-radius:50%;background:currentColor;opacity:.55;display:flex;align-items:center;justify-content:center}
+#ui .slots i.sa{color:var(--blue)}#ui .slots i.sb{color:var(--red)}#ui .slots i.sf{color:var(--acc2)}
+#ui .slots i.me{opacity:1;box-shadow:0 0 0 2px #fff}#ui .slots i svg{width:15px;height:15px;color:#fff}
+@media (max-width:900px){#ui .vs{flex-basis:100%;text-align:center}#ui .pm button{width:56px;height:56px}}

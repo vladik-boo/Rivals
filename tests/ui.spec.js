@@ -38,7 +38,7 @@ test('menu: pick mode, map, difficulty, loadout and start', async ({ page }) => 
   await page.click('[data-wpn="rl"]');
   await page.click('[data-act="start"]');
   const cfg = await page.evaluate(() => window.lastStart);
-  expect(cfg).toEqual({ mode: 'duel', map: 'temple', difficulty: 'hard', loadout: { primary: 'rl', secondary: 'pi', melee: 'kn' } });
+  expect(cfg).toEqual({ mode: 'duel', map: 'temple', difficulty: 'hard', loadout: { primary: 'rl', secondary: 'pi', melee: 'kn' }, teams: { a: 1, b: 1 } });
   await expect(page.locator('#ui .menu')).toBeHidden();
   await expect(page.locator('#ui .hud')).toBeVisible();
   expect(errors).toEqual([]);
@@ -128,4 +128,46 @@ test('language switches live and is remembered', async ({ page }) => {
   await expect(page.locator('#ui .rl')).toHaveText('Reloading');
   await expect(page.locator('#ui .sc .lb')).toHaveText('Round 4');
   expect(errors).toEqual([]);
+});
+
+test('team sizes: plus and minus set N vs M and fighters', async ({ page }) => {
+  const errors = await open(page, 'menu');
+  await page.evaluate(() => { localStorage.clear(); });
+  await page.reload(); await page.waitForFunction(() => window.UI);
+  await page.click('[data-mode="duel"]');
+  await page.click('[data-sz="a+"]'); // + in a duel turns it into teams 2 vs 1
+  await expect(page.locator('#ui .team.xa .pm b')).toHaveText('2');
+  for (let i = 0; i < 3; i++) await page.click('[data-sz="b+"]');
+  for (let i = 0; i < 9; i++) await page.click('[data-sz="a+"]', { force: true }).catch(() => {});
+  await expect(page.locator('#ui .team.xa .pm b')).toHaveText('6');
+  await expect(page.locator('[data-sz="a+"]')).toBeDisabled();
+  await expect(page.locator('#ui .team.xa .slots i')).toHaveCount(6);
+  await expect(page.locator('#ui .team.xb .slots i')).toHaveCount(4);
+  await shot(page, 'teams-6v4');
+  await page.click('[data-act="start"]');
+  expect(await page.evaluate(() => [window.lastStart.mode, window.lastStart.teams])).toEqual(['teams', { a: 6, b: 4 }]);
+  await page.evaluate(() => UI.showMenu());
+  await page.click('[data-mode="ffa"]');
+  await page.click('[data-sz="p-"]'); await page.click('[data-sz="p-"]');
+  await expect(page.locator('#ui .team.xf .pm b')).toHaveText('6');
+  await page.click('[data-act="start"]');
+  const c = await page.evaluate(() => window.lastStart);
+  expect([c.mode, c.players, c.teams]).toEqual(['ffa', 6, undefined]);
+  expect(errors).toEqual([]);
+});
+
+test('team picker on a phone', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  const errors = await open(page, 'menu');
+  await page.locator('#ui .size').scrollIntoViewIfNeeded();
+  await page.tap('[data-sz="b+"]');
+  const box = await page.locator('[data-sz="b+"]').boundingBox();
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  const sw = await page.evaluate(() => document.querySelector('#ui .menu').scrollWidth <= innerWidth + 1);
+  expect(sw).toBe(true);
+  await page.locator('#ui .size').scrollIntoViewIfNeeded();
+  await shot(page, 'teams-phone');
+  expect(errors).toEqual([]);
+  await ctx.close();
 });
