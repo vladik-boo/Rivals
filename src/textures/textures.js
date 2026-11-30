@@ -139,4 +139,4 @@ vec3 triNrm(sampler2D t,vec3 p,vec3 n){vec3 w=triW(n),a=texture(t,p.zy).xyz*2.-1
 `;
   return { gen, upload, loadAll, names: Object.keys(G), MAT, team, sunDir, GLSL, cache };
 })();
-typeof module == 'object' && (module.exports = TEX);
+globalThis.TEX = TEX; typeof module == 'object' && (module.exports = TEX);
