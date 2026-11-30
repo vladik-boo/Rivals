@@ -5,6 +5,8 @@
 [![Play now](https://img.shields.io/badge/play-in%20browser-ff5a36?logo=googlechrome&logoColor=white)](https://vladik-boo.github.io/Rivals/)
 [![Last commit](https://img.shields.io/github/last-commit/vladik-boo/Rivals/main)](https://github.com/vladik-boo/Rivals/commits/main)
 
+[![VERSUS](assets/preview.png)](https://vladik-boo.github.io/Rivals/)
+
 A fast arena shooter that runs in your browser. Everything (3D engine, textures, sounds, maps, bots) is generated in code and shipped as **one self-contained HTML file**. No downloads, works offline.
 
 ## Links
