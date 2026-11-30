@@ -34,11 +34,11 @@ test('menu: pick mode, map, difficulty, loadout and start', async ({ page }) => 
   await page.click('[data-tab="loadout"]');
   await expect(page.locator('#ui [data-wpn]')).toHaveCount(7);
   await shot(page, 'loadout');
-  await page.click('[data-wpn="sniper"]');
-  await page.click('[data-wpn="revolver"]');
+  await page.click('[data-wpn="sr"]');
+  await page.click('[data-wpn="rl"]');
   await page.click('[data-act="start"]');
   const cfg = await page.evaluate(() => window.lastStart);
-  expect(cfg).toEqual({ mode: 'duel', map: 'temple', difficulty: 'hard', loadout: { primary: 'sniper', secondary: 'revolver', melee: 'blade' } });
+  expect(cfg).toEqual({ mode: 'duel', map: 'temple', difficulty: 'hard', loadout: { primary: 'rl', secondary: 'pi', melee: 'kn' } });
   await expect(page.locator('#ui .menu')).toBeHidden();
   await expect(page.locator('#ui .hud')).toBeVisible();
   expect(errors).toEqual([]);
@@ -77,12 +77,21 @@ test('pause and round end buttons emit events', async ({ page }) => {
   await shot(page, 'pause');
   await page.click('#ui .pause [data-act="resume"]');
   expect(await page.evaluate(() => UI.screen)).toBe('none');
-  await page.evaluate(() => UI.showRoundEnd({ win: false, scores: { a: 1, b: 2 }, stats: [{ name: 'Ты', team: 'a', kills: 3, deaths: 4, me: true }] }));
-  await expect(page.locator('#ui .roundend h2')).toHaveText('Поражение');
+  await page.evaluate(() => UI.showRoundEnd({ win: false, scores: { a: 1, b: 2 }, stats: [{ name: 'You', team: 'a', kills: 3, deaths: 4, me: true }] }));
+  await expect(page.locator('#ui .roundend h2')).toHaveText('Defeat');
   await page.click('#ui .roundend [data-act="next-round"]');
   await page.evaluate(() => UI.showPause());
   await page.click('#ui .pause [data-act="quit"]');
   await expect(page.locator('#ui .menu')).toBeVisible();
   expect(await page.evaluate(() => window.ev)).toEqual(['resume', 'next-round', 'quit']);
+  expect(errors).toEqual([]);
+});
+
+test('setCatalog keeps default visuals for known ids', async ({ page }) => {
+  const errors = await open(page, 'menu');
+  await page.evaluate(() => UI.setCatalog({ maps: [{ id: 'docks', name: 'Docks' }, { id: 'new', name: 'New Map' }], weapons: [{ id: 'ar', name: 'AR-7', slot: 'primary' }, { id: 'kn', name: 'Knife', slot: 'melee' }] }));
+  await expect(page.locator('#ui [data-map]')).toHaveCount(2);
+  expect(await page.locator('#ui [data-map="new"] i').getAttribute('style')).toContain('gradient');
+  expect(await page.evaluate(() => UI.getConfig().map)).toMatch(/docks|new/);
   expect(errors).toEqual([]);
 });

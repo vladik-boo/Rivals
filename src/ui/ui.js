@@ -27,35 +27,37 @@ const ICON={
  play:svg('0 0 24 24','<path d="M7 4l13 8-13 8z"/>'),
  gear:svg('0 0 24 24','<path d="M10.3 2h3.4l.5 2.7 1.8.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.8 2.7.5v3.4l-2.7.5-.8 1.8 1.6 2.3-2.4 2.4-2.3-1.6-1.8.8-.5 2.7h-3.4l-.5-2.7-1.8-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.8L1.5 13.7v-3.4l2.7-.5.8-1.8-1.6-2.3 2.4-2.4 2.3 1.6 1.8-.8zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/>'),
 };
+WICON.rocket='<path d="M6 13h70l8-4h12v18H84l-8-4H52l-3 3h-4l-3 12h-8l3-12h-6l-2 4H18v-4H6z"/><rect x="30" y="6" width="16" height="5" rx="2"/>';
+Object.assign(WICON,{ar:WICON.rifle,sg:WICON.shotgun,sr:WICON.sniper,rl:WICON.rocket,pi:WICON.pistol,kn:WICON.blade});
 const wsvg=id=>svg('0 0 100 40',WICON[id]||WICON.rifle);
 
 /* ---- default catalog (engine may override via setCatalog) ---- */
 let CAT={
  title:'Arena Rush', subtitle:'arena shooter',
- modes:[{id:'duel',name:'Дуэль',desc:'1 на 1'},{id:'teams',name:'Команды',desc:'3 на 3'},{id:'ffa',name:'Все против всех',desc:'6 бойцов'}],
+ modes:[{id:'duel',name:'Duel',desc:'1 vs 1'},{id:'teams',name:'Teams',desc:'3 vs 3'},{id:'ffa',name:'Free for all',desc:'6 fighters'}],
  maps:[
-  {id:'yard',name:'Склад',desc:'Контейнеры и узкие проходы',bg:'linear-gradient(160deg,#f2a541 0%,#c4572d 55%,#3a1f2b 100%)'},
-  {id:'temple',name:'Храм',desc:'Колонны и верхний ярус',bg:'linear-gradient(160deg,#7fe0c9 0%,#2f8f88 50%,#1b2740 100%)'},
-  {id:'city',name:'Крыши',desc:'Дистанции и укрытия',bg:'linear-gradient(160deg,#9db7ff 0%,#5a4fcf 50%,#1d1838 100%)'},
-  {id:'snow',name:'База',desc:'Открытый центр',bg:'linear-gradient(160deg,#eaf4ff 0%,#8fb5d9 50%,#2a3c5a 100%)'},
+  {id:'plaza',name:'Plaza',desc:'Open square, fountains for cover',bg:'linear-gradient(160deg,#f2a541 0%,#c4572d 55%,#3a1f2b 100%)'},
+  {id:'docks',name:'Docks',desc:'Containers and tight lanes',bg:'linear-gradient(160deg,#9db7ff 0%,#5a4fcf 50%,#1d1838 100%)'},
+  {id:'temple',name:'Temple',desc:'Pillars and an upper tier',bg:'linear-gradient(160deg,#7fe0c9 0%,#2f8f88 50%,#1b2740 100%)'},
+  {id:'range',name:'Range',desc:'Long sightlines, hard cover',bg:'linear-gradient(160deg,#eaf4ff 0%,#8fb5d9 50%,#2a3c5a 100%)'},
  ],
- difficulties:[{id:'easy',name:'Лёгкие'},{id:'normal',name:'Средние'},{id:'hard',name:'Сложные'}],
+ difficulties:[{id:'easy',name:'Easy'},{id:'normal',name:'Normal'},{id:'hard',name:'Hard'}],
  weapons:[
-  {id:'rifle',name:'Винтовка',slot:'primary',dmg:.55,rate:.7,range:.7},
-  {id:'smg',name:'Пистолет-пулемёт',slot:'primary',dmg:.4,rate:.95,range:.45},
-  {id:'shotgun',name:'Дробовик',slot:'primary',dmg:.95,rate:.25,range:.2},
-  {id:'sniper',name:'Снайперка',slot:'primary',dmg:1,rate:.1,range:1},
-  {id:'pistol',name:'Пистолет',slot:'secondary',dmg:.35,rate:.6,range:.5},
-  {id:'revolver',name:'Револьвер',slot:'secondary',dmg:.7,rate:.3,range:.6},
-  {id:'blade',name:'Клинок',slot:'melee',dmg:.8,rate:.5,range:.05},
+  {id:'ar',name:'Assault Rifle',slot:'primary',dmg:.55,rate:.7,range:.7},
+  {id:'smg',name:'SMG',slot:'primary',dmg:.4,rate:.95,range:.45},
+  {id:'sg',name:'Shotgun',slot:'primary',dmg:.95,rate:.25,range:.2},
+  {id:'sr',name:'Sniper',slot:'primary',dmg:1,rate:.1,range:1},
+  {id:'rl',name:'Rocket Launcher',slot:'primary',dmg:1,rate:.12,range:.6},
+  {id:'pi',name:'Pistol',slot:'secondary',dmg:.35,rate:.6,range:.5},
+  {id:'kn',name:'Knife',slot:'melee',dmg:.8,rate:.5,range:.05},
  ],
 };
-const SLOTS=[['primary','Основное'],['secondary','Пистолет'],['melee','Ближний бой']];
+const SLOTS=[['primary','Primary'],['secondary','Secondary'],['melee','Melee']];
 
 /* ---- persistent state ---- */
 const store={get(k,d){try{const v=localStorage.getItem('ui.'+k);return v?Object.assign({},d,JSON.parse(v)):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ui.'+k,JSON.stringify(v))}catch(e){}}};
 let settings=store.get('settings',{sensitivity:1,fov:90,volume:70});
-let cfg=store.get('match',{mode:'teams',map:'yard',difficulty:'normal',loadout:{primary:'rifle',secondary:'pistol',melee:'blade'}});
+let cfg=store.get('match',{mode:'teams',map:'plaza',difficulty:'normal',loadout:{primary:'ar',secondary:'pi',melee:'kn'}});
 let tab='play', screen='none', lastStart=null;
 const ls={};
 const emit=(e,d)=>(ls[e]||[]).forEach(f=>{try{f(d)}catch(err){console.error(err)}});
@@ -71,25 +73,25 @@ function fixCfg(){
 const nm=(list,id)=>(list.find(x=>x.id===id)||{name:id}).name;
 
 /* ---- settings block (shared by menu tab and pause) ---- */
-const OPTS=[['sensitivity','Чувствительность',.1,5,.05,v=>v.toFixed(2)],['fov','Поле зрения',60,110,1,v=>v+'°'],['volume','Громкость',0,100,1,v=>v+'%']];
+const OPTS=[['sensitivity','Sensitivity',.1,5,.05,v=>v.toFixed(2)],['fov','Field of view',60,110,1,v=>v+'°'],['volume','Volume',0,100,1,v=>v+'%']];
 const setHTML=()=>`<div class="set">${OPTS.map(([k,l,a,b,s,f])=>`<div class="opt"><label for="ui-${k}">${l}</label><input id="ui-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${settings[k]}" data-set="${k}"><output data-out="${k}">${f(settings[k])}</output></div>`).join('')}</div>`;
 function paintRange(el){const p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--p',p+'%')}
 
 /* ---- menu ---- */
 function menuHTML(){
- const sum=[['Режим',nm(CAT.modes,cfg.mode)],['Карта',nm(CAT.maps,cfg.map)],['Боты',nm(CAT.difficulties,cfg.difficulty)],...SLOTS.map(([s,l])=>[l,nm(CAT.weapons,cfg.loadout[s])])];
+ const sum=[['Mode',nm(CAT.modes,cfg.mode)],['Map',nm(CAT.maps,cfg.map)],['Bots',nm(CAT.difficulties,cfg.difficulty)],...SLOTS.map(([s,l])=>[l,nm(CAT.weapons,cfg.loadout[s])])];
  const play=`<div class="col">
-  <div class="sec"><h3>Режим</h3><div class="row">${CAT.modes.map(m=>`<button class="card mode${m.id===cfg.mode?' on':''}" data-mode="${m.id}">${ICON[m.id]||ICON.ffa}<div><b>${esc(m.name)}</b><span>${esc(m.desc||'')}</span></div></button>`).join('')}</div></div>
-  <div class="sec"><h3>Карта</h3><div class="row">${CAT.maps.map(m=>`<button class="card map${m.id===cfg.map?' on':''}" data-map="${m.id}"><i style="background:${m.bg||'#333'}">${mapArt(m.id)}</i><div><b>${esc(m.name)}</b><span>${esc(m.desc||'')}</span></div></button>`).join('')}</div></div>
-  <div class="sec"><h3>Сложность ботов</h3><div class="seg">${CAT.difficulties.map(d=>`<button class="${d.id===cfg.difficulty?'on':''}" data-diff="${d.id}">${esc(d.name)}</button>`).join('')}</div></div>
+  <div class="sec"><h3>Mode</h3><div class="row">${CAT.modes.map(m=>`<button class="card mode${m.id===cfg.mode?' on':''}" data-mode="${m.id}">${ICON[m.id]||ICON.ffa}<div><b>${esc(m.name)}</b><span>${esc(m.desc||'')}</span></div></button>`).join('')}</div></div>
+  <div class="sec"><h3>Map</h3><div class="row">${CAT.maps.map(m=>`<button class="card map${m.id===cfg.map?' on':''}" data-map="${m.id}"><i style="background:${m.bg||'#333'}">${mapArt(m.id)}</i><div><b>${esc(m.name)}</b><span>${esc(m.desc||'')}</span></div></button>`).join('')}</div></div>
+  <div class="sec"><h3>Bot difficulty</h3><div class="seg">${CAT.difficulties.map(d=>`<button class="${d.id===cfg.difficulty?'on':''}" data-diff="${d.id}">${esc(d.name)}</button>`).join('')}</div></div>
  </div>`;
- const loadout=`<div class="col">${SLOTS.map(([s,l])=>{const ws=CAT.weapons.filter(w=>w.slot===s);return ws.length?`<div class="sec"><h3>${l}</h3><div class="row">${ws.map(w=>`<button class="card wpn${cfg.loadout[s]===w.id?' on':''}" data-wpn="${w.id}" data-slot="${s}">${wsvg(w.icon||w.id)}<div style="flex:1"><b>${esc(w.name)}</b><div class="stats">${[['Урон',w.dmg],['Темп',w.rate],['Дальн.',w.range]].map(([a,v])=>v==null?'':`${a}<div class="bar"><i style="width:${v*100}%"></i></div>`).join('')}</div></div></button>`).join('')}</div></div>`:''}).join('')}</div>`;
- const sets=`<div class="col"><div class="sec"><h3>Управление и звук</h3>${setHTML()}</div><div class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> бег · <kbd>Shift</kbd> спринт · <kbd>Space</kbd> прыжок · <kbd>C</kbd> подкат · <kbd>R</kbd> перезарядка · <kbd>1</kbd>–<kbd>3</kbd> оружие · <kbd>Esc</kbd> пауза</div></div>`;
+ const loadout=`<div class="col">${SLOTS.map(([s,l])=>{const ws=CAT.weapons.filter(w=>w.slot===s);return ws.length?`<div class="sec"><h3>${l}</h3><div class="row">${ws.map(w=>`<button class="card wpn${cfg.loadout[s]===w.id?' on':''}" data-wpn="${w.id}" data-slot="${s}">${wsvg(w.icon||w.id)}<div style="flex:1"><b>${esc(w.name)}</b><div class="stats">${[['Damage',w.dmg],['Rate',w.rate],['Range',w.range]].map(([a,v])=>v==null?'':`${a}<div class="bar"><i style="width:${v*100}%"></i></div>`).join('')}</div></div></button>`).join('')}</div></div>`:''}).join('')}</div>`;
+ const sets=`<div class="col"><div class="sec"><h3>Controls and audio</h3>${setHTML()}</div><div class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Shift</kbd> sprint · <kbd>Space</kbd> jump · <kbd>C</kbd> slide · <kbd>R</kbd> reload · <kbd>1</kbd>–<kbd>3</kbd> weapons · <kbd>Esc</kbd> pause</div></div>`;
  return `<div class="top"><div class="logo">${esc(CAT.title)}<small>${esc(CAT.subtitle)}</small></div>
- <nav class="tabs">${[['play','Игра'],['loadout','Арсенал'],['settings','Настройки']].map(([t,l])=>`<button class="tab${t===tab?' on':''}" data-tab="${t}">${l}</button>`).join('')}</nav></div>
+ <nav class="tabs">${[['play','Play'],['loadout','Loadout'],['settings','Settings']].map(([t,l])=>`<button class="tab${t===tab?' on':''}" data-tab="${t}">${l}</button>`).join('')}</nav></div>
  <div class="body">${tab==='play'?play:tab==='loadout'?loadout:sets}
- <aside class="side"><h3 style="font-size:12px;color:var(--mut);letter-spacing:.18em">Матч</h3>${sum.map(([a,b])=>`<div class="sum"><span>${a}</span><em>${esc(b)}</em></div>`).join('')}
- <button class="play" data-act="start">В бой</button><div class="hint">Клик по экрану захватывает мышь.</div></aside></div>`;
+ <aside class="side"><h3 style="font-size:12px;color:var(--mut);letter-spacing:.18em">Match</h3>${sum.map(([a,b])=>`<div class="sum"><span>${a}</span><em>${esc(b)}</em></div>`).join('')}
+ <button class="play" data-act="start">Play</button><div class="hint">Click the screen to capture the mouse.</div></aside></div>`;
 }
 /* small skyline silhouettes so map cards differ beyond colour */
 function mapArt(id){
@@ -101,8 +103,8 @@ function renderMenu(){const m=$('.menu');m.innerHTML=menuHTML();$$('input[type=r
 
 /* ---- HUD ---- */
 const hudHTML=`<div class="vig"></div><div class="dmg"></div>
-<div class="xh"><i></i><i></i><i></i><i></i><b></b></div><div class="hm">${ICON.hit}</div><div class="rl">Перезарядка</div>
-<div class="sc"><div class="a">0</div><div class="mid"><div class="t">0:00</div><div class="lb">Раунд 1</div></div><div class="b">0</div></div>
+<div class="xh"><i></i><i></i><i></i><i></i><b></b></div><div class="hm">${ICON.hit}</div><div class="rl">Reloading</div>
+<div class="sc"><div class="a">0</div><div class="mid"><div class="t">0:00</div><div class="lb">Round 1</div></div><div class="b">0</div></div>
 <div class="kf"></div><div class="toast"></div>
 <div class="hp">${ICON.cross}<div class="n">100</div><div class="bar"><i style="width:100%"></i></div></div>
 <div class="am"><div>${wsvg('rifle')}<div class="wn">—</div></div><div class="mag">30</div><div class="res">/ 90</div></div>`;
@@ -115,7 +117,7 @@ const hud={
  setMagSize(n){hud._cap=n},
  setWeapon(id){const w=CAT.weapons.find(x=>x.id===id)||{id,name:id};const box=$('.am>div');box.innerHTML=wsvg(w.icon||w.id)+`<div class="wn">${esc(w.name)}</div>`;if(w.slot==='melee')hud.setAmmo(null)},
  setScore(a,b,label){$('.sc .a').textContent=a;$('.sc .b').textContent=b;if(label!=null){scoreLabel=label;$('.sc .lb').textContent=label}},
- setRound(n){roundN=n;scoreLabel=null;$('.sc .lb').textContent='Раунд '+n},
+ setRound(n){roundN=n;scoreLabel=null;$('.sc .lb').textContent='Round '+n},
  setTimer(sec){sec=Math.max(0,Math.ceil(sec));const t=$('.sc .t');t.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');t.classList.toggle('hot',sec<=10)},
  setCrosshairSpread(s){$('.xh').style.setProperty('--g',(6+Math.max(0,Math.min(1,s))*22)+'px')},
  setCrosshairVisible(v){$('.xh').style.display=v?'':'none'},
@@ -131,16 +133,16 @@ const hud={
 
 /* ---- modals ---- */
 function showPause(){
- const p=$('.pause');p.innerHTML=`<div class="box"><h2>Пауза</h2>${setHTML()}<button class="btn pri" data-act="resume">Продолжить</button><button class="btn" data-act="quit">Выйти в меню</button></div>`;
+ const p=$('.pause');p.innerHTML=`<div class="box"><h2>Paused</h2>${setHTML()}<button class="btn pri" data-act="resume">Resume</button><button class="btn" data-act="quit">Quit to menu</button></div>`;
  $$('input[type=range]',p).forEach(paintRange);show('pause');
 }
 function showRoundEnd(r){
  r=r||{};const st=(r.stats||[]).slice().sort((x,y)=>(y.kills-x.kills)||(x.deaths-y.deaths));
  const sc=r.scores?`<div class="big"><span class="a">${r.scores.a}</span><i>:</i><span class="b">${r.scores.b}</span></div>`:'';
- const tb=st.length?`<table><tr><th>Игрок</th><th>Убийства</th><th>Смерти</th></tr>${st.map(s=>`<tr class="${s.me?'me':''}"><td><span class="dot ${s.team==='a'?'ta':s.team==='b'?'tb':''}"></span>${esc(s.name)}</td><td>${s.kills|0}</td><td>${s.deaths|0}</td></tr>`).join('')}</table>`:'';
+ const tb=st.length?`<table><tr><th>Player</th><th>Kills</th><th>Deaths</th></tr>${st.map(s=>`<tr class="${s.me?'me':''}"><td><span class="dot ${s.team==='a'?'ta':s.team==='b'?'tb':''}"></span>${esc(s.name)}</td><td>${s.kills|0}</td><td>${s.deaths|0}</td></tr>`).join('')}</table>`:'';
  const p=$('.roundend');
- p.innerHTML=`<div class="box res"><h2 class="${r.win===true?'win':r.win===false?'lose':''}">${esc(r.title||(r.win?'Победа':'Поражение'))}</h2>${sc}${tb}
- ${r.final?`<button class="btn pri" data-act="again">Ещё матч</button>`:`<button class="btn pri" data-act="next-round">Следующий раунд</button>`}<button class="btn" data-act="quit">В меню</button></div>`;
+ p.innerHTML=`<div class="box res"><h2 class="${r.win===true?'win':r.win===false?'lose':''}">${esc(r.title||(r.win?'Victory':'Defeat'))}</h2>${sc}${tb}
+ ${r.final?`<button class="btn pri" data-act="again">Play again</button>`:`<button class="btn pri" data-act="next-round">Next round</button>`}<button class="btn" data-act="quit">Main menu</button></div>`;
  hud.setReloading(false);show('roundend');
 }
 function show(name){
@@ -189,7 +191,8 @@ const UI={
   root.addEventListener('mousedown',e=>{if(e.target.closest('.scr.on:not(.hud)'))e.stopPropagation()});
   fixCfg();return UI;
  },
- setCatalog(c){Object.keys(c||{}).forEach(k=>{if(c[k]!=null)CAT[k]=c[k]});fixCfg();if(screen==='menu')renderMenu();return UI},
+ setCatalog(c){c=c||{};const D={maps:CAT.maps,weapons:CAT.weapons};Object.keys(c).forEach(k=>{if(c[k]!=null)CAT[k]=c[k]});
+  ['maps','weapons'].forEach(k=>{if(c[k])CAT[k]=c[k].map((x,i)=>Object.assign({},D[k].find(d=>d.id===x.id)||(k==='maps'?D.maps[i%D.maps.length]:{}),x))});fixCfg();if(screen==='menu')renderMenu();return UI},
  on(e,f){(ls[e]=ls[e]||[]).push(f);return UI},
  off(e,f){ls[e]=(ls[e]||[]).filter(x=>x!==f);return UI},
  getSettings(){return Object.assign({},settings)},

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UI demo</title>
 <link rel="stylesheet" href="ui.css">
 <style>html,body{margin:0;height:100%;background:#0b0d16;overflow:hidden}
@@ -15,16 +15,16 @@ const q=new URLSearchParams(location.search),scene=q.get('scene')||'menu';
 UI.on('start',c=>{window.lastStart=c;demoHud()});
 UI.on('quit',()=>{});
 function demoHud(){
- const h=UI.hud;h.show();h.setWeapon('rifle');h.setMagSize(30);h.setAmmo(7,90);h.setHealth(64,100);h.setScore(2,1);h.setRound(4);h.setTimer(83);h.setCrosshairSpread(.2);
- h.killFeed({killer:'Ты',killerTeam:'a',victim:'Бот Кира',victimTeam:'b',weapon:'rifle',headshot:true,killerIsMe:true});
- h.killFeed({killer:'Бот Рэкс',killerTeam:'b',victim:'Бот Нова',victimTeam:'a',weapon:'shotgun'});
- h.killFeed({killer:'Бот Лиса',killerTeam:'a',victim:'Бот Дрон',victimTeam:'b',weapon:'sniper'});
+ const h=UI.hud;h.show();h.setWeapon('ar');h.setMagSize(30);h.setAmmo(7,90);h.setHealth(64,100);h.setScore(2,1);h.setRound(4);h.setTimer(83);h.setCrosshairSpread(.2);
+ h.killFeed({killer:'You',killerTeam:'a',victim:'Bot Kira',victimTeam:'b',weapon:'ar',headshot:true,killerIsMe:true});
+ h.killFeed({killer:'Bot Rex',killerTeam:'b',victim:'Bot Nova',victimTeam:'a',weapon:'sg'});
+ h.killFeed({killer:'Bot Fox',killerTeam:'a',victim:'Bot Drone',victimTeam:'b',weapon:'sr'});
 }
 if(scene==='menu')UI.showMenu();
 if(scene==='loadout'||scene==='settings'){UI.showMenu();document.querySelector(`[data-tab="${scene}"]`).click()}
-if(scene==='hud'){UI.start();UI.hud.hit(false);UI.hud.damage(-1.2);UI.hud.toast('Двойное убийство','#ffb02e')}
+if(scene==='hud'){UI.start();UI.hud.hit(false);UI.hud.damage(-1.2);UI.hud.toast('Double kill','#ffb02e')}
 if(scene==='pause'){UI.start();UI.showPause()}
-if(scene==='end'){UI.start();UI.showRoundEnd({win:true,title:'Победа',scores:{a:3,b:1},final:true,stats:[
- {name:'Ты',team:'a',kills:14,deaths:5,me:true},{name:'Бот Нова',team:'a',kills:8,deaths:7},{name:'Бот Лиса',team:'a',kills:6,deaths:9},
- {name:'Бот Рэкс',team:'b',kills:11,deaths:10},{name:'Бот Кира',team:'b',kills:7,deaths:12},{name:'Бот Дрон',team:'b',kills:4,deaths:11}]})}
+if(scene==='end'){UI.start();UI.showRoundEnd({win:true,title:'Victory',scores:{a:3,b:1},final:true,stats:[
+ {name:'You',team:'a',kills:14,deaths:5,me:true},{name:'Bot Nova',team:'a',kills:8,deaths:7},{name:'Bot Fox',team:'a',kills:6,deaths:9},
+ {name:'Bot Rex',team:'b',kills:11,deaths:10},{name:'Bot Kira',team:'b',kills:7,deaths:12},{name:'Bot Drone',team:'b',kills:4,deaths:11}]})}
 </script></body></html>
