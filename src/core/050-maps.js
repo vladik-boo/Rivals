@@ -9,7 +9,14 @@ function genMap(id){
  const free=(x,z,w,d,m)=>!bx.some(b=>b.b[1]>0&&x+w/2+m>b.a[0]&&x-w/2-m<b.b[0]&&z+d/2+m>b.a[2]&&z-d/2-m<b.b[2]);
  const frame=(Wd,D,fc,fp,wc,wp,h)=>{B(0,0,Wd+4,D+4,1,fc,fp,-1);B(0,-D/2-1,Wd+4,2,h,wc,wp);B(0,D/2+1,Wd+4,2,h,wc,wp);B(-Wd/2-1,0,2,D,h,wc,wp);B(Wd/2+1,0,2,D,h,wc,wp)};
  let m;
- if(id==0){const Wd=64;m={W:Wd,D:Wd,top:0x4f8fe0,hor:0xcfe4fa,sun:[.45,.8,.35],sc:[1,.95,.85],fd:.006};
+ const X=window.MAPS&&MAPS.get?MAPS.get(MAPID[id]):null;
+ if(X){const[Wd,D]=X.size,sk=X.sky||{},tc=v=>v.map(c=>c*255|0).reduce((a,c)=>a*256+c,0);
+  m={W:Wd,D,top:sk.top?tc(sk.top):0x4f8fe0,hor:sk.horizon?tc(sk.horizon):0xcfe4fa,sun:sk.sun||[.45,.8,.35],sc:sk.sunColor||[1,.95,.85],fd:sk.fog||.006,src:X,cover:X.cover,patrol:X.patrol};
+  const MT=window.TEX&&TEX.MAT||{},PAT={tiles:.25,tilesBlue:.25,grid:.25,brick:.5,metal:.75,metalRust:.75,wood:.75,concrete:1,concreteDark:1,sand:1,grass:1};
+  const add=(b,mat)=>{const mt=MT[mat];bx.push({a:b.slice(0,3),b:b.slice(3,6),c:mt?mt.tint:[.8,.8,.8],p:texOK?0:(PAT[mat]||0),t:mt?mt.tex:null,s:mt?mt.scale:.5})};
+  add([-Wd/2-3,-1,-D/2-3,Wd/2+3,0,D/2+3],X.ground||'tiles');for(const b of X.boxes)add(b,b[6]);
+  const sp=s=>(s||[]).map(q=>[q[0],q[1],q[2],q[3]]);m.sa=sp(X.spawns&&X.spawns.a);m.sb=sp(X.spawns&&X.spawns.b);m.ffa=sp(X.spawns&&X.spawns.ffa);
+ }else if(id==0){const Wd=64;m={W:Wd,D:Wd,top:0x4f8fe0,hor:0xcfe4fa,sun:[.45,.8,.35],sc:[1,.95,.85],fd:.006};
   frame(Wd,Wd,0xd9cfc0,.25,0xc8704f,.5,7);
   B(0,0,14,14,1.2,0xe8e2d6,.25);
   for(const[ux,uz]of[[0,1],[0,-1],[1,0],[-1,0]]){ramp(ux*9.1,uz*9.1,-ux,-uz,4,0,1.2,0xd0c7b8,.25);B(ux*4+uz*4,uz*4+ux*4,ux?.5:3,ux?3:.5,2.6,0x9aa3ad,.5)}
@@ -41,16 +48,16 @@ function genMap(id){
   const cs=[0xffffff,0x5ecbff,0xff8a3d,0xffd23f,0xb18cff];
   for(let k=0,n=0;k<200&&n<34;k++){const w=2+((sr()*3)|0),d=2+((sr()*3)|0),h=[1,1,2,3.5][(sr()*4)|0],x=(sr()-.5)*52,z=(sr()-.5)*52;if(abs(x)<10&&abs(z)<6||!free(x,z,w,d,1.8))continue;B(x,z,w,d,h,cs[(sr()*5)|0],.25);n++}
  }
- m.id=id;m.name=MAPN[id];m.col=bx;
- const v=[];for(const b of bx.concat(dec))boxV(v,...b.a,...b.b,b.c,b.p);
- if(MAP&&MAP.vao){gl.deleteBuffer(MAP.vao.b);gl.deleteVertexArray(MAP.vao.v)}
- m.vao=mkV(v);
+ m.id=id;m.name=X?X.name:MAPN[id];m.col=bx;
+ if(MAP&&MAP.groups)for(const g of MAP.groups){gl.deleteBuffer(g.vao.b);gl.deleteVertexArray(g.vao.v)}
+ const gr={};for(const b of bx.concat(dec)){const k=texOK&&b.t?b.t+'|'+b.s:'';(gr[k]=gr[k]||{t:texOK?b.t:null,s:b.s||1,v:[]});boxV(gr[k].v,...b.a,...b.b,b.c,b.p)}
+ m.groups=Object.values(gr).map(g=>({tex:g.t,scale:g.s,vao:mkV(g.v)}));
  // nav heightmap
  const nx=m.W|0,nzz=m.D|0,ox=-m.W/2,oz=-m.D/2,H=new Float32Array(nx*nzz),r=.42;
  for(let j=0;j<nzz;j++)for(let i=0;i<nx;i++){const x=ox+i+.5,z=oz+j+.5;let t=0;for(const b of bx)if(b.b[1]>0&&x>b.a[0]-r&&x<b.b[0]+r&&z>b.a[2]-r&&z<b.b[2]+r&&b.b[1]>t)t=b.b[1];H[j*nx+i]=t}
  m.nav={nx,nz:nzz,ox,oz,h:H};
- m.spawns=[];
- for(let k=0;k<4000&&m.spawns.length<36;k++){const i=1+(sr()*(nx-2))|0,j=1+(sr()*(nzz-2))|0;let ok=1;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(H[(j+b)*nx+i+a]>0)ok=0;if(!ok)continue;const x=ox+i+.5,z=oz+j+.5;if(m.spawns.some(s=>hyp(s[0]-x,s[2]-z)<5))continue;m.spawns.push([x,0,z])}
+ m.spawns=m.ffa&&m.ffa.length?m.ffa:[];
+ for(let k=0;!(m.ffa&&m.ffa.length)&&k<4000&&m.spawns.length<36;k++){const i=1+(sr()*(nx-2))|0,j=1+(sr()*(nzz-2))|0;let ok=1;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(H[(j+b)*nx+i+a]>0)ok=0;if(!ok)continue;const x=ox+i+.5,z=oz+j+.5;if(m.spawns.some(s=>hyp(s[0]-x,s[2]-z)<5))continue;m.spawns.push([x,0,z])}
  const sn=nrm(m.sun);m.sun=sn;m.lvp=mul(ortho(max(m.W,m.D)*.75,1,300),lookAt(scl(sn,140),[0,0,0],[0,1,0]));
  return m;
 }

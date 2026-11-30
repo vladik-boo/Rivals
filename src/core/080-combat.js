@@ -17,7 +17,7 @@ function tryFire(e){
  if(e.ammo[e.wi]<=0){reload(e);return false}
  e.ammo[e.wi]--;e.cd=w.rate;e.flash=.05;
  let sp=e.ads?w.ads:w.sp;if(!e.ground)sp=sp*1.5+.01;if(!e.ads)sp+=hyp(e.vel[0],e.vel[2])*.0012;if(e.h<1.6)sp*=.75;if(e.bot&&w.scope)sp=.004;
- sndAt(wk,o);
+ sndAt(wk,o);if(BS)try{BS.onNoise(e.pos,35)}catch(x){}
  if(e===P){P.kick+=w.kick;P.pitch=min(1.5,P.pitch+w.kick*.5);P.yaw+=(rnd()-.5)*w.kick*.25}
  const mz=muzzle(e);
  if(w.proj){rockets.push({p:add(o,scl(f,.6)),v:scl(spread(f,sp),42),o:e,t:0});if(e.ammo[e.wi]<=0)reload(e);return true}
@@ -36,7 +36,7 @@ function explode(pt,owner){sndAt('ex',pt);burst(pt,26,[1,.6,.15],9,.22,.5,8,1);b
   damage(x,Math.round(W.rl.dmg*k*(x===owner?.45:1)),owner,false,'rl')}}
 function damage(e,dm,by,head,wk){
  if(!e.alive||(G.rs!=='live'&&by))return;if(by&&by!==e&&!enemy(by,e))return;
- e.hp-=dm;e.lastDmg=0;if(e.bot&&by&&by!==e){e.aggro=by;if(!e.tgt){e.ls=by.pos.slice();e.lst=0}}
+ e.hp-=dm;e.lastDmg=0;if(BS&&by&&by!==e)try{BS.onDamage(ents.indexOf(e),ents.indexOf(by))}catch(x){}if(e.bot&&by&&by!==e){e.aggro=by;if(!e.tgt){e.ls=by.pos.slice();e.lst=0}}
  if(e===P){G.vig=min(1,G.vig+dm/60);snd('hurt',.6);UIX&&UIX.hud.damage(uiDamageDir(by))}
  if(by===P&&e!==P){G.hm=1;G.hmk=0;snd(head?'head':'hit');UIX&&e.hp>dm&&UIX.hud.hit(false)}
  if(e.hp<=0){e.hp=0;kill(e,by,wk,head)}

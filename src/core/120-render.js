@@ -21,8 +21,8 @@ function drawChar(e,shadow){
 }
 function vmMatrix(cam){const w=W[P.ws[P.wi]],at=P.at,hs=P.ground?hyp(P.vel[0],P.vel[2]):0,bx=sin(P.bob)*.014*min(1,hs/7)*(1-at*.85),by=-abs(cos(P.bob))*.012*min(1,hs/7)*(1-at*.85);
  const r=P.rl>0?sin((1-P.rl/w.rel)*PI):0,sw=P.swap>0?P.swap/.28:0,sv=P.swing>0?sin(P.swing/.3*PI):0;
- const off=[.2*(1-at)+bx-sv*.12,-.2+(.2-.115)*at+by-r*.08-sw*.25,-.42+.07*at+P.kick*.5];
- return M(cam,T(...off),RX(P.kick*2.2-r*.5+sv*.4),RY(-sv*.6),RZ(r*.3))}
+ const off=[.22*(1-at)+bx-sv*.12,-.22+(.22-.092)*at+by-r*.08-sw*.25,-.4+.07*at+P.kick*.5];
+ return M(cam,T(...off),RX(P.kick*2.2-r*.5+sv*.4),RY(-sv*.6),RZ(r*.3),S(.8,.8,.8))}
 function render(dt){
  resize();
  if(!MAP)MAP=genMap(OPT.map);
@@ -36,7 +36,7 @@ function render(dt){
  // shadow pass
  gl.bindFramebuffer(gl.FRAMEBUFFER,shFB);gl.viewport(0,0,SMS,SMS);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
  CP=PS;gl.useProgram(PS);f32.set(MAP.lvp);gl.uniformMatrix4fv(PS.u.uL,false,f32);
- gl.bindVertexArray(MAP.vao.v);f32.set(I());gl.uniformMatrix4fv(PS.u.uM,false,f32);gl.drawArrays(gl.TRIANGLES,0,MAP.vao.n);
+ f32.set(I());gl.uniformMatrix4fv(PS.u.uM,false,f32);for(const g of MAP.groups){gl.bindVertexArray(g.vao.v);gl.drawArrays(gl.TRIANGLES,0,g.vao.n)}
  gl.bindVertexArray(CUBE.v);if(G.state!=='menu')for(const e of ents)drawChar(e,true);
  gl.disable(gl.POLYGON_OFFSET_FILL);
  // main
@@ -49,7 +49,9 @@ function render(dt){
  gl.uniform3fv(U.uSun,MAP.sun);gl.uniform3fv(U.uCam,ey);gl.uniform3fv(U.uFog,hor);gl.uniform3fv(U.uSC,scl(MAP.sc,.78));
  gl.uniform3fv(U.uSky,add(scl(top,.25),[.32,.32,.34]));gl.uniform3fv(U.uGnd,[.33,.3,.28]);gl.uniform1f(U.uFd,MAP.fd);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.uniform1i(U.uSh,0);
- gl.bindVertexArray(MAP.vao.v);f32.set(I());gl.uniformMatrix4fv(U.uM,false,f32);gl.uniform3f(U.uT,1,1,1);gl.uniform1f(U.uE,0);gl.drawArrays(gl.TRIANGLES,0,MAP.vao.n);
+ f32.set(I());gl.uniformMatrix4fv(U.uM,false,f32);gl.uniform3f(U.uT,1,1,1);gl.uniform1f(U.uE,0);gl.uniform1i(U.uAl,1);gl.activeTexture(gl.TEXTURE1);
+ for(const g of MAP.groups){const t=g.tex&&TXS[g.tex];gl.bindTexture(gl.TEXTURE_2D,t||null);gl.uniform1f(U.uTx,t?1:0);gl.uniform1f(U.uSc,g.scale);gl.bindVertexArray(g.vao.v);gl.drawArrays(gl.TRIANGLES,0,g.vao.n)}
+ gl.uniform1f(U.uTx,0);gl.activeTexture(gl.TEXTURE0);
  gl.bindVertexArray(CUBE.v);
  if(G.state!=='menu'){for(const e of ents)if(e!==P||!P.alive?e!==P||!P.alive:false)drawChar(e,false);if(!P.alive)drawChar(P,false);}
  for(const r of rockets){const d=nrm(r.v);cube(beam(r.p,sub(r.p,scl(d,.7)),.16),[.35,.42,.25]);cube(M(T(...r.p),S(.12,.12,.12)),[1,.5,.2],1)}

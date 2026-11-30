@@ -10,9 +10,10 @@ function newEnt(name,team,bot,col,gun){return{name,team,bot,col:hx(col),skin:hx(
 const enemy=(a,b)=>a.team!==b.team;
 const eye=e=>[e.pos[0],e.pos[1]+e.h-.18-e.sm,e.pos[2]];
 function hitboxes(e){const hh=.8-(1.8-e.h),x=e.pos[0],y=e.pos[1],z=e.pos[2];return[[[x-.36,y,z-.36],[x+.36,y+hh+.68,z+.36],0],[[x-.25,y+hh+.68,z-.25],[x+.25,y+hh+1.15,z+.25],1]]}
-function spawn(e,pt){e.pos=[pt[0],pt[1]+.02,pt[2]];e.vel=[0,0,0];e.hp=100;e.alive=true;e.dead=0;e.h=1.8;e.wi=0;e.ammo=[W[e.ws[0]].mag,W.pi.mag,1];e.rl=0;e.cd=.3;e.slide=0;e.tgt=null;e.ls=null;e.lst=99;e.path=null;e.lastDmg=9;e.yaw=atan2(pt[0],pt[2]);e.pitch=0;e.sm=0}
+function spawn(e,pt){e.pos=[pt[0],pt[1]+.02,pt[2]];e.vel=[0,0,0];e.hp=100;e.alive=true;e.dead=0;e.h=1.8;e.wi=0;e.ammo=[W[e.ws[0]].mag,W.pi.mag,1];e.rl=0;e.cd=.3;e.slide=0;e.tgt=null;e.ls=null;e.lst=99;e.path=null;e.lastDmg=9;e.yaw=pt.length>3?pt[3]:atan2(pt[0],pt[2]);e.pitch=0;e.sm=0}
 function pickSpawn(e,side){
  let pool=MAP.spawns;
+ if(side!==undefined&&MAP.sa&&MAP.sa.length){pool=(side?MAP.sb:MAP.sa).filter(p=>!ents.some(o=>o!==e&&o.alive&&hyp(o.pos[0]-p[0],o.pos[2]-p[2])<1.5));if(!pool.length)pool=side?MAP.sb:MAP.sa;return pool[(rnd()*pool.length)|0]}
  if(side!==undefined){const s=[...pool].sort((a,b)=>a[2]-b[2]),n=Math.max(4,(s.length/3)|0);pool=side?s.slice(-n):s.slice(0,n);pool=pool.filter(p=>!ents.some(o=>o!==e&&o.alive&&hyp(o.pos[0]-p[0],o.pos[2]-p[2])<2.5));if(!pool.length)pool=MAP.spawns}
  let best=pool[0],bs=-1;for(let i=0;i<10;i++){const p=pool[(rnd()*pool.length)|0];let d=1e9;for(const o of ents)if(o!==e&&o.alive&&enemy(o,e))d=min(d,hyp(o.pos[0]-p[0],o.pos[2]-p[2]));d+=rnd()*6;if(d>bs){bs=d;best=p}}
  return best;
@@ -25,8 +26,9 @@ function startMatch(){
  if(G.mode.ffa){P=newEnt('You',0,false,FFAC[0],GUNS[OPT.gun]);ents.push(P);for(let i=1;i<G.mode.ffa;i++)ents.push(newEnt(names[ni++],i,true,FFAC[i],bg()))}
  else{P=newEnt('You',0,false,0x3b82f6,GUNS[OPT.gun]);ents.push(P);for(let i=1;i<G.mode.a;i++)ents.push(newEnt(names[ni++],0,true,0x3b82f6,bg()));for(let i=0;i<G.mode.b;i++)ents.push(newEnt(names[ni++],1,true,0xef4444,bg()))}
  G.sa=G.sb=0;G.round=1;G.time=0;G.state='play';G.paused=false;
+ botsInit();
  if(isRounds())startRound();else{for(const e of ents)spawn(e,pickSpawn(e));G.rs='live';showMsg('FIGHT!','First to '+G.ffaGoal+' kills',2);snd('go')}
- $('menu').style.display=$('end').style.display=$('pause').style.display='none';$('hud').style.display='block';buildSlots();uiW=null;if(UIX){UIX.hud.show();UIX.hud.setRound(G.round)}
+ $('menu').style.display=$('end').style.display=$('pause').style.display='none';$('hud').style.display='block';buildSlots();uiW=null;if(UIX){if(UIX.screen!=='none'){if(UIX.hideAll)UIX.hideAll();else document.querySelectorAll('#ui .scr:not(.hud)').forEach(x=>x.classList.remove('on'))}UIX.hud.show();UIX.hud.setRound(G.round)}
 }
 function startRound(){for(const e of ents)e.alive=false;for(const e of ents)spawn(e,pickSpawn(e,e.team));G.rs='pre';G.rt=2.5;G.rtime=0;UIX&&UIX.hud.setRound(G.round);showMsg('ROUND '+G.round,'Blue '+G.sa+' : '+G.sb+' Red',2.5)}
 function endMatch(win){G.state='end';G.paused=false;if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();$('hud').style.display='none';
