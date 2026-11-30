@@ -70,6 +70,7 @@ const NETG=(()=>{
  function hostMsg(m,pid){const e=X.remote.get(pid);
   if(m.k==='p'){if(!e||e.bot||!e.alive||m.l!==e.life)return;push(e,{reset:e._bl!==e.life,pos:m.p,vel:m.v,yaw:m.y,pitch:m.pi,h:m.h});e._bl=e.life;if(e.wi!==m.wi&&m.wi>=0&&m.wi<3)e.wi=m.wi;e.ads=!!(m.f&1);e.ground=!!(m.f&2);e.slide=m.f&4?.5:0;e.rl=m.f&8?1:0;return}
   if(!e)return;
+  if(m.k==='gu'){gdNetUse(e,m);return}
   if(m.k==='sh'){fx(m);others(m,pid);return}
   if(m.k==='rk'){if(!e.alive)return;const r={p:m.p,v:m.v,o:e,t:0,w:W[m.w]&&W[m.w].proj?m.w:'rl'};rockets.push(r);others(m,pid);sndAt(r.w,m.p);return}
   if(m.k==='hit'){const v=ents[m.v];if(!v||!e.alive)return;damage(v,clamp(+m.d||0,0,400),e,!!m.h,W[m.w]?m.w:e.ws[e.wi]);return}
@@ -78,7 +79,7 @@ const NETG=(()=>{
  }
  function toBot(pid){const e=X.remote.get(pid);if(!e)return;X.remote.delete(pid);buf.delete(e);e.bot=true;e.bunny=true;e.owner=null;if(BS)try{BS.add({id:idx(e),team:e.team})}catch(x){}}
  function snapshot(){return{k:'s',t:R2(G.time),g:[G.rs,R2(G.rt),R2(G.rtime||0),G.sa,G.sb,G.round],
-  e:ents.map(e=>[R2(e.pos[0]),R2(e.pos[1]),R2(e.pos[2]),R2(e.vel[0]),R2(e.vel[1]),R2(e.vel[2]),R3(e.yaw),R3(e.pitch),R2(e.h),Math.ceil(e.hp),e.alive?1:0,e.wi,e.life|0,e.k,e.d,(e.ground?2:0)|(e.ads?1:0)|(e.slide>0?4:0)|(e.rl>0?8:0)])}}
+  e:ents.map(e=>[R2(e.pos[0]),R2(e.pos[1]),R2(e.pos[2]),R2(e.vel[0]),R2(e.vel[1]),R2(e.vel[2]),R3(e.yaw),R3(e.pitch),R2(e.h),Math.ceil(e.hp),e.alive?1:0,e.wi,e.life|0,e.k,e.d,(e.ground?2:0)|(e.ads?1:0)|(e.slide>0?4:0)|(e.rl>0?8:0)]),gd:gdSnap()}}
 
  // ---- guest side ----
  function fx(m){const e=ents[m.o];if(!e||e===P)return;e.flash=.05;
@@ -89,7 +90,7 @@ const NETG=(()=>{
   if(m.k==='s'){lastSnap=m;const g=m.g;
    if(g[0]!==G.rs){if(g[0]==='pre')showMsg(tr('c.round',{n:g[5]}),tr('c.score',{a:g[3],b:g[4]}),2.5);else if(g[0]==='live'&&G.rs==='pre'){showMsg(tr('c.fight'),'',1);snd('go')}
     else if(g[0]==='post'&&isRounds())showMsg(tr(g[4]>G.sb?'c.redRound':'c.blueRound'),tr('c.score',{a:g[3],b:g[4]}),3)}
-   if(g[5]!==G.round&&UIX)UIX.hud.setRound(g[5]);
+   if(g[5]!==G.round&&UIX)UIX.hud.setRound(g[5]);if(m.gd)try{gdApply(m.gd)}catch(x){console.warn("gdApply",x)}
    [G.rs,G.rt,G.rtime,G.sa,G.sb,G.round]=g;
    m.e.forEach((s,i)=>{const e=ents[i];if(!e)return;const alive=!!s[10],life=s[12];
     e.hp=s[9];e.k=s[13];e.d=s[14];
@@ -102,6 +103,7 @@ const NETG=(()=>{
     if(e.alive&&!alive)e.dead=0;e.alive=alive;if(s[11]!==e.wi&&s[11]>=0&&s[11]<3){e.wi=s[11]}const f=s[15];e.ground=!!(f&2);e.ads=!!(f&1);e.slide=f&4?.5:0;e.rl=f&8?1:0});
    return}
   if(m.k==='sh'){fx(m);return}
+  if(m.k==='gx'){gdNetFx(m);return}
   if(m.k==='rk'){const o=ents[m.o];if(o&&o!==P){const w=W[m.w]&&W[m.w].proj?m.w:'rl';rockets.push({p:m.p,v:m.v,o,t:0,w});sndAt(w,m.p)}return}
   if(m.k==='kill'){const v=ents[m.v],by=m.by>=0?ents[m.by]:null;if(v&&v.alive){if(v===P)P.killer=by;kill(v,by,m.w||null,!!m.h)}return}
   if(m.k==='dmg'){const by=m.by>=0?ents[m.by]:null;G.vig=min(1,G.vig+m.d*DMG_SCALE/60);snd('hurt',.6);UIX&&UIX.hud.damage(uiDamageDir(by));return}
@@ -117,12 +119,16 @@ const NETG=(()=>{
    r.p=add(r.p,st);if(rnd()<.8)parts.push({p:r.p.slice(),v:[(rnd()-.5),(rnd()-.5)+.5,(rnd()-.5)],t:.6,l:.6,s:.18,c:[.8,.8,.82],g:-1,e:0})}
   for(let i=parts.length;i--;){const q=parts[i];q.t-=dt;if(q.t<=0){parts.splice(i,1);continue}q.v[1]-=q.g*dt;q.p=add(q.p,scl(q.v,dt));if(q.p[1]<0){q.p[1]=0;q.v[1]*=-.3;q.v[0]*=.7;q.v[2]*=.7}}
   for(let i=tracers.length;i--;)if((tracers[i].t-=dt)<=0)tracers.splice(i,1);
-  let fc=0;for(const f of feed)if((f.t-=dt)<=0)fc=1;if(fc){feed=feed.filter(f=>f.t>0);renderFeed()}};
+  let fc=0;for(const f of feed)if((f.t-=dt)<=0)fc=1;if(fc){feed=feed.filter(f=>f.t>0);renderFeed()}
+  gdGuestUpdate(dt)};
  // network send loop (both roles)
  X.tick=dt=>{if(!X.on||G.state!=='play')return;sendT-=dt;
   if(X.guest){if(sendT<=0){sendT=1/30;if(P.alive)send({k:'p',l:P.life,p:P.pos.map(R3),v:P.vel.map(R2),y:R3(P.yaw),pi:R3(P.pitch),h:R2(P.h),wi:P.wi,f:(P.ads?1:0)|(P.ground?2:0)|(P.slide>0?4:0)|(P.rl>0?8:0)},null,true)}}
   else if(sendT<=0){sendT=1/20;send(snapshot(),null,true)}};
  // leaving a running match from the pause menu
+ // gadgets (src/core/085-gadgets.js): guest use -> host, host one-off visuals -> guests (reliable channel)
+ X.gu=m=>{if(X.on&&X.guest)send(Object.assign({k:'gu'},m))};
+ X.gx=m=>{if(X.on&&!X.guest)send(Object.assign({k:'gx'},m))};
  X.quit=()=>{if(!X.on)return;if(X.guest)send({k:'quit'});else send({k:'abort'});toLobby(null)};
 
  if(N){

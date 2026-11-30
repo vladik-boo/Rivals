@@ -185,3 +185,41 @@ test('host handoff with "Make host", then automatic migration when the host leav
   expect(await host.evaluate(() => NET.code)).toBe(code);
   await hc.close(); await gc.close();
 });
+
+test('online gadgets: guest throws and heals through the host, host smoke and trap reach the guest', async ({ browser }) => {
+  const hub = new Map();
+  const { hc, gc, host, guest, he, ge } = await hostAndJoin(browser, hub);
+  await host.locator('#net [data-k="mode"][data-v="duel"]').click();
+  await host.locator('#net [data-k="bots"][data-v="off"]').click();
+  await guest.locator('#net [data-test="ready"]').click();
+  await host.locator('#net [data-test="start"]').click();
+  await expect.poll(async () => (await st(guest)).scene, { timeout: 20000 }).toBe('playing');
+  await host.evaluate(() => { ECON.grant(5000); for (const id of ['smoke', 'trap']) ECON.buy(id); const D = window.__game.debug; D.gd.reset(D.P); window.__game.input.freezeRounds(); });
+  await expect.poll(async () => (await st(guest)).rs).toBe('live');
+  const gi = (await st(guest)).me;
+  const gd = (p) => p.evaluate(() => window.__game.gadgets());
+  // guest throws a frag: the host simulates it, the guest sees it from snapshots, both see the charge used
+  expect(await guest.evaluate(() => window.__game.input.gadget('frag'))).toBe(true);
+  await expect.poll(async () => (await gd(host)).nades.length, { timeout: 10000 }).toBe(1);
+  await expect.poll(async () => (await gd(guest)).nades.length, { timeout: 10000 }).toBe(1);
+  expect((await gd(guest)).charges.frag).toBe(1);
+  await host.evaluate(() => window.__game.step(2600)); // software GL renders slowly in CI: advance the host's simulation
+  await expect.poll(async () => (await gd(guest)).nades.length, { timeout: 10000 }).toBe(0); // exploded
+  // guest heals: the host applies it
+  await host.evaluate((i) => { const e = window.__game.debug.ents[i]; e.hp = 50; e.lastDmg = 0; }, gi);
+  await expect.poll(async () => (await st(guest)).ents[gi].hp, { timeout: 10000 }).toBeLessThan(60);
+  await expect.poll(() => guest.evaluate(() => window.__game.input.gadget('bandage')), { timeout: 10000 }).toBe(true);
+  await expect.poll(async () => { await host.evaluate(() => window.__game.step(300)); return (await st(host)).ents[gi].hp; }, { timeout: 15000 }).toBeGreaterThanOrEqual(75);
+  // host smoke shows up on the guest
+  expect(await host.evaluate(() => window.__game.input.gadget('smoke'))).toBe(true);
+  await host.evaluate(() => window.__game.step(2000));
+  await expect.poll(async () => (await gd(guest)).clouds.length, { timeout: 15000 }).toBe(1);
+  // a host trap under the guest roots the guest
+  await host.evaluate((i) => { const D = window.__game.debug, e = D.ents[i]; D.gd.trap(e.pos, D.P); }, gi);
+  await host.evaluate(() => window.__game.step(100));
+  await expect.poll(async () => (await gd(guest)).root, { timeout: 10000 }).toBeGreaterThan(0.5);
+  await expect.poll(async () => (await gd(guest)).traps.some((t) => t.snapped), { timeout: 10000 }).toBe(true);
+  await shot(guest, 'net-gadgets-guest');
+  expect(he).toEqual([]); expect(ge).toEqual([]);
+  await hc.close(); await gc.close();
+});

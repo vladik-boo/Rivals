@@ -11,8 +11,10 @@ Keep the empty `## Unreleased` template at the top.
 ## Unreleased
 
 ### en
+- Gadgets work in online matches: grenades, smoke, traps, stuns and heals are shared by everyone in the room
 
 ### ru
+- Гаджеты работают в онлайн-матчах: гранаты, дым, капканы, оглушение и лечение видят все игроки в комнате
 
 ## 0.4.1 — 2026-11-30
 

@@ -29,26 +29,27 @@ const gdSvg=id=>`<svg viewBox="0 0 24 24" width="26" height="26">${GDICON[id]}</
 // catalog for the shop / UI
 window.GADGETS={ids:GDIDS.slice(),get list(){return GDIDS.map(id=>({id,name:gdName(id),price:GD[id].price,charges:GD[id].ch,cooldown:GD[id].cd,kind:GD[id].k,icon:gdSvg(id)}))},icon:gdSvg,name:gdName};
 
-let gdNades=[],gdClouds=[],gdTraps=[],gdFx=[],gdEnts=null,gdRound=-1,gdCam=[0,0,0],gdCamYaw=0,gdFlash=0,gdHold=null,gdStats={uses:0,botUses:0,byId:{}};
-const gdOwned=(e,id)=>{if(e.bot)return true;const E=window.ECON;if(E&&typeof E.owns==='function')try{return!!E.owns(id)}catch(x){}return true};
+let gdPops=[],gdUid=0,gdNades=[],gdClouds=[],gdTraps=[],gdFx=[],gdEnts=null,gdRound=-1,gdCam=[0,0,0],gdCamYaw=0,gdFlash=0,gdHold=null,gdStats={uses:0,botUses:0,byId:{}};
+const gdOwned=(e,id)=>{if(e.bot||e!==P)return true;const E=window.ECON;if(E&&typeof E.owns==='function')try{return!!E.owns(id)}catch(x){}return true};
 function gdReset(e){e.gch={};e.gcd={};for(const id of GDIDS){e.gch[id]=gdOwned(e,id)?GD[id].ch:0;e.gcd[id]=0}e.gUse=null;e.stun=0;e.root=0;e.glock=0;
  if(!e.gsel||!e.gch[e.gsel])e.gsel=GDIDS.find(id=>e.gch[id]>0)||'frag'}
 const gdHas=(e,id)=>e.gch&&e.gch[id]>0;
 function gdCan(e,id){return!!GD[id]&&e.alive&&gdHas(e,id)&&!(e.gcd[id]>0)&&!e.gUse&&!(e.glock>0)&&G.rs!=='pre'}
 function gdToast(t,c){if(UIX&&UIX.hud&&UIX.hud.toast)UIX.hud.toast(t,c);else showMsg('',t,1.4)}
 // start using a gadget; for throwables vel overrides the aim (bots). Returns true or a reason string.
-function gdUse(e,id,vel){
+function gdUse(e,id,vel,org){
  const g=GD[id];if(!g)return'unknown';
  if(!gdHas(e,id)){if(e===P)gdToast(tr('g.empty',{name:gdName(id)}),'#ff8a7a');return'empty'}
  if(!gdCan(e,id))return'busy';
  if(g.k==='heal'&&e.hp>=100){if(e===P)gdToast(tr('g.full'),'#9fe6b0');return'full'}
  e.gch[id]--;e.gcd[id]=g.cd;e.glock=.5;e.swap=max(e.swap,.3);e.gsel=id;gdStats.uses++;if(e.bot)gdStats.botUses++;gdStats.byId[id]=(gdStats.byId[id]||0)+1;
- if(g.k==='heal'){e.gUse={id,t:g.use};gdSnd(id==='medkit'?'zip':'rip',e===P?null:e.pos);return true}
+ if(g.k==='heal'){e.gUse={id,t:g.use};gdSnd(id==='medkit'?'zip':'rip',e===P?null:e.pos);if(gdGuest()&&e===P)NETG.gu({id});return true}
  const f=fwdOf(e.yaw,e.pitch),ey=eye(e);let o=add(ey,add(scl(f,.35),add(scl(rightOf(e.yaw),.22),[0,-.12,0])));
  const dv=sub(o,ey),dl=len(dv);if(rayWorld(ey,scl(dv,1/dl),dl+.1))o=ey;
- const v=vel||gdThrowVel(e);
- gdNades.push({id,p:o,v,o:e,t:0,rot:rnd()*6,spin:6+rnd()*6,rest:0,gt:0});
- gdSnd('throw',e===P?null:o);return true}
+ if(org)o=org.slice();const v=vel||gdThrowVel(e);
+ gdSnd('throw',e===P?null:o);
+ if(gdGuest()){if(e===P)NETG.gu({id,o:o.map(gdR),v:v.map(gdR)});return true}
+ gdNades.push({id,p:o,v,o:e,t:0,rot:rnd()*6,spin:6+rnd()*6,rest:0,gt:0,uid:++gdUid});gdEvt({e:'t',p:o.map(gdR),o:ents.indexOf(e)});return true}
 function gdThrowVel(e){const d=nrm(add(fwdOf(e.yaw,e.pitch),[0,.2,0]));return add(scl(d,GSPD),scl(e.vel,.45))}
 // projectile step: gravity, bounce off the map boxes, roll with friction, rest
 function gdMove(q,dt,sim){
@@ -66,18 +67,20 @@ function gdArc(e,id){const g=GD[id],f=fwdOf(e.yaw,e.pitch),ey=eye(e);const q={p:
  const pts=[q.p.slice()],end=g.fuse||3;pts.hit=-1;for(let t=0;t<end&&t<3&&!q.rest;t+=1/30){gdMove(q,1/60,1);gdMove(q,1/60,1);pts.push(q.p.slice());if(pts.hit<0&&q.gt>0)pts.hit=pts.length-1}return pts}
 
 // effects
-function gdFrag(p,o){const g=GD.frag;sndAt('ex',p);burst(p,30,[1,.62,.18],10,.22,.5,8,1);burst(p,16,[.32,.32,.34],4,.4,1.2,-2);burst(p,10,[.2,.2,.18],12,.07,.6,22);
- gdFx.push({p:add(p,[0,.3,0]),t:.28,l:.28,s:3.2,c:[1,.7,.3],add:1});if(BS)try{BS.onNoise(p,45)}catch(x){}
+function gdFragFx(p){sndAt('ex',p);burst(p,30,[1,.62,.18],10,.22,.5,8,1);burst(p,16,[.32,.32,.34],4,.4,1.2,-2);burst(p,10,[.2,.2,.18],12,.07,.6,22);gdFx.push({p:add(p,[0,.3,0]),t:.28,l:.28,s:3.2,c:[1,.7,.3],add:1})}
+function gdFrag(p,o){const g=GD.frag;gdFragFx(p);gdEvt({e:'b',p:p.map(gdR)});if(BS)try{BS.onNoise(p,45)}catch(x){}
  for(const x of ents){if(!x.alive)continue;if(x!==o&&o&&!enemy(o,x))continue;const c=[x.pos[0],x.pos[1]+.9,x.pos[2]],v=sub(c,p),d=len(v);if(d>g.r)continue;
   if(d>.3&&rayWorld(p,scl(v,1/d),d))continue;const k=1-max(0,d-1)/(g.r-1);x.vel=add(x.vel,add(scl(nrm(v),9*k),[0,3.5*k,0]));x.ground=false;
   if(x!==o)damage(x,Math.round(g.dmg*k),o,false,'frag')}}
-function gdCracker(q){const g=GD.cracker,p=q.p,o=q.o;if(BS)try{BS.onNoise(p,40)}catch(x){}
+function gdCracker(q){const g=GD.cracker,p=q.p,o=q.o;gdPops.push({p:p.slice(),n:0,pt:0});gdEvt({e:'c',p:p.map(gdR)});if(BS)try{BS.onNoise(p,40)}catch(x){}
  for(const x of ents){if(!x.alive||x===o||(o&&!enemy(o,x)))continue;const c=eye(x),v=sub(c,p),d=len(v);if(d>g.r)continue;if(d>.3&&rayWorld(p,scl(v,1/d),d))continue;
   const k=1-.5*d/g.r;x.stun=max(x.stun||0,g.stun*k);damage(x,Math.round(g.dmg*k),o,false,'cracker');
-  if(x===P&&x.alive){gdFlash=1;gdSnd('ring',null,k);gdToast(tr('g.stunned'),'#ffe14a')}}}
-function gdSmoke(p){const g=GD.smoke,c={p:add(p,[0,1.1,0]),t:0,life:g.life,r:g.r,puffs:[]};
+  if(x===P&&x.alive)gdStunFx(k)}}
+function gdStunFx(k){gdFlash=1;gdSnd('ring',null,k);gdToast(tr('g.stunned'),'#ffe14a')}
+function gdCloud(cp,uid){const g=GD.smoke,c={p:cp.slice(),t:0,life:g.life,r:g.r,puffs:[],uid};
  for(let i=0;i<26;i++){const a=rnd()*PI*2,rr=sqrt(rnd())*.8,y=(rnd()-.35)*.9;c.puffs.push({o:[cos(a)*rr,y,sin(a)*rr],s:.38+rnd()*.25,ph:rnd()*6,sh:.8+rnd()*.25})}
- gdClouds.push(c);gdSnd('hiss',p)}
+ return c}
+function gdSmoke(p){const c=gdCloud(add(p,[0,1.1,0]),++gdUid);gdClouds.push(c);gdSnd('hiss',p)}
 const gdCloudR=c=>c.r*min(1,c.t/1.1)*(c.t>c.life-1.5?max(.3,(c.life-c.t)/1.5):1);
 // line of sight through smoke: blocked when the segment passes through a cloud (or one end is deep inside)
 function smokeBlocks(a,b){for(const c of gdClouds){const r=gdCloudR(c)*.85;if(r<.6)continue;const ab=sub(b,a),L2=dot(ab,ab)||1e-6,t=clamp(dot(sub(c.p,a),ab)/L2,0,1),q=add(a,scl(ab,t));
@@ -89,8 +92,7 @@ const gdJit=(e,ax)=>e.stun>0?(sin(G.time*(ax?9.3:11.7)+(e.walk||0))*(ax?.12:.3))
 function gdEntTimers(e,dt){if(!e.gch)gdReset(e);for(const id in e.gcd)if(e.gcd[id]>0)e.gcd[id]-=dt;e.glock-=dt;
  if(e.stun>0)e.stun-=dt;if(e.root>0){e.root-=dt;e.slide=0;e.vel[0]*=.5;e.vel[2]*=.5}
  if(e.gUse){if(!e.alive){e.gUse=null;return}e.cd=max(e.cd,.06);e.gUse.t-=dt;if(rnd()<.4)burst(add(e.pos,[(rnd()-.5)*.8,.4+rnd(),(rnd()-.5)*.8]),1,[.35,1,.5],1.2,.06,.6,-2,1);
-  if(e.gUse.t<=0){const g=GD[e.gUse.id],n=Math.round(min(100,e.hp+g.heal)-e.hp);e.hp=min(100,e.hp+g.heal);e.gUse=null;burst(add(e.pos,[0,1,0]),14,[.35,1,.5],2.5,.09,.8,-3,1);
-   gdSnd('heal',e===P?null:e.pos);if(e===P)gdToast(tr('g.healed',{n}),'#4ade80')}}}
+  if(e.gUse.t<=0){const g=GD[e.gUse.id],n=Math.round(min(100,e.hp+g.heal)-e.hp);e.hp=min(100,e.hp+g.heal);e.gUse=null;gdHealFx(e);if(e===P)gdToast(tr('g.healed',{n}),'#4ade80');gdEvt({e:'h',i:ents.indexOf(e)})}}}
 
 // input: number keys pick a gadget (hold to aim, release to throw); G uses the selected one; T cycles; touch button the same
 const GDKEYS=['Digit4','Digit5','Digit6','Digit7','Digit8','Digit9'],gdPrev={};
@@ -105,31 +107,70 @@ function gdInput(){
  const tk=!!KEYS.KeyT;if(on&&tk&&!gdPrev.T)gdNext(1);gdPrev.T=tk;
  if(!on)gdHold=null}
 
-function gdClear(){gdNades=[];gdClouds=[];gdTraps=[];gdFx=[];gdHold=null;gdFlash=0}
+function gdClear(){gdNades=[];gdClouds=[];gdTraps=[];gdFx=[];gdPops=[];gdHold=null;gdFlash=0}
+function gdResets(L){if(gdEnts!==L){gdEnts=L;gdClear();gdRound=G.round;for(const e of L)gdReset(e)}
+ if(gdRound!==G.round){gdRound=G.round;gdClear();for(const e of L)gdReset(e)}
+ for(const e of L){if(e.alive&&!e.gAlive)gdReset(e);e.gAlive=e.alive}}
+function gdWobble(dt){if(P&&P.alive&&P.stun>0){const k=min(1,P.stun/1.3),t=G.time;P.yaw+=(sin(t*7.1)*.9+sin(t*17.3)*.5)*k*dt*1.4;P.pitch=clamp(P.pitch+(sin(t*5.3)*.7+sin(t*13.9)*.4)*k*dt*1.1,-1.5,1.5)}}
+function gdSnapFx(p){gdSnd('snap',p);burst(add(p,[0,.2,0]),10,[.75,.78,.82],4,.06,.4,14,0)}
+function gdHealFx(e){burst(add(e.pos,[0,1,0]),14,[.35,1,.5],2.5,.09,.8,-3,1);gdSnd('heal',e===P?null:e.pos)}
+function gdFxUpdate(dt){
+ for(let i=gdPops.length;i--;){const q=gdPops[i];q.pt-=dt;if(q.pt<=0){q.n++;q.pt=.07+rnd()*.07;const pp=add(q.p,[(rnd()-.5)*.8,.2+rnd()*.6,(rnd()-.5)*.8]);
+  burst(pp,7,[[1,.9,.3],[1,.35,.3],[.5,.8,1],[1,1,1]][q.n%4],6,.08,.3,6,1);gdFx.push({p:pp,t:.12,l:.12,s:1.1,c:[1,.95,.75],add:1});gdSnd('pop',pp,.8+rnd()*.2)}
+  if(q.n>=8)gdPops.splice(i,1)}
+ for(let i=gdFx.length;i--;)if((gdFx[i].t-=dt)<=0)gdFx.splice(i,1)}
+// ---- online (host-authoritative, see src/core/155-net.js): guests send 'gu' (use), host sends 'gx' (one-off visuals)
+// and a full gadget state in every snapshot (gdSnap → gdApply), so dropped snapshots don't matter.
+const gdR=v=>Math.round(v*100)/100;
+const gdGuest=()=>NETG.on&&NETG.guest;
+function gdEvt(m){if(NETG.on&&!NETG.guest)NETG.gx(m)}
+function gdSnap(){return{n:gdNades.map(q=>[q.uid,GDIDS.indexOf(q.id),...q.p.map(gdR),...q.v.map(gdR),q.rest?1:0]),c:gdClouds.map(c=>[c.uid,...c.p.map(gdR),gdR(c.t)]),
+ r:gdTraps.map(t=>[t.uid,...t.p.map(gdR),t.o?ents.indexOf(t.o):-1,gdR(t.t),gdR(t.snap),gdR(t.yaw||0)]),
+ s:ents.map((e,i)=>e.stun>0||e.root>0?[i,gdR(max(0,e.stun||0)),gdR(max(0,e.root||0))]:null).filter(Boolean)}}
+function gdApply(d){
+ const byU=(L,u)=>L.find(x=>x.uid===u);
+ gdNades=d.n.map(a=>{const q=byU(gdNades,a[0])||{uid:a[0],id:GDIDS[a[1]],t:0,rot:rnd()*6,spin:6+rnd()*6,gt:0,o:null};q.p=a.slice(2,5);q.v=a.slice(5,8);q.rest=a[8];return q});
+ gdClouds=d.c.map(a=>{let c=byU(gdClouds,a[0]);if(!c){c=gdCloud(a.slice(1,4),a[0]);gdSnd('hiss',c.p)}if(abs(c.t-a[4])>.3)c.t=a[4];return c});
+ gdTraps=d.r.map(a=>{let t=byU(gdTraps,a[0]);if(!t){t={uid:a[0]};gdSnd('set',a.slice(1,4))}t.p=a.slice(1,4);t.o=a[4]>=0?ents[a[4]]:null;if(abs((t.t||0)-a[5])>.3)t.t=a[5];if(!a[6])t.snap=0;else if(!t.snap)t.snap=a[6];t.yaw=a[7];return t});
+ const st=new Map(d.s.map(a=>[a[0],a]));
+ ents.forEach((e,i)=>{const a=st.get(i),sn=a?a[1]:0,ro=a?a[2]:0;
+  if(e===P&&P.alive){if(sn>(P.stun||0)+.4)gdStunFx(.8);if(ro>(P.root||0)+.4){gdToast(tr('g.snared'),'#ff7a6a');P.vel[0]=P.vel[2]=0}}
+  e.stun=sn;e.root=ro})}
+function gdGuestUpdate(dt){
+ gdResets(ents);gdEntTimers(P,dt);gdInput();gdWobble(dt);gdFlash=max(0,gdFlash-dt*.9);
+ for(const e of ents)if(e!==P){if(e.stun>0)e.stun-=dt;if(e.root>0)e.root-=dt}
+ for(const q of gdNades){q.t+=dt;q.rot+=q.spin*dt*(q.rest?0:1);gdMove(q,dt/2);gdMove(q,dt/2);if(q.id==='smoke'&&gdClouds.some(c=>hyp(c.p[0]-q.p[0],c.p[2]-q.p[2])<1.5)&&rnd()<.5)parts.push({p:add(q.p,[0,.15,0]),v:[(rnd()-.5)*.8,1.5+rnd(),(rnd()-.5)*.8],t:.9,l:.9,s:.16,c:[.82,.84,.87],g:-.5,e:0})}
+ for(const c of gdClouds)c.t=min(c.life-.01,c.t+dt);
+ for(const t of gdTraps){t.t+=dt;if(t.snap)t.snap+=dt}
+ gdFxUpdate(dt)}
+// host: a guest used a gadget (its own charges/cooldowns are checked on the guest; the host keeps the charge count)
+function gdNetUse(e,m){if(!e||e.bot||!e.alive||!GD[m.id]||!gdHas(e,m.id))return;e.gcd[m.id]=0;e.glock=0;if(e.gUse&&GD[m.id].k!=='heal')e.gUse=null;
+ if(GD[m.id].k==='heal'){if(!e.gUse)gdUse(e,m.id);return}
+ const ok=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);let o=ok(m.o)?m.o:eye(e),v=ok(m.v)?m.v:gdThrowVel(e);
+ if(len(sub(o,eye(e)))>3)o=eye(e);const L=len(v);if(L>30)v=scl(v,30/L);gdUse(e,m.id,v,o)}
+// guest: one-off visuals from the host
+function gdNetFx(m){const p=Array.isArray(m.p)?m.p:null;
+ if(m.e==='b'&&p)gdFragFx(p);else if(m.e==='c'&&p)gdPops.push({p,n:0,pt:0});else if(m.e==='n'&&p)gdSnapFx(p);
+ else if(m.e==='t'&&p&&ents[m.o]!==P)gdSnd('throw',p);else if(m.e==='h'){const e=ents[m.i];if(e&&e!==P)gdHealFx(e)}}
 function gadgetsUpdate(dt){
- if(gdEnts!==ents){gdEnts=ents;gdClear();gdRound=G.round;for(const e of ents)gdReset(e)}
- if(gdRound!==G.round){gdRound=G.round;gdClear();for(const e of ents)gdReset(e)}
- for(const e of ents){if(e.alive&&!e.gAlive)gdReset(e);e.gAlive=e.alive;gdEntTimers(e,dt)}
- gdInput();
- if(P&&P.alive&&P.stun>0){const k=min(1,P.stun/1.3),t=G.time;P.yaw+=(sin(t*7.1)*.9+sin(t*17.3)*.5)*k*dt*1.4;P.pitch=clamp(P.pitch+(sin(t*5.3)*.7+sin(t*13.9)*.4)*k*dt*1.1,-1.5,1.5)}
+ gdResets(ents);for(const e of ents)gdEntTimers(e,dt);
+ gdInput();gdWobble(dt);
  gdFlash=max(0,gdFlash-dt*.9);
  for(let i=gdNades.length;i--;){const q=gdNades[i],g=GD[q.id];q.t+=dt;q.rot+=q.spin*dt*(q.rest?0:1);gdMove(q,dt/2);gdMove(q,dt/2);
   if(q.p[1]<-20){gdNades.splice(i,1);continue}
   if(q.id==='frag'&&q.t>=g.fuse){gdNades.splice(i,1);gdFrag(q.p,q.o);continue}
-  if(q.id==='cracker'){if(q.t>=g.fuse){if(q.pop==null){q.pop=0;q.pt=0;gdCracker(q)}q.pt-=dt;if(q.pt<=0){q.pop++;q.pt=.07+rnd()*.07;const pp=add(q.p,[(rnd()-.5)*.8,.2+rnd()*.6,(rnd()-.5)*.8]);
-    burst(pp,7,[[1,.9,.3],[1,.35,.3],[.5,.8,1],[1,1,1]][q.pop%4],6,.08,.3,6,1);gdFx.push({p:pp,t:.12,l:.12,s:1.1,c:[1,.95,.75],add:1});gdSnd('pop',pp,.8+rnd()*.2)}
-   if(q.pop>=8)gdNades.splice(i,1)}continue}
+  if(q.id==='cracker'){if(q.t>=g.fuse){gdNades.splice(i,1);gdCracker(q)}continue}
   if(q.id==='smoke'){if(!q.cl&&(q.t>=g.fuse||q.rest)){q.cl=1;gdSmoke(q.p)}if(q.cl&&rnd()<.5)parts.push({p:add(q.p,[0,.15,0]),v:[(rnd()-.5)*.8,1.5+rnd(),(rnd()-.5)*.8],t:.9,l:.9,s:.16,c:[.82,.84,.87],g:-.5,e:0});if(q.t>g.life+g.fuse)gdNades.splice(i,1);continue}
   if(q.id==='trap'&&(q.rest||q.t>4)){gdNades.splice(i,1);const mine=gdTraps.filter(t=>t.o===q.o);if(mine.length>=2)gdTraps.splice(gdTraps.indexOf(mine[0]),1);
-   gdTraps.push({p:q.p.slice(),o:q.o,t:0,snap:0,yaw:q.o?q.o.yaw:0});gdSnd('set',q.p)}}
+   gdTraps.push({p:q.p.slice(),o:q.o,t:0,snap:0,yaw:q.o?q.o.yaw:0,uid:++gdUid});gdSnd('set',q.p)}}
  for(let i=gdClouds.length;i--;){const c=gdClouds[i];c.t+=dt;if(c.t>=c.life)gdClouds.splice(i,1)}
  for(let i=gdTraps.length;i--;){const t=gdTraps[i],g=GD.trap;t.t+=dt;
   if(t.snap){t.snap+=dt;if(t.snap>1.6)gdTraps.splice(i,1);continue}
   if(t.t>g.life){gdTraps.splice(i,1);continue}if(t.t<.7)continue;
   for(const x of ents){if(!x.alive||x===t.o||(t.o&&!enemy(t.o,x)))continue;const dy=x.pos[1]-t.p[1];if(dy<-.6||dy>1.1||hyp(x.pos[0]-t.p[0],x.pos[2]-t.p[2])>g.r)continue;
-   t.snap=.001;t.vic=x;x.root=max(x.root||0,g.root);x.vel[0]=x.vel[2]=0;x.slide=0;damage(x,g.dmg,t.o,false,'trap');gdSnd('snap',t.p);burst(add(t.p,[0,.2,0]),10,[.75,.78,.82],4,.06,.4,14,0);
+   t.snap=.001;t.vic=x;x.root=max(x.root||0,g.root);x.vel[0]=x.vel[2]=0;x.slide=0;damage(x,g.dmg,t.o,false,'trap');gdSnapFx(t.p);gdEvt({e:'n',p:t.p.map(gdR)});
    if(x===P)gdToast(tr('g.snared'),'#ff7a6a');break}}
- for(let i=gdFx.length;i--;)if((gdFx[i].t-=dt)<=0)gdFx.splice(i,1);
+ gdFxUpdate(dt);
  gdBots(dt);
 }
 
@@ -273,6 +314,6 @@ function gdState(){return{ids:GDIDS.slice(),owned:P?GDIDS.filter(id=>gdOwned(P,i
  using:P&&P.gUse?P.gUse.id:null,holding:gdHold,stun:P?max(0,P.stun||0):0,root:P?max(0,P.root||0):0,nades:gdNades.map(q=>({id:q.id,x:q.p[0],y:q.p[1],z:q.p[2],rest:!!q.rest})),
  clouds:gdClouds.map(c=>({x:c.p[0],y:c.p[1],z:c.p[2],r:gdCloudR(c)})),traps:gdTraps.map(t=>({x:t.p[0],y:t.p[1],z:t.p[2],snapped:!!t.snap})),stats:JSON.parse(JSON.stringify(gdStats))}}
 const GDX={GD,use:gdUse,press:gdPress,next:gdNext,reset:gdReset,smokeBlocks,los:gdLos,arc:gdArc,
- spawn(id,pos,vel,owner,t0){gdNades.push({id,p:pos.slice(),v:(vel||[0,0,0]).slice(),o:owner||null,t:t0||0,rot:0,spin:0,rest:0,gt:0});return gdNades.length},
- trap(pos,owner){gdTraps.push({p:pos.slice(),o:owner||null,t:1,snap:0,yaw:0});return gdTraps.length},
+ spawn(id,pos,vel,owner,t0){gdNades.push({id,p:pos.slice(),v:(vel||[0,0,0]).slice(),o:owner||null,t:t0||0,rot:0,spin:0,rest:0,gt:0,uid:++gdUid});return gdNades.length},
+ trap(pos,owner){gdTraps.push({p:pos.slice(),o:owner||null,t:1,snap:0,yaw:0,uid:++gdUid});return gdTraps.length},
  smoke(pos,age){gdSmoke(pos);if(age)gdClouds[gdClouds.length-1].t=age;return gdClouds.length},clear:gdClear};
