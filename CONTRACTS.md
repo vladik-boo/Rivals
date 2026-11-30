@@ -1,0 +1,33 @@
+# VERSUS — module contracts
+
+Single-file game. `node tools/build.js` → `index.html` (repo root, committed, deployed to Pages).
+
+## Build & module style
+- Feature modules live in `src/<module>/` (`textures`, `audio`, `maps`, `bots`, `ui`). Each is a **plain script**
+  (no import/export) defining **one global**: `TEX`, `AUDIO`, `MAPS`, `BOTS`, `UI`. `module.exports=…` lines are stripped.
+  Files `*.test.js`, `_*.js`, `*.html`, `*.md` are not bundled. `.css` in a module dir is inlined.
+- `src/core/*.js` (engine + game, owned by the core thread) are concatenated in name order and wrapped in one IIFE,
+  so core names never leak. Core uses a module's global if present, else its built-in fallback (so the game always runs).
+- Order in the bundle: textures, audio, maps, bots, ui, then core.
+
+## Conventions
+- Units meters, Y up, ground top y=0. Vectors in core are arrays `[x,y,z]`; modules may use `{x,y,z}` at their API edge.
+- Yaw radians, 0 = facing −Z, positive = turn left (CCW from above). forward = `[-sin(yaw)cos(p), sin(p), -cos(yaw)cos(p)]`.
+  Pitch positive = up, clamped ±1.5.
+- Player: height 1.8 (crouch 1.25), radius 0.38, eye = height−0.18, step-up 0.62 (on ground), gravity 22,
+  jump v=7.3 (≈1.2 m), walk 7.2, sprint 9.6, crouch 3.6 m/s. HP 100, regen after 5 s.
+- Weapon ids: `ar smg sg sr rl` (primary), `pi` (secondary), `kn` (melee). Map ids: `plaza docks temple range`.
+- Modes: `duel` (1×1 rounds, first to 5), `teams` (3×3 rounds), `ffa` (8 players, first to 20). Difficulty `easy normal hard`.
+
+## Module APIs (as agreed with each thread)
+- **TEX**: `TEX.loadAll(gl,size)`, `TEX.MAT[name]={tex,tint,metal,scale}`, `TEX.GLSL` (`sky`, `triTex`, `triNrm`), `TEX.sunDir`.
+- **AUDIO**: `AUDIO = createAudio()`-style object: `unlock()`, `setListener(pos,fwd)`, `play(name,{pos,volume,pitch})`,
+  `setMasterVolume`, `mute`. Names per audio thread (`rifle smg shotgun sniper rocket pistol blade reload hit headshot kill hurt explosion …`).
+- **MAPS**: `MAPS.ids`, `MAPS.get(id)` → `{id,name,size:[W,D],boxes:[[x0,y0,z0,x1,y1,z1,mat]],spawns:{a,b,ffa},sky?:{top,horizon,sun,sunColor,fog}}`,
+  `MAPS.nav(map)` → `{path(from,to), random(rng)}`.
+- **BOTS**: `BOTS.create({nav,world,weapons,difficulty,seed})` → `sys.add/remove/update(dt,snap)` → `Map id→cmd`
+  `{moveX,moveZ,sprint,jump,crouch,yaw,pitch,fire,reload,weapon}`; core applies cmd with the same physics as the player.
+  `world.los(a,b)`; events `sys.onDamage(victim,attacker)`, `sys.onNoise(pos,r)`.
+- **UI**: see `src/ui/README.md`.
+- **Test hook** (CI thread): `window.__game` = `{ready,version,maps(),weapons(),start(mapId,{bots,mode,weapon}),state(),input{move,look,fire,jump,reload,switchWeapon},step(ms)}`.
+  `?test=1` disables audio and pointer lock.
