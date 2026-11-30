@@ -1,0 +1,206 @@
+/* UI module: main menu, settings, pause, round end, HUD. DOM/CSS overlay, all icons inline SVG.
+   Global: window.UI. See README section in src/ui/README.md for the API. */
+(function(){
+'use strict';
+const $=(s,r)=>(r||root).querySelector(s), $$=(s,r)=>[...(r||root).querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const svg=(vb,inner,cls)=>`<svg viewBox="${vb}" ${cls?`class="${cls}"`:''} fill="currentColor">${inner}</svg>`;
+
+/* ---- weapon silhouettes, viewBox 0 0 100 40 ---- */
+const WICON={
+ rifle:'<path d="M4 15h10l3-3h44v-2h6v2h20v3h9v3h-9v2H70l-3 3H50l-4 12h-8l3-12h-9l-4 7h-9l2-7H4l-2-4z"/><rect x="34" y="6" width="18" height="4" rx="1"/>',
+ smg:'<path d="M14 13h50v-2h5v2h12v4H66l-2 3H50l-3 14h-8l2-14h-8l-3 6H18v-4h8l1-3H14z"/><rect x="31" y="8" width="14" height="4" rx="1"/><path d="M14 13h-8v8h6z"/>',
+ shotgun:'<path d="M2 17l18-4h70v5h6v3H58l-2 2H40l-2 5H30l1-5h-9L6 26z"/><rect x="40" y="19" width="22" height="4" rx="2"/>',
+ sniper:'<path d="M2 16l16-3h36v-1h44v3H54v3H44l-3 12h-7l2-12h-8l-8 7H6z"/><rect x="26" y="5" width="24" height="5" rx="2.5"/><rect x="34" y="9" width="3" height="4"/><rect x="40" y="9" width="3" height="4"/>',
+ pistol:'<path d="M26 10h50v8H50l-2 3h-6l-3 13H27l4-13h-5z"/><rect x="74" y="10" width="4" height="3"/>',
+ revolver:'<path d="M30 12h58v5H62v4l-6 2h-6l-4 11H34l5-12-9-2z"/><circle cx="54" cy="17" r="5"/><path d="M30 12l-2-3h6z"/>',
+ blade:'<path d="M8 22l58-10 28 3-28 5-58 3z"/><rect x="2" y="19" width="10" height="8" rx="2"/><rect x="12" y="15" width="3" height="15" rx="1"/>',
+};
+const ICON={
+ duel:svg('0 0 48 48','<circle cx="14" cy="14" r="6"/><path d="M4 40c0-8 4-14 10-14s10 6 10 14z"/><circle cx="34" cy="14" r="6" opacity=".55"/><path d="M24 40c0-8 4-14 10-14s10 6 10 14z" opacity=".55"/>'),
+ teams:svg('0 0 48 48','<circle cx="24" cy="12" r="6"/><path d="M14 40c0-8 4-14 10-14s10 6 10 14z"/><circle cx="10" cy="18" r="5" opacity=".55"/><path d="M1 42c0-7 4-12 9-12s9 5 9 12z" opacity=".55"/><circle cx="38" cy="18" r="5" opacity=".55"/><path d="M29 42c0-7 4-12 9-12s9 5 9 12z" opacity=".55"/>'),
+ ffa:svg('0 0 48 48','<path d="M24 2l5 14 14-5-8 13 11 9-15 1 2 14-9-11-9 11 2-14-15-1 11-9-8-13 14 5z"/>'),
+ heart:svg('0 0 24 24','<path d="M12 21l-8.5-8.6A5.3 5.3 0 0112 5.7a5.3 5.3 0 018.5 6.7z"/>'),
+ cross:svg('0 0 24 24','<path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/>'),
+ skull:svg('0 0 24 24','<path d="M12 2a9 9 0 00-9 9c0 3 1.5 5 3 6v3h3v-2h2v2h2v-2h2v2h3v-3c1.5-1 3-3 3-6a9 9 0 00-9-9zM8 10a2 2 0 110 4 2 2 0 010-4zm8 0a2 2 0 110 4 2 2 0 010-4z"/>'),
+ hit:'<svg viewBox="0 0 36 36" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 4l8 8M32 4l-8 8M4 32l8-8M32 32l-8-8"/></svg>',
+ play:svg('0 0 24 24','<path d="M7 4l13 8-13 8z"/>'),
+ gear:svg('0 0 24 24','<path d="M10.3 2h3.4l.5 2.7 1.8.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.8 2.7.5v3.4l-2.7.5-.8 1.8 1.6 2.3-2.4 2.4-2.3-1.6-1.8.8-.5 2.7h-3.4l-.5-2.7-1.8-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.8L1.5 13.7v-3.4l2.7-.5.8-1.8-1.6-2.3 2.4-2.4 2.3 1.6 1.8-.8zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/>'),
+};
+const wsvg=id=>svg('0 0 100 40',WICON[id]||WICON.rifle);
+
+/* ---- default catalog (engine may override via setCatalog) ---- */
+let CAT={
+ title:'Arena Rush', subtitle:'arena shooter',
+ modes:[{id:'duel',name:'Дуэль',desc:'1 на 1'},{id:'teams',name:'Команды',desc:'3 на 3'},{id:'ffa',name:'Все против всех',desc:'6 бойцов'}],
+ maps:[
+  {id:'yard',name:'Склад',desc:'Контейнеры и узкие проходы',bg:'linear-gradient(160deg,#f2a541 0%,#c4572d 55%,#3a1f2b 100%)'},
+  {id:'temple',name:'Храм',desc:'Колонны и верхний ярус',bg:'linear-gradient(160deg,#7fe0c9 0%,#2f8f88 50%,#1b2740 100%)'},
+  {id:'city',name:'Крыши',desc:'Дистанции и укрытия',bg:'linear-gradient(160deg,#9db7ff 0%,#5a4fcf 50%,#1d1838 100%)'},
+  {id:'snow',name:'База',desc:'Открытый центр',bg:'linear-gradient(160deg,#eaf4ff 0%,#8fb5d9 50%,#2a3c5a 100%)'},
+ ],
+ difficulties:[{id:'easy',name:'Лёгкие'},{id:'normal',name:'Средние'},{id:'hard',name:'Сложные'}],
+ weapons:[
+  {id:'rifle',name:'Винтовка',slot:'primary',dmg:.55,rate:.7,range:.7},
+  {id:'smg',name:'Пистолет-пулемёт',slot:'primary',dmg:.4,rate:.95,range:.45},
+  {id:'shotgun',name:'Дробовик',slot:'primary',dmg:.95,rate:.25,range:.2},
+  {id:'sniper',name:'Снайперка',slot:'primary',dmg:1,rate:.1,range:1},
+  {id:'pistol',name:'Пистолет',slot:'secondary',dmg:.35,rate:.6,range:.5},
+  {id:'revolver',name:'Револьвер',slot:'secondary',dmg:.7,rate:.3,range:.6},
+  {id:'blade',name:'Клинок',slot:'melee',dmg:.8,rate:.5,range:.05},
+ ],
+};
+const SLOTS=[['primary','Основное'],['secondary','Пистолет'],['melee','Ближний бой']];
+
+/* ---- persistent state ---- */
+const store={get(k,d){try{const v=localStorage.getItem('ui.'+k);return v?Object.assign({},d,JSON.parse(v)):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ui.'+k,JSON.stringify(v))}catch(e){}}};
+let settings=store.get('settings',{sensitivity:1,fov:90,volume:70});
+let cfg=store.get('match',{mode:'teams',map:'yard',difficulty:'normal',loadout:{primary:'rifle',secondary:'pistol',melee:'blade'}});
+let tab='play', screen='none', lastStart=null;
+const ls={};
+const emit=(e,d)=>(ls[e]||[]).forEach(f=>{try{f(d)}catch(err){console.error(err)}});
+
+let root;
+function fixCfg(){
+ if(!CAT.modes.some(m=>m.id===cfg.mode))cfg.mode=CAT.modes[0].id;
+ if(!CAT.maps.some(m=>m.id===cfg.map))cfg.map=CAT.maps[0].id;
+ if(!CAT.difficulties.some(m=>m.id===cfg.difficulty))cfg.difficulty=CAT.difficulties[1]?CAT.difficulties[1].id:CAT.difficulties[0].id;
+ cfg.loadout=Object.assign({},cfg.loadout);
+ for(const[s]of SLOTS){const ws=CAT.weapons.filter(w=>w.slot===s);if(ws.length&&!ws.some(w=>w.id===cfg.loadout[s]))cfg.loadout[s]=ws[0].id}
+}
+const nm=(list,id)=>(list.find(x=>x.id===id)||{name:id}).name;
+
+/* ---- settings block (shared by menu tab and pause) ---- */
+const OPTS=[['sensitivity','Чувствительность',.1,5,.05,v=>v.toFixed(2)],['fov','Поле зрения',60,110,1,v=>v+'°'],['volume','Громкость',0,100,1,v=>v+'%']];
+const setHTML=()=>`<div class="set">${OPTS.map(([k,l,a,b,s,f])=>`<div class="opt"><label for="ui-${k}">${l}</label><input id="ui-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${settings[k]}" data-set="${k}"><output data-out="${k}">${f(settings[k])}</output></div>`).join('')}</div>`;
+function paintRange(el){const p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--p',p+'%')}
+
+/* ---- menu ---- */
+function menuHTML(){
+ const sum=[['Режим',nm(CAT.modes,cfg.mode)],['Карта',nm(CAT.maps,cfg.map)],['Боты',nm(CAT.difficulties,cfg.difficulty)],...SLOTS.map(([s,l])=>[l,nm(CAT.weapons,cfg.loadout[s])])];
+ const play=`<div class="col">
+  <div class="sec"><h3>Режим</h3><div class="row">${CAT.modes.map(m=>`<button class="card mode${m.id===cfg.mode?' on':''}" data-mode="${m.id}">${ICON[m.id]||ICON.ffa}<div><b>${esc(m.name)}</b><span>${esc(m.desc||'')}</span></div></button>`).join('')}</div></div>
+  <div class="sec"><h3>Карта</h3><div class="row">${CAT.maps.map(m=>`<button class="card map${m.id===cfg.map?' on':''}" data-map="${m.id}"><i style="background:${m.bg||'#333'}">${mapArt(m.id)}</i><div><b>${esc(m.name)}</b><span>${esc(m.desc||'')}</span></div></button>`).join('')}</div></div>
+  <div class="sec"><h3>Сложность ботов</h3><div class="seg">${CAT.difficulties.map(d=>`<button class="${d.id===cfg.difficulty?'on':''}" data-diff="${d.id}">${esc(d.name)}</button>`).join('')}</div></div>
+ </div>`;
+ const loadout=`<div class="col">${SLOTS.map(([s,l])=>{const ws=CAT.weapons.filter(w=>w.slot===s);return ws.length?`<div class="sec"><h3>${l}</h3><div class="row">${ws.map(w=>`<button class="card wpn${cfg.loadout[s]===w.id?' on':''}" data-wpn="${w.id}" data-slot="${s}">${wsvg(w.icon||w.id)}<div style="flex:1"><b>${esc(w.name)}</b><div class="stats">${[['Урон',w.dmg],['Темп',w.rate],['Дальн.',w.range]].map(([a,v])=>v==null?'':`${a}<div class="bar"><i style="width:${v*100}%"></i></div>`).join('')}</div></div></button>`).join('')}</div></div>`:''}).join('')}</div>`;
+ const sets=`<div class="col"><div class="sec"><h3>Управление и звук</h3>${setHTML()}</div><div class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> бег · <kbd>Shift</kbd> спринт · <kbd>Space</kbd> прыжок · <kbd>C</kbd> подкат · <kbd>R</kbd> перезарядка · <kbd>1</kbd>–<kbd>3</kbd> оружие · <kbd>Esc</kbd> пауза</div></div>`;
+ return `<div class="top"><div class="logo">${esc(CAT.title)}<small>${esc(CAT.subtitle)}</small></div>
+ <nav class="tabs">${[['play','Игра'],['loadout','Арсенал'],['settings','Настройки']].map(([t,l])=>`<button class="tab${t===tab?' on':''}" data-tab="${t}">${l}</button>`).join('')}</nav></div>
+ <div class="body">${tab==='play'?play:tab==='loadout'?loadout:sets}
+ <aside class="side"><h3 style="font-size:12px;color:var(--mut);letter-spacing:.18em">Матч</h3>${sum.map(([a,b])=>`<div class="sum"><span>${a}</span><em>${esc(b)}</em></div>`).join('')}
+ <button class="play" data-act="start">В бой</button><div class="hint">Клик по экрану захватывает мышь.</div></aside></div>`;
+}
+/* small skyline silhouettes so map cards differ beyond colour */
+function mapArt(id){
+ let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;
+ let x=0,d='M0 92';while(x<300){h=(h*1103515245+12345)>>>0;const w=14+h%34,y=40+(h>>>8)%40;d+=`V${y}H${x+w}`;x+=w}
+ return `<svg viewBox="0 0 300 92" preserveAspectRatio="none" style="width:100%;height:100%"><path d="${d}V92z" fill="rgba(10,10,25,.45)"/></svg>`;
+}
+function renderMenu(){const m=$('.menu');m.innerHTML=menuHTML();$$('input[type=range]',m).forEach(paintRange)}
+
+/* ---- HUD ---- */
+const hudHTML=`<div class="vig"></div><div class="dmg"></div>
+<div class="xh"><i></i><i></i><i></i><i></i><b></b></div><div class="hm">${ICON.hit}</div><div class="rl">Перезарядка</div>
+<div class="sc"><div class="a">0</div><div class="mid"><div class="t">0:00</div><div class="lb">Раунд 1</div></div><div class="b">0</div></div>
+<div class="kf"></div><div class="toast"></div>
+<div class="hp">${ICON.cross}<div class="n">100</div><div class="bar"><i style="width:100%"></i></div></div>
+<div class="am"><div>${wsvg('rifle')}<div class="wn">—</div></div><div class="mag">30</div><div class="res">/ 90</div></div>`;
+function retrig(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+let roundN=1,scoreLabel=null;
+const hud={
+ show(){$('.hud').classList.add('on')}, hide(){$('.hud').classList.remove('on')},
+ setHealth(hp,max){max=max||100;hp=Math.max(0,Math.round(hp));const f=hp/max;$('.hp .n').textContent=hp;$('.hp .bar i').style.width=f*100+'%';$('.hp').classList.toggle('low',f<=.3);$('.vig').style.opacity=f<.5?(1-f*2)*.9:0},
+ setAmmo(mag,res){const m=$('.am .mag'),r=$('.am .res');if(mag==null||mag===Infinity){m.textContent='∞';r.textContent='';return}m.textContent=mag;r.textContent=res==null?'':'/ '+res;const am=$('.am');am.classList.toggle('empty',mag===0);am.classList.toggle('low',mag>0&&hud._cap&&mag<=hud._cap*.25)},
+ setMagSize(n){hud._cap=n},
+ setWeapon(id){const w=CAT.weapons.find(x=>x.id===id)||{id,name:id};const box=$('.am>div');box.innerHTML=wsvg(w.icon||w.id)+`<div class="wn">${esc(w.name)}</div>`;if(w.slot==='melee')hud.setAmmo(null)},
+ setScore(a,b,label){$('.sc .a').textContent=a;$('.sc .b').textContent=b;if(label!=null){scoreLabel=label;$('.sc .lb').textContent=label}},
+ setRound(n){roundN=n;scoreLabel=null;$('.sc .lb').textContent='Раунд '+n},
+ setTimer(sec){sec=Math.max(0,Math.ceil(sec));const t=$('.sc .t');t.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');t.classList.toggle('hot',sec<=10)},
+ setCrosshairSpread(s){$('.xh').style.setProperty('--g',(6+Math.max(0,Math.min(1,s))*22)+'px')},
+ setCrosshairVisible(v){$('.xh').style.display=v?'':'none'},
+ setReloading(on){$('.rl').classList.toggle('on',!!on)},
+ hit(kill){const h=$('.hm');h.classList.toggle('kill',!!kill);retrig(h,'go')},
+ damage(ang){const d=document.createElement('i');d.style.transform=`rotate(${ang||0}rad)`;$('.dmg').appendChild(d);setTimeout(()=>d.remove(),1000)},
+ killFeed(k){const f=$('.kf'),d=document.createElement('div');const t=x=>x==='a'?' class="ta"':x==='b'?' class="tb"':'';
+  if(k.killerIsMe||k.victimIsMe)d.className='me';
+  d.innerHTML=`<span${t(k.killerTeam)}>${esc(k.killer)}</span>${wsvg(k.weapon)}${k.headshot?ICON.skull.replace('<svg','<svg class="hs"'):''}<span${t(k.victimTeam)}>${esc(k.victim)}</span>`;
+  f.prepend(d);while(f.children.length>5)f.lastChild.remove();setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),400)},5000)},
+ toast(text,color){const t=$('.toast');t.textContent=text;t.style.color=color||'';retrig(t,'go')},
+};
+
+/* ---- modals ---- */
+function showPause(){
+ const p=$('.pause');p.innerHTML=`<div class="box"><h2>Пауза</h2>${setHTML()}<button class="btn pri" data-act="resume">Продолжить</button><button class="btn" data-act="quit">Выйти в меню</button></div>`;
+ $$('input[type=range]',p).forEach(paintRange);show('pause');
+}
+function showRoundEnd(r){
+ r=r||{};const st=(r.stats||[]).slice().sort((x,y)=>(y.kills-x.kills)||(x.deaths-y.deaths));
+ const sc=r.scores?`<div class="big"><span class="a">${r.scores.a}</span><i>:</i><span class="b">${r.scores.b}</span></div>`:'';
+ const tb=st.length?`<table><tr><th>Игрок</th><th>Убийства</th><th>Смерти</th></tr>${st.map(s=>`<tr class="${s.me?'me':''}"><td><span class="dot ${s.team==='a'?'ta':s.team==='b'?'tb':''}"></span>${esc(s.name)}</td><td>${s.kills|0}</td><td>${s.deaths|0}</td></tr>`).join('')}</table>`:'';
+ const p=$('.roundend');
+ p.innerHTML=`<div class="box res"><h2 class="${r.win===true?'win':r.win===false?'lose':''}">${esc(r.title||(r.win?'Победа':'Поражение'))}</h2>${sc}${tb}
+ ${r.final?`<button class="btn pri" data-act="again">Ещё матч</button>`:`<button class="btn pri" data-act="next-round">Следующий раунд</button>`}<button class="btn" data-act="quit">В меню</button></div>`;
+ hud.setReloading(false);show('roundend');
+}
+function show(name){
+ screen=name;
+ $$('.scr:not(.hud)').forEach(s=>s.classList.toggle('on',s.classList.contains(name)));
+ if(name==='menu'){hud.hide();renderMenu()}
+ if(name==='none'||name==='pause'||name==='roundend'){/* HUD stays as is */}
+}
+
+/* ---- events ---- */
+function onClick(e){
+ const b=e.target.closest('button');if(!b||!root.contains(b))return;
+ const d=b.dataset;
+ if(d.tab){tab=d.tab;renderMenu();return}
+ if(d.mode){cfg.mode=d.mode}else if(d.map){cfg.map=d.map}else if(d.diff){cfg.difficulty=d.diff}else if(d.wpn){cfg.loadout[d.slot]=d.wpn}
+ if(d.mode||d.map||d.diff||d.wpn){store.set('match',cfg);renderMenu();return}
+ switch(d.act){
+  case 'start':start();break;
+  case 'resume':show('none');emit('resume');break;
+  case 'quit':show('menu');emit('quit');break;
+  case 'next-round':show('none');emit('next-round');break;
+  case 'again':start(lastStart);break;
+ }
+}
+function start(c){
+ c=c||JSON.parse(JSON.stringify(cfg));lastStart=c;
+ roundN=1;hud.setRound(1);hud.setScore(0,0);hud.setHealth(100,100);hud.setReloading(false);$('.kf').innerHTML='';
+ show('none');hud.show();emit('start',c);
+}
+function onInput(e){
+ const k=e.target.dataset&&e.target.dataset.set;if(!k)return;
+ const o=OPTS.find(x=>x[0]===k);settings[k]=+e.target.value;paintRange(e.target);
+ $$(`[data-out="${k}"]`).forEach(x=>x.textContent=o[5](settings[k]));
+ store.set('settings',settings);emit('settings',Object.assign({},settings));
+}
+
+const UI={
+ init(){
+  if(root)return UI;
+  root=document.createElement('div');root.id='ui';
+  root.innerHTML='<div class="scr hud"></div><div class="scr menu"></div><div class="scr modal pause"></div><div class="scr modal roundend"></div>';
+  document.body.appendChild(root);
+  $('.hud').innerHTML=hudHTML;
+  root.addEventListener('click',onClick);root.addEventListener('input',onInput);
+  // stop menu clicks from reaching the game canvas (pointer lock)
+  root.addEventListener('mousedown',e=>{if(e.target.closest('.scr.on:not(.hud)'))e.stopPropagation()});
+  fixCfg();return UI;
+ },
+ setCatalog(c){Object.keys(c||{}).forEach(k=>{if(c[k]!=null)CAT[k]=c[k]});fixCfg();if(screen==='menu')renderMenu();return UI},
+ on(e,f){(ls[e]=ls[e]||[]).push(f);return UI},
+ off(e,f){ls[e]=(ls[e]||[]).filter(x=>x!==f);return UI},
+ getSettings(){return Object.assign({},settings)},
+ getConfig(){return JSON.parse(JSON.stringify(cfg))},
+ get screen(){return screen},
+ isBlocking(){return screen==='menu'||screen==='pause'||screen==='roundend'},
+ showMenu(){show('menu');return UI},
+ showPause(){if(screen==='none')showPause();return UI},
+ hidePause(){if(screen==='pause')show('none');return UI},
+ showRoundEnd,start,
+ hud,
+};
+window.UI=UI;
+})();

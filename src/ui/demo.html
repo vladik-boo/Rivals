@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UI demo</title>
+<link rel="stylesheet" href="ui.css">
+<style>html,body{margin:0;height:100%;background:#0b0d16;overflow:hidden}
+#fake{position:fixed;inset:0;background:linear-gradient(#7fb7ff 0%,#cfe4ff 48%,#8d7a63 48%,#5e4f40 100%)}
+#fake i{position:absolute;bottom:52%;background:linear-gradient(90deg,#c9663a,#9c4a2a);border-radius:4px 4px 0 0}
+</style></head>
+<body><div id="fake"><i style="left:8%;width:14%;height:22%"></i><i style="left:30%;width:9%;height:12%;bottom:40%"></i><i style="left:62%;width:18%;height:30%;background:linear-gradient(90deg,#4a8ccf,#2c5f99)"></i><i style="left:84%;width:8%;height:16%"></i></div>
+<script src="ui.js"></script>
+<script>
+// Demo driver: lets the UI be tested without the engine. ?scene=menu|loadout|settings|hud|pause|end
+UI.init();
+const q=new URLSearchParams(location.search),scene=q.get('scene')||'menu';
+UI.on('start',c=>{window.lastStart=c;demoHud()});
+UI.on('quit',()=>{});
+function demoHud(){
+ const h=UI.hud;h.show();h.setWeapon('rifle');h.setMagSize(30);h.setAmmo(7,90);h.setHealth(64,100);h.setScore(2,1);h.setRound(4);h.setTimer(83);h.setCrosshairSpread(.2);
+ h.killFeed({killer:'Ты',killerTeam:'a',victim:'Бот Кира',victimTeam:'b',weapon:'rifle',headshot:true,killerIsMe:true});
+ h.killFeed({killer:'Бот Рэкс',killerTeam:'b',victim:'Бот Нова',victimTeam:'a',weapon:'shotgun'});
+ h.killFeed({killer:'Бот Лиса',killerTeam:'a',victim:'Бот Дрон',victimTeam:'b',weapon:'sniper'});
+}
+if(scene==='menu')UI.showMenu();
+if(scene==='loadout'||scene==='settings'){UI.showMenu();document.querySelector(`[data-tab="${scene}"]`).click()}
+if(scene==='hud'){UI.start();UI.hud.hit(false);UI.hud.damage(-1.2);UI.hud.toast('Двойное убийство','#ffb02e')}
+if(scene==='pause'){UI.start();UI.showPause()}
+if(scene==='end'){UI.start();UI.showRoundEnd({win:true,title:'Победа',scores:{a:3,b:1},final:true,stats:[
+ {name:'Ты',team:'a',kills:14,deaths:5,me:true},{name:'Бот Нова',team:'a',kills:8,deaths:7},{name:'Бот Лиса',team:'a',kills:6,deaths:9},
+ {name:'Бот Рэкс',team:'b',kills:11,deaths:10},{name:'Бот Кира',team:'b',kills:7,deaths:12},{name:'Бот Дрон',team:'b',kills:4,deaths:11}]})}
+</script></body></html>
