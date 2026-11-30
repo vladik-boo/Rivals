@@ -26,7 +26,7 @@ module.exports = defineConfig({
   webServer: {
     command: 'node scripts/serve.js',
     env: { PORT: String(PORT) },
-    url: `http://localhost:${PORT}/`,
+    url: `http://localhost:${PORT}/__health`,
     reuseExistingServer: !process.env.CI,
     timeout: 20_000,
   },

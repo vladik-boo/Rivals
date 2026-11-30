@@ -15,6 +15,7 @@ const types = {
 };
 
 http.createServer((req, res) => {
+  if (req.url === '/__health') { res.writeHead(200); return res.end('ok'); }
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
   const file = path.join(root, p);
