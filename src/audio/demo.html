@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rivals audio demo</title>
+<style>
+body{font:14px system-ui;background:#111722;color:#e8eefc;margin:16px}
+button{margin:3px;padding:8px 12px;border:0;border-radius:6px;background:#2b3a5c;color:#fff;cursor:pointer}
+button:hover{background:#3d5288}#orbit{background:#7a3d88}
+</style>
+<h3>Rivals: procedural sound demo</h3>
+<p>Click any sound. "3D orbit" fires a rifle that circles you (use headphones).</p>
+<div id="b"></div>
+<p><button id="orbit">3D orbit</button> <label>volume <input id="v" type="range" min="0" max="1" step="0.01" value="0.8"></label></p>
+<script src="audio.js"></script>
+<script>
+const { create: createAudio, SOUNDS: SOUND_NAMES } = GameAudio;
+const audio = window.audio = createAudio();
+const box = document.getElementById('b');
+for (const n of SOUND_NAMES) {
+  const b = document.createElement('button');
+  b.textContent = n;
+  b.onclick = () => { audio.unlock(); audio.play(n); };
+  box.append(b);
+}
+document.getElementById('v').oninput = (e) => audio.setMasterVolume(+e.target.value);
+document.getElementById('orbit').onclick = () => {
+  audio.unlock();
+  audio.setListener({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: -1 });
+  for (let k = 0; k < 16; k++) setTimeout(() => {
+    const a = k / 16 * Math.PI * 2, r = 8 + k * 3;
+    audio.play('rifle', { pos: { x: Math.sin(a) * r, y: 0, z: -Math.cos(a) * r } });
+  }, k * 250);
+};
+</script>
