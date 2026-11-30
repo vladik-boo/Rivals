@@ -21,6 +21,7 @@ async function mockRelay(ctx, hub) {
     ws.onClose(() => { if (hub.get(id) === ws) hub.delete(id); });
   });
 }
+test.setTimeout(240_000);
 const Q = '?test=1&relays=peerjs&ice=none';
 const shot = async (page, name) => { fs.mkdirSync(SCREENS, { recursive: true }); await page.screenshot({ path: path.join(SCREENS, name + '.png') }); };
 function watch(page) { const errs = []; page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); return errs; }
@@ -89,4 +90,76 @@ test('manual pairing without relays (offer link + reply code)', async ({ browser
   await expect(host.locator('#net .pl')).toHaveCount(2, { timeout: 20000 });
   await expect(guest.locator('#net .pl', { hasText: 'host' })).toBeVisible();
   await hc.close(); await gc.close();
+});
+
+const st = (p) => p.evaluate(() => { const g = window.__game.debug; const P = g.P;
+  return { scene: window.__game.state().scene, rs: g.G.rs, n: g.ents.length, me: g.ents.indexOf(P),
+    ents: g.ents.map((e) => ({ name: e.name, team: e.team, bot: !!e.bot, x: e.pos[0], z: e.pos[2], hp: e.hp, alive: e.alive, k: e.k, d: e.d })) }; });
+
+test('online duel: host starts, guest movement and hits sync through the host', async ({ browser }) => {
+  const hub = new Map();
+  const { hc, gc, host, guest, he, ge } = await hostAndJoin(browser, hub);
+  await host.locator('#net [data-k="mode"][data-v="duel"]').click();
+  await host.locator('#net [data-k="bots"][data-v="off"]').click();
+  await guest.locator('#net [data-test="ready"]').click();
+  await expect(host.locator('#net [data-test="start"]')).toBeEnabled();
+  await host.locator('#net [data-test="start"]').click();
+  await expect.poll(async () => (await st(guest)).scene, { timeout: 20000 }).toBe('playing');
+  expect((await st(host)).scene).toBe('playing');
+  await expect(guest.locator('#net')).toBeHidden();
+  let H = await st(host), Gs = await st(guest);
+  expect(H.n).toBe(2); expect(Gs.n).toBe(2);
+  expect(H.ents.filter((e) => e.bot).length).toBe(0);
+  const hostIdx = H.me, guestIdx = Gs.me;
+  expect(hostIdx).not.toBe(guestIdx);
+  expect(H.ents[hostIdx].team).not.toBe(H.ents[guestIdx].team);
+  // guest spawn position matches the host's view of the guest
+  await expect.poll(async () => { const a = (await st(host)).ents[guestIdx], b = (await st(guest)).ents[guestIdx]; return Math.hypot(a.x - b.x, a.z - b.z); }, { timeout: 10000 }).toBeLessThan(1);
+  // fight starts; guest walks forward -> host sees it move
+  await host.evaluate(() => window.__game.input.freezeRounds());
+  await expect.poll(async () => (await st(guest)).rs).toBe('live');
+  const g0 = (await st(host)).ents[guestIdx];
+  await guest.evaluate(() => window.__game.input.move(1, 0));
+  await expect.poll(async () => { const a = (await st(host)).ents[guestIdx]; return Math.hypot(a.x - g0.x, a.z - g0.z); }, { timeout: 30000 }).toBeGreaterThan(1.5);
+  await guest.evaluate(() => window.__game.input.move(0, 0));
+  // host's position as seen by the guest follows the host
+  const h0 = (await st(host)).ents[hostIdx];
+  await host.evaluate(() => window.__game.input.move(1, 0));
+  await expect.poll(async () => { const a = (await st(host)).ents[hostIdx]; return Math.hypot(a.x - h0.x, a.z - h0.z); }, { timeout: 30000 }).toBeGreaterThan(1);
+  await host.evaluate(() => window.__game.input.move(0, 0));
+  await expect.poll(async () => { const a = (await st(host)).ents[hostIdx], b = (await st(guest)).ents[hostIdx]; return Math.hypot(a.x - b.x, a.z - b.z); }, { timeout: 10000 }).toBeLessThan(0.5);
+  await shot(guest, 'net-match-guest'); await shot(host, 'net-match-host');
+  // guest's hit is reported to the host, which applies the damage
+  await guest.evaluate((i) => { const g = window.__game.debug; g.damage(g.ents[i], 60, g.P, false, 'ar'); }, hostIdx);
+  await expect.poll(async () => (await st(host)).ents[hostIdx].hp, { timeout: 10000 }).toBeLessThan(100);
+  await expect.poll(async () => (await st(guest)).ents[hostIdx].hp, { timeout: 10000 }).toBeLessThan(100);
+  // a kill shows up on both sides
+  await guest.evaluate((i) => { const g = window.__game.debug; g.damage(g.ents[i], 900, g.P, true, 'ar'); }, hostIdx);
+  await expect.poll(async () => (await st(host)).ents[guestIdx].k, { timeout: 10000 }).toBe(1);
+  await expect.poll(async () => (await st(guest)).ents[guestIdx].k, { timeout: 10000 }).toBe(1);
+  await expect.poll(async () => (await st(guest)).ents[hostIdx].alive).toBe(false);
+  expect(he).toEqual([]); expect(ge).toEqual([]);
+  await hc.close(); await gc.close();
+});
+
+test('online teams with bots: bots run on the host and move on the guest; guest leaving turns into a bot', async ({ browser }) => {
+  const hub = new Map();
+  const { hc, gc, host, guest } = await hostAndJoin(browser, hub);
+  await host.locator('#net [data-k="mode"][data-v="teams"]').click();
+  await host.locator('#net [data-k="bots"][data-v="easy"]').click();
+  await guest.locator('#net [data-test="ready"]').click();
+  await host.locator('#net [data-test="start"]').click();
+  await expect.poll(async () => (await st(guest)).scene, { timeout: 20000 }).toBe('playing');
+  const H = await st(host);
+  expect(H.n).toBe(4); expect(H.ents.filter((e) => e.bot).length).toBe(2);
+  expect((await st(guest)).n).toBe(4);
+  await host.evaluate(() => window.__game.input.freezeRounds());
+  const botIdx = H.ents.findIndex((e) => e.bot);
+  const b0 = (await st(guest)).ents[botIdx];
+  await expect.poll(async () => { const b = (await st(guest)).ents[botIdx]; return Math.hypot(b.x - b0.x, b.z - b0.z); }, { timeout: 20000 }).toBeGreaterThan(1);
+  await shot(guest, 'net-teams-guest');
+  const gi = (await st(guest)).me;
+  await gc.close();
+  await expect.poll(async () => (await st(host)).ents[gi].bot, { timeout: 30000 }).toBe(true);
+  await hc.close();
 });

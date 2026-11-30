@@ -1,5 +1,7 @@
 // update
 function update(dt){
+ if(NETG.guest)return NETG.guestUpdate(dt);
+ if(NETG.on)NETG.hostPre(dt);
  G.time+=dt;G.msgT-=dt;G.vig=max(0,(G.vig||0)-dt*1.5);G.hm=max(0,(G.hm||0)-dt*5);
  for(const e of ents)entTimers(e,dt);
  if(P.alive)playerUpdate(dt);

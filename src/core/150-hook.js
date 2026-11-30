@@ -8,6 +8,6 @@ window.__game={ready:true,version:typeof BUILD!=='undefined'?BUILD.version:'0.0.
   player:P?{x:P.pos[0],y:P.pos[1],z:P.pos[2],yaw:P.yaw,pitch:P.pitch,alive:P.alive}:null,bots:ents.filter(e=>e.bot).map((e,i)=>({id:i,name:e.name,team:e.team,hp:e.hp,x:e.pos[0],y:e.pos[1],z:e.pos[2],alive:e.alive,kills:e.k}))}},
  input:{move(f,s){KEYS.KeyW=f>0?1:0;KEYS.KeyS=f<0?1:0;KEYS.KeyD=s>0?1:0;KEYS.KeyA=s<0?1:0},look(dy,dp){if(P){P.yaw+=dy;P.pitch=clamp(P.pitch+dp,-1.5,1.5)}},fire(b){MB[0]=b?1:0},jump(){KEYS.Space=1;setTimeout(()=>KEYS.Space=0,120)},reload(){P&&reload(P)},
   spectate(d){specCycle(d)},switchWeapon(i){if(!P)return;if(typeof i==='string')i=P.ws.indexOf(i);switchW(P,i)},freezeRounds(){G.rs='live'}},
- step(ms){const n=Math.max(1,Math.round(ms/(1000/60)));for(let i=0;i<n;i++)if(G.state==='play'&&!G.paused)update(1/60);specUpdate();const t=performance.now();if(t-lastStepRender>120){lastStepRender=t;render(1/60);hud(1/60)}},
+ step(ms){const n=Math.max(1,Math.round(ms/(1000/60)));for(let i=0;i<n;i++)if(G.state==='play'&&(!G.paused||NETG.on))update(1/60);specUpdate();const t=performance.now();if(t-lastStepRender>120){lastStepRender=t;render(1/60);hud(1/60)}},
  debug:{get touch(){return TCH},keys:KEYS,get G(){return G},get ents(){return ents},get P(){return P},damage,tryFire}};
 

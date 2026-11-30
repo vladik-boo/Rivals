@@ -233,7 +233,9 @@ function leave(silent){
  manualC=null;const was=role;role=null;room=null;UIS.manual=null;UIS.reply=null;UIS.retry=false;
  if(!silent){hide();if(/[?&]join=|#o=/.test(location.href))history.replaceState(null,'',location.pathname);emit('leave',was)}
 }
-function startMatch(){if(!isHost())return;room.state='playing';hostBroadcastRoom();emit('hoststart',JSON.parse(JSON.stringify(room)));hide()}
+function startBlock(){const s=room.settings;if(s.bots)return'';if(s.mode==='ffa')return room.players.length<2?T('n.need2'):'';
+ return room.players.some(p=>p.team===0)&&room.players.some(p=>p.team===1)?'':T('n.needteams')}
+function startMatch(){if(!isHost()||startBlock())return;room.state='playing';hostBroadcastRoom();emit('hoststart',JSON.parse(JSON.stringify(room)));hide()}
 function backToLobby(){if(!role)return;if(isHost()){room.state='lobby';for(const p of room.players)if(!p.host)p.ready=false;hostBroadcastRoom()}show()}
 const buildVer=()=>typeof BUILD!=='undefined'?BUILD.version:'dev';
 
@@ -251,7 +253,7 @@ const STR={en:{'n.title':'Online lobby','n.code':'Room code','n.invite':'Scan to
  'n.err.p2p':'Found the host, but a direct connection failed (strict network). Try another Wi-Fi or mobile data, or manual pairing.','n.err.full':'The room is full.','n.err.reject':'The host declined.',
  'n.err.lost':'Lost connection to the host.','n.err.kicked':'The host removed you from the room.','n.err.code':'That code didn\'t work. Copy it again.','n.retry':'Try again','n.left':'{name} left','n.joined':'{name} joined',
  'n.ver':'Host runs version {v}; refresh if something looks off.','n.ping':'{n} ms','n.relays':'Relays','n.inmatch':'Match in progress','n.mode.duel':'Duel','n.mode.teams':'Teams','n.mode.ffa':'Free for all',
- 'n.diff.easy':'Easy','n.diff.normal':'Normal','n.diff.hard':'Hard','n.hostlabel':'Host controls the match'},
+ 'n.diff.easy':'Easy','n.diff.normal':'Normal','n.diff.hard':'Hard','n.hostlabel':'Host controls the match','n.need2':'Need 2 players or bots','n.needteams':'Each team needs a player or bots'},
  ru:{'n.title':'Сетевое лобби','n.code':'Код комнаты','n.invite':'Отсканируйте или отправьте ссылку','n.copy':'Копировать ссылку','n.copied':'Ссылка скопирована','n.share':'Поделиться',
  'n.players':'Игроки','n.you':'вы','n.host':'хост','n.ready':'Готов','n.notready':'Не готов','n.makeready':'Я готов','n.unready':'Не готов',
  'n.start':'Начать матч','n.waitall':'Ждём, пока все будут готовы','n.waithoststart':'Ждём, когда хост начнёт','n.leave':'Выйти',
@@ -265,13 +267,14 @@ const STR={en:{'n.title':'Online lobby','n.code':'Room code','n.invite':'Scan to
  'n.err.p2p':'Хост найден, но прямое соединение не удалось (строгая сеть). Попробуйте другой Wi‑Fi, мобильный интернет или ручное соединение.','n.err.full':'Комната заполнена.','n.err.reject':'Хост отклонил подключение.',
  'n.err.lost':'Связь с хостом потеряна.','n.err.kicked':'Хост удалил вас из комнаты.','n.err.code':'Код не подошёл. Скопируйте его ещё раз.','n.retry':'Повторить','n.left':'{name} вышел','n.joined':'{name} зашёл',
  'n.ver':'У хоста версия {v}; обновите страницу, если что-то не так.','n.ping':'{n} мс','n.relays':'Связь','n.inmatch':'Идёт матч','n.mode.duel':'Дуэль','n.mode.teams':'Команды','n.mode.ffa':'Все против всех',
- 'n.diff.easy':'Лёгкие','n.diff.normal':'Обычные','n.diff.hard':'Сложные','n.hostlabel':'Матчем управляет хост'}};
+ 'n.diff.easy':'Лёгкие','n.diff.normal':'Обычные','n.diff.hard':'Сложные','n.hostlabel':'Матчем управляет хост','n.need2':'Нужно 2 игрока или боты','n.needteams':'В каждой команде нужен игрок или боты'}};
 if(window.I18N)I18N.add(STR);
 const T=(k,v)=>window.I18N?I18N.t(k,v):String(STR.en[k]||k).replace(/\{(\w+)\}/g,(m,x)=>v&&v[x]!=null?v[x]:m);
 
 /* ---------------- lobby UI ---------------- */
 const UIS={open:false,manual:null,reply:null,retry:false,toast:null};
-let el=null,toastT=0;
+let el=null,toastT=0,lastHtml='';
+function pings(){if(!el||!room)return;for(const s of el.querySelectorAll('[data-ping]')){const p=room.players.find(p=>p.id===s.dataset.ping);s.textContent=p&&p.ping?T('n.ping',{n:p.ping}):''}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MAPS_=[['plaza','Plaza'],['docks','Docks'],['temple','Temple'],['range','Range']];
 const GN={ar:'Pulse',smg:'Wasp',sg:'Ram',sr:'Needle',rl:'Boomtube'};
@@ -279,7 +282,7 @@ const qr=(t,cls)=>window.QRGEN?`<div class="${cls||'qr'}">${QRGEN.svg(t,{ecc:t.l
 function toast(s){UIS.toast=s;clearTimeout(toastT);toastT=setTimeout(()=>{UIS.toast=null;render()},2500);render()}
 function show(){if(!el){el=document.createElement('div');el.id='net';document.body.appendChild(el);el.addEventListener('click',onClick);el.addEventListener('change',onChange);el.addEventListener('input',onInput);
   if(window.I18N)I18N.on('change',()=>render())}
- UIS.open=true;el.classList.add('on');if(window.UI&&UI.hideAll)UI.hideAll();render();emit('show')}
+ UIS.open=true;lastHtml='';el.classList.add('on');if(window.UI&&UI.hideAll)UI.hideAll();render();emit('show')}
 function hide(){UIS.open=false;if(el)el.classList.remove('on');emit('hide')}
 function render(){
  if(!el||!UIS.open)return;
@@ -301,15 +304,15 @@ function render(){
  }else left=`<div class="card inv"><h3>${T('n.code')}</h3><div class="code">${esc(room.code)}</div><p class="mut">${T('n.hostlabel')}</p></div>`;
  const teamsOn=s&&s.mode!=='ffa';
  const prow=p=>`<div class="pl t${teamsOn?p.team:'f'}" data-pid="${p.id}"><span class="dot"></span><b>${esc(p.name)}</b>${p.id===me.id?`<em>${T('n.you')}</em>`:''}${p.host?`<span class="hb">★ ${T('n.host')}</span>`:''}
-  <span class="sp"></span>${p.host?'':`<span class="rd ${p.ready?'y':''}">${p.ready?'✓ '+T('n.ready'):T('n.notready')}</span>`}${p.host||!p.ping?'':`<span class="pg">${T('n.ping',{n:p.ping})}</span>`}
+  <span class="sp"></span>${p.host?'':`<span class="rd ${p.ready?'y':''}">${p.ready?'✓ '+T('n.ready'):T('n.notready')}</span>`}${p.host?'':`<span class="pg" data-ping="${p.id}"></span>`}
   ${teamsOn&&s.mode!=='duel'&&(host_||p.id===me.id)?`<button class="ic" data-a="swap" data-pid="${p.id}" title="${T('n.swap')}">⇄</button>`:''}${host_&&!p.host?`<button class="ic x" data-a="kick" data-pid="${p.id}" title="${T('n.kick')}">✕</button>`:''}</div>`;
  const plist=room?(teamsOn?[0,1].map(t=>`<div class="tm t${t}"><h4>${T(t?'n.red':'n.blue')} <small>${pl.filter(p=>p.team===t).length}/${t?s.teams.b:s.teams.a}</small></h4>${pl.filter(p=>p.team===t).map(prow).join('')||'<div class="pl empty">—</div>'}</div>`).join('')
    :`<div class="tm">${pl.map(prow).join('')}</div>`):'';
- const allReady=room&&pl.every(p=>p.host||p.ready);
+ const allReady=room&&pl.every(p=>p.host||p.ready),why=room?startBlock():'';
  const me_=room?`<div class="card"><h3>${T('n.players')}</h3>${plist}
    <div class="mine"><label>${T('n.name')}<input id="net-name" maxlength="16" value="${esc(me.name)}"></label>
    <label>${T('n.weapon')}<div class="seg">${GUNS.map(g=>`<button class="${(mine?mine.gun:me.gun)===g?'on':''}" data-a="gun" data-v="${g}">${GN[g]}</button>`).join('')}</div></label></div>
-   ${host_?`<button class="btn pri wide" data-a="start" data-test="start" ${allReady?'':'disabled'}>${allReady?T('n.start'):T('n.waitall')}</button>`
+   ${host_?`<button class="btn pri wide" data-a="start" data-test="start" ${allReady&&!why?'':'disabled'}>${why?why:allReady?T('n.start'):T('n.waitall')}</button>`
      :room.state==='playing'?`<div class="note">${T('n.inmatch')}</div>`:`<button class="btn wide ${mine&&mine.ready?'on':'pri'}" data-a="ready" data-test="ready">${mine&&mine.ready?'✓ '+T('n.ready'):T('n.makeready')}</button><div class="note">${T('n.waithoststart')}</div>`}</div>`:'';
  const segs=(key,list,cur,dis)=>`<div class="seg">${list.map(([v,n])=>`<button class="${cur===v?'on':''}" data-a="set" data-k="${key}" data-v="${v}" ${dis?'disabled':''}>${n}</button>`).join('')}</div>`;
  const num=(k,v,dis)=>`<span class="num">${dis?'':`<button data-a="size" data-k="${k}" data-d="-1">−</button>`}<b>${v}</b>${dis?'':`<button data-a="size" data-k="${k}" data-d="1">+</button>`}</span>`;
@@ -320,9 +323,11 @@ function render(){
    ${s.mode==='teams'?`<label>${T('n.sizes')}<div class="sizes"><i class="b">${T('n.blue')}</i>${num('a',s.teams.a,!host_)}<i class="r">${T('n.red')}</i>${num('b',s.teams.b,!host_)}</div></label>`:s.mode==='ffa'?`<label>${T('n.fighters')}${num('players',s.players,!host_)}</label>`:''}
   </div>`:'';
  const joinBox=host_?`<div class="jn"><span>${T('n.joincode')}</span><input id="net-code" maxlength="8" placeholder="ABC123" autocapitalize="characters"><button class="btn" data-a="joincode">${T('n.join')}</button></div>`:'';
- const ae=document.activeElement,keep=ae&&el.contains(ae)&&ae.id?{id:ae.id,v:ae.value,s:ae.selectionStart}:null;
- el.innerHTML=`<div class="wrap"><div class="hd"><button class="btn" data-a="leave">← ${T('n.leave')}</button><h2>${T('n.title')}</h2>${joinBox}</div>${st}
+ const html=`<div class="wrap"><div class="hd"><button class="btn" data-a="leave">← ${T('n.leave')}</button><h2>${T('n.title')}</h2>${joinBox}</div>${st}
   ${UIS.toast?`<div class="toast">${esc(UIS.toast)}</div>`:''}<div class="grid">${left}${me_}${sets}</div></div>`;
+ pings();if(html===lastHtml)return;lastHtml=html;
+ const ae=document.activeElement,keep=ae&&el.contains(ae)&&ae.id?{id:ae.id,v:ae.value,s:ae.selectionStart}:null;
+ el.innerHTML=html;pings();
  if(keep){const x=el.querySelector('#'+keep.id);if(x){x.value=keep.v;x.focus();try{x.setSelectionRange(keep.s,keep.s)}catch(e){}}}
 }
 function onClick(e){const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
@@ -357,7 +362,7 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
 
-const NET={on,emit,host,join,leave,startMatch,backToLobby,send,setSettings,sendMe,setTeam,kick,manualHost,manualAccept,show,hide,
+const NET={on,emit,toast,host,join,leave,startMatch,backToLobby,send,setSettings,sendMe,setTeam,kick,manualHost,manualAccept,show,hide,
  get role(){return role},get id(){return me.id},get me(){return me},get room(){return room},get code(){return code},get status(){return status},get open(){return UIS.open},
  get conns(){return conns},get hostConn(){return hostConn},get reply(){return UIS.reply},get manualLink(){return UIS.manual&&UIS.manual.link},
  inviteUrl,pack,unpack,normCode,CFG,debug:/[?&]netdebug=1/.test(location.search)};

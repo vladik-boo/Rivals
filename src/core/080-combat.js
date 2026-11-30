@@ -13,19 +13,20 @@ function tryFire(e){
  const o=eye(e),f=fwdOf(e.yaw,e.pitch);
  if(w.melee){e.cd=w.rate;e.swing=.3;sndAt('kn',o);let best=null,bd=w.rng+.4;
   for(const x of ents){if(x===e||!x.alive||!enemy(e,x))continue;const c=[x.pos[0],x.pos[1]+x.h*.6,x.pos[2]],v=sub(c,o),d=len(v);if(d<bd&&dot(scl(v,1/d),f)>.55&&!rayWorld(o,scl(v,1/d),d)){bd=d;best=x}}
-  if(best){burst([best.pos[0],best.pos[1]+1.1,best.pos[2]],6,best.col,4,.08,.4);damage(best,w.dmg,e,false,wk)}return true}
+  NETG.onFire(e,wk,null);if(best){burst([best.pos[0],best.pos[1]+1.1,best.pos[2]],6,best.col,4,.08,.4);damage(best,w.dmg,e,false,wk)}return true}
  if(e.ammo[e.wi]<=0){reload(e);return false}
  e.ammo[e.wi]--;e.cd=w.rate;e.flash=.05;
  let sp=e.ads?w.ads:w.sp;if(!e.ground)sp=sp*1.5+.01;if(!e.ads)sp+=hyp(e.vel[0],e.vel[2])*.0012;if(e.h<1.6)sp*=.75;if(e.bot&&w.scope)sp=.004;
  sndAt(wk,o);if(BS)try{BS.onNoise(e.pos,35)}catch(x){}
  if(e===P){P.kick+=w.kick;P.pitch=min(1.5,P.pitch+w.kick*.5);P.yaw+=(rnd()-.5)*w.kick*.25}
  const mz=muzzle(e);
- if(w.proj){rockets.push({p:add(o,scl(f,.6)),v:scl(spread(f,sp),w.spd||42),o:e,t:0,w:wk});if(e.ammo[e.wi]<=0)reload(e);return true}
- const hits=new Map();
+ if(w.proj){const rk={p:add(o,scl(f,.6)),v:scl(spread(f,sp),w.spd||42),o:e,t:0,w:wk};rockets.push(rk);NETG.onRocket(rk);if(e.ammo[e.wi]<=0)reload(e);return true}
+ const hits=new Map(),ends=[];
  for(let i=0;i<(w.pel||1);i++){const d=spread(f,sp),h=trace(e,o,d,250);
-  if(i<4||rnd()<.4)tracers.push({a:mz,b:h.p,t:.06});
+  if(i<4||rnd()<.4){tracers.push({a:mz,b:h.p,t:.06});ends.push(h.p)}
   if(h.e){const dm=w.dmg*(h.head?(w.hs||1.6):1)*fall(w,h.t),q=hits.get(h.e)||{d:0,h:0};q.d+=dm;q.h|=h.head;hits.set(h.e,q);burst(h.p,3,h.e.col,3,.07,.3)}
   else if(h.n){burst(add(h.p,scl(h.n,.05)),3,[1,.85,.4],3,.05,.25,14,1);if(decals.length>90)decals.shift();const s=[.14,.14,.14];s[h.n.indexOf(h.n.find(v=>v))]=.01;decals.push(M(T(...add(h.p,scl(h.n,.006))),S(...s)))}}
+ NETG.onFire(e,wk,ends);
  for(const[x,q]of hits)damage(x,Math.round(q.d),e,!!q.h,wk);
  if(e.ammo[e.wi]<=0)reload(e);
  return true;
@@ -37,6 +38,7 @@ function explode(pt,owner,wk){wk=wk||'rl';const ew=W[wk],R=ew.rad||4.5;sndAt('ex
 function damage(e,dm,by,head,wk){
  // rules: no self-damage from weapons (rocket jumps are free), no team damage
  if(!e.alive||(G.rs!=='live'&&by))return;if(by&&wk&&by===e)return;if(by&&by!==e&&!enemy(by,e))return;
+ if(NETG.onDamage(e,dm,by,head,wk))return;
  if(wk)dm=max(1,Math.round(dm*DMG_SCALE));
  // armor: shield points soak damage before health
  if(e.sh>0){const a=min(e.sh,dm);e.sh-=a;dm-=a}
@@ -45,7 +47,7 @@ function damage(e,dm,by,head,wk){
  if(by===P&&e!==P){G.hm=1;G.hmk=0;snd(head?'head':'hit');UIX&&e.hp>0&&UIX.hud.hit(false)}
  if(e.hp<=0){e.hp=0;kill(e,by,wk,head)}
 }
-function kill(e,by,wk,head){e.alive=false;e.dead=0;e.d++;e.resp=3;e.streak=0;if(by&&by!==e){by.k++;by.streak=(by.streak||0)+1}
+function kill(e,by,wk,head){NETG.onKill(e,by,wk,head);e.alive=false;e.dead=0;e.d++;e.resp=3;e.streak=0;if(by&&by!==e){by.k++;by.streak=(by.streak||0)+1}
  burst([e.pos[0],e.pos[1]+1,e.pos[2]],18,e.col,6,.14,.8);
  feed.unshift({a:by?by.name:'',ac:by?by.col:null,w:wk?W[wk].n:'',v:e.name,vc:e.col,h:head,t:5});if(feed.length>5)feed.pop();renderFeed();
  if(UIX){const tm=x=>!x?'':isRounds()?(x.team?'b':'a'):(x===P?'a':'b');UIX.hud.killFeed({killer:by&&by!==e?by.name:'',victim:e.name,weapon:wk||'ar',headshot:!!head,killerTeam:tm(by),victimTeam:tm(e),killerIsMe:by===P,victimIsMe:e===P});if(by===P&&e!==P)UIX.hud.hit(true)}

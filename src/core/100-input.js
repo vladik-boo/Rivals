@@ -17,7 +17,7 @@ document.addEventListener('pointerlockchange',()=>{const was=locked;locked=docum
 
 function playerUpdate(dt){
  const w=W[P.ws[P.wi]],frz=G.rs==='pre';
- let mx=(KEYS.KeyD?1:0)-(KEYS.KeyA?1:0)+TCH.mx,mz=(KEYS.KeyW?1:0)-(KEYS.KeyS?1:0)+TCH.mz;if(frz)mx=mz=0;
+ let mx=(KEYS.KeyD?1:0)-(KEYS.KeyA?1:0)+TCH.mx,mz=(KEYS.KeyW?1:0)-(KEYS.KeyS?1:0)+TCH.mz;if(frz||G.paused)mx=mz=0;
  const wx=-sin(P.yaw)*mz+cos(P.yaw)*mx,wz=-cos(P.yaw)*mz-sin(P.yaw)*mx,l=hyp(wx,wz),am=min(1,hyp(mx,mz)),cr=!!(KEYS.KeyC||TCH.crouch);
  P.ads=!!(MB[2]||TCH.aim)&&!w.melee&&P.rl<=0&&P.swap<=0;
  const sprint=(KEYS.ShiftLeft||TCH.sprint)&&mz>0&&!P.ads;let sp=cr?3.6:sprint?9.6:7.2;if(P.ads)sp*=.65;if(w.melee)sp*=1.12;
@@ -30,8 +30,8 @@ function playerUpdate(dt){
  if(P.slide>0){P.slide-=dt;const k=Math.exp(-dt*1.4),h2=hyp(P.vel[0],P.vel[2]);if(P.ground){P.vel[0]*=k;P.vel[2]*=k}
   if(l&&h2>.1){const a=atan2(P.vel[2],P.vel[0]),b=atan2(wz,wx),na=a+clamp(wrap(b-a),-dt*1.2,dt*1.2);P.vel[0]=cos(na)*h2*(P.ground?k:1);P.vel[2]=sin(na)*h2*(P.ground?k:1)}
   wish=[P.vel[0],P.vel[2]];if(h2<5)P.slide=0}
- phys(P,dt,wish,!!(KEYS.Space||TCH.jump||TCH.jq>0)&&!frz,cr||P.slide>0);TCH.jq=0;
- if(!frz&&MB[0]&&(w.auto||!P.trig)&&locked!==null)tryFire(P);P.trig=MB[0];
+ phys(P,dt,wish,!!(KEYS.Space||TCH.jump||TCH.jq>0)&&!frz&&!G.paused,cr||P.slide>0);TCH.jq=0;
+ if(!frz&&!G.paused&&MB[0]&&(w.auto||!P.trig)&&locked!==null)tryFire(P);P.trig=MB[0];
 }
 function entTimers(e,dt){e.cd-=dt;e.flash-=dt;e.swing-=dt;e.swap-=dt;e.lastDmg+=dt;e.kick*=Math.exp(-dt*12);
  if(e.rl>0){e.rl-=dt;if(e.rl<=0){e.rl=0;e.ammo[e.wi]=W[e.ws[e.wi]].mag}}
