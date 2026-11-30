@@ -1,6 +1,10 @@
 // render
 let VW=1,VH=1;
-function resize(){const d=min(devicePixelRatio||1,1.5);const w=Math.floor(innerWidth*d),h=Math.floor(innerHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}VW=w;VH=h}
+// adaptive resolution: drop render scale when the frame rate sags (phones), raise it back when there is headroom
+let RS=1,rsT=0;
+function resize(){const cap=min(devicePixelRatio||1,TCH.on&&!TCH.mouse?1.25:1.5);
+ if(!TESTM&&G.state==='play'&&!G.paused&&(rsT+=1)>45){rsT=0;if(fpsA<42&&RS>.55)RS-=.1;else if(fpsA>57&&RS<1)RS=min(1,RS+.05)}
+ const d=cap*RS;const w=Math.floor(innerWidth*d),h=Math.floor(innerHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}VW=w;VH=h}
 function drawGun(base,wk,e,first){const acc=hx(AC_[wk]);for(const p of GM[wk]){const c=p[6]==='A'||p[6]==='E'?acc:hx(p[6]);cube(M(base,T(p[0],p[1],p[2]),S(p[3],p[4],p[5])),c,p[6]==='E'?1:0)}
  if(e.flash>0&&!W[wk].melee){const mzp=xf(base,[0,W[wk].k==='rl'?.04:.04,W[wk].mz]);if(!first||1)cube(M(T(...mzp),RZ(rnd()*3),S(.12,.12,.12)),[1,.85,.4],1)}}
 function drawChar(e,shadow){

@@ -1,3 +1,5 @@
+// global weapon damage multiplier (all weapons, players and bots). 1/3 per user request 2026-11-30
+const DMG_SCALE=1/3;
 // data
 const W={
 ar:{n:'Pulse',t:'Assault rifle',auto:1,dmg:23,rate:.095,mag:30,rel:1.7,sp:.02,ads:.004,zoom:1.4,kick:.012,fo:35,mz:-.64,lh:-.36,pr:16},

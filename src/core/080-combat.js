@@ -36,9 +36,10 @@ function explode(pt,owner){sndAt('ex',pt);burst(pt,26,[1,.6,.15],9,.22,.5,8,1);b
   damage(x,Math.round(W.rl.dmg*k*(x===owner?.45:1)),owner,false,'rl')}}
 function damage(e,dm,by,head,wk){
  if(!e.alive||(G.rs!=='live'&&by))return;if(by&&by!==e&&!enemy(by,e))return;
+ if(wk)dm=max(1,Math.round(dm*DMG_SCALE));
  e.hp-=dm;e.lastDmg=0;if(BS&&by&&by!==e)try{BS.onDamage(ents.indexOf(e),ents.indexOf(by))}catch(x){}if(e.bot&&by&&by!==e){e.aggro=by;if(!e.tgt){e.ls=by.pos.slice();e.lst=0}}
  if(e===P){G.vig=min(1,G.vig+dm/60);snd('hurt',.6);UIX&&UIX.hud.damage(uiDamageDir(by))}
- if(by===P&&e!==P){G.hm=1;G.hmk=0;snd(head?'head':'hit');UIX&&e.hp>dm&&UIX.hud.hit(false)}
+ if(by===P&&e!==P){G.hm=1;G.hmk=0;snd(head?'head':'hit');UIX&&e.hp>0&&UIX.hud.hit(false)}
  if(e.hp<=0){e.hp=0;kill(e,by,wk,head)}
 }
 function kill(e,by,wk,head){e.alive=false;e.dead=0;e.d++;e.resp=3;if(by&&by!==e)by.k++;
