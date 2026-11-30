@@ -24,6 +24,6 @@ const GUNS=['ar','smg','sg','sr','rl'];
 const DIFF=[{n:'Easy',react:.8,turn:4,err:.075,jump:.05},{n:'Normal',react:.45,turn:7,err:.04,jump:.15},{n:'Hard',react:.22,turn:12,err:.017,jump:.3}];
 const MODES=[{n:'Duel 1v1',a:1,b:1},{n:'Teams 3v3',a:3,b:3},{n:'Free for all',ffa:8}];
 const NAMES=['Pixel','Bagel','Cactus','Thunder','Hedgehog','Vortex','Falcon','Bumble','Kraken','Tofu','Rocket','Dino','Beaver','Phantom','Pretzel'];
-const FFAC=[0x3b82f6,0xef4444,0xf59e0b,0x10b981,0xa855f7,0xec4899,0x14b8a6,0x84cc16];
+const FFAC=[0x3b82f6,0xef4444,0xf59e0b,0x10b981,0xa855f7,0xec4899,0x14b8a6,0x84cc16,0xf97316,0x6366f1,0xfacc15,0x22d3ee];
 const SKINS=[0xf1c9a5,0xe0ac69,0xc68642,0x8d5524,0xffdbac];
 

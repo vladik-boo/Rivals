@@ -44,3 +44,18 @@ test('slide bursts forward and decays; jump tap jumps immediately', async ({ pag
   expect(r.rose).toBeGreaterThan(0.4);
   expect(errors).toEqual([]);
 });
+
+test('custom team sizes and FFA player count', async ({ page }) => {
+  const errors = await openGame(page);
+  await waitReady(page);
+  const teams = await page.evaluate(() => {
+    window.__game.start('docks', { mode: 1, teams: { a: 6, b: 4 } });
+    window.__game.step(100);
+    const s = window.__game.state();
+    return { a: s.bots.filter((b) => b.team === 0).length + 1, b: s.bots.filter((b) => b.team === 1).length };
+  });
+  expect(teams).toEqual({ a: 6, b: 4 });
+  const ffa = await page.evaluate(() => { window.__game.start('temple', { mode: 2, bots: 11 }); window.__game.step(500); return window.__game.state().bots.filter((b) => b.alive).length; });
+  expect(ffa).toBe(11);
+  expect(errors).toEqual([]);
+});

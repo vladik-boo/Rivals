@@ -21,7 +21,7 @@ function pickSpawn(e,side){
 const isRounds=()=>!G.mode.ffa;
 function startMatch(){
  if(!MAP||MAP.id!==OPT.map)MAP=genMap(OPT.map);
- G.mode=MODES[OPT.mode];ents=[];rockets=[];parts=[];tracers=[];decals=[];feed=[];renderFeed();
+ G.mode=Object.assign({},MODES[OPT.mode]);if(!G.mode.ffa&&OPT.teams&&OPT.mode)Object.assign(G.mode,OPT.teams);if(G.mode.ffa&&OPT.players)G.mode.ffa=OPT.players;ents=[];rockets=[];parts=[];tracers=[];decals=[];feed=[];renderFeed();
  const names=[...NAMES].sort(()=>rnd()-.5);let ni=0;const bg=()=>GUNS[(rnd()*GUNS.length)|0];
  if(G.mode.ffa){P=newEnt(tr('c.you'),0,false,FFAC[0],GUNS[OPT.gun]);ents.push(P);for(let i=1;i<G.mode.ffa;i++)ents.push(newEnt(names[ni++],i,true,FFAC[i],bg()))}
  else{P=newEnt(tr('c.you'),0,false,0x3b82f6,GUNS[OPT.gun]);ents.push(P);for(let i=1;i<G.mode.a;i++)ents.push(newEnt(names[ni++],0,true,0x3b82f6,bg()));for(let i=0;i<G.mode.b;i++)ents.push(newEnt(names[ni++],1,true,0xef4444,bg()))}

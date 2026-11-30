@@ -16,6 +16,7 @@ function uiInit(){
  uiApplySettings(UIX.getSettings());
  UIX.on('settings',uiApplySettings);
  UIX.on('start',c=>{OPT.mode=max(0,MODEID.indexOf(c.mode));OPT.map=max(0,MAPID.indexOf(c.map));OPT.diff=max(0,DIFFID.indexOf(c.difficulty));const g=GUNS.indexOf(c.loadout&&c.loadout.primary);if(g>=0)OPT.gun=g;saveOpt();
+  OPT.teams=c.teams&&c.mode!=='duel'?{a:clamp(c.teams.a|0,1,6),b:clamp(c.teams.b|0,1,6)}:null;OPT.players=c.players?clamp(c.players|0,2,12):null;
   if(!TESTM)auInit();startMatch();lock()});
  UIX.on('resume',()=>{G.paused=false;lock()});
  UIX.on('quit',()=>{G.state='menu';G.paused=false;$('hud').style.display='none';UIX.hud.hide()});
