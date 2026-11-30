@@ -33,7 +33,8 @@ function makeSim(map, seed) {
     e.mag = WEAPONS[e.weapon].mag;
     ents.push(e); return e;
   }
-  const los = (a, b) => grid.clear(a.x, a.z, b.x, b.z, 0);
+  const P = (v) => (Array.isArray(v) ? { x: v[0], y: v[1], z: v[2] } : v);
+  const los = (a, b) => { a = P(a); b = P(b); return grid.clear(a.x, a.z, b.x, b.z, 0); };
   function snapshot() { return { time, entities: ents.map((e) => Object.assign({}, e, { pos: Object.assign({}, e.pos), magSize: WEAPONS[e.weapon].mag })) }; }
   function move(e, dx, dz) {
     const nx = e.pos.x + dx, nz = e.pos.z + dz, r = 0.3;

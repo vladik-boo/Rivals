@@ -225,7 +225,7 @@
       },
     };
     function los(a, b) {
-      if (typeof world.los === 'function') return world.los(a, b);
+      if (typeof world.los === 'function') return world.los([a.x, a.y, a.z], [b.x, b.y, b.z]);
       if (typeof world.ray === 'function') {
         const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, L = Math.hypot(dx, dy, dz) || 1;
         const hit = world.ray([a.x, a.y, a.z], [dx / L, dy / L, dz / L], L);
@@ -233,11 +233,22 @@
       }
       return grid ? grid.clear(a.x, a.z, b.x, b.z, 0) : true;
     }
+    // Accepts both the long field names and the core table (dmg, rate = s/shot, pel, pr, sp, rng, scope, proj).
+    const wcache = {};
     function wstat(id) {
+      if (wcache[id]) return wcache[id];
       const w = weapons[id] || {};
-      const s = Object.assign({}, WDEF, w);
-      if (w.ideal == null) s.ideal = Math.min(s.range * 0.3, 25);
-      return s;
+      const s = Object.assign({}, WDEF);
+      s.damage = w.damage != null ? w.damage : w.dmg != null ? w.dmg : WDEF.damage;
+      s.fireRate = w.fireRate != null ? w.fireRate : w.rate ? 1 / w.rate : WDEF.fireRate;
+      s.pellets = w.pellets || w.pel || 1;
+      s.auto = !!w.auto; s.melee = !!w.melee; s.proj = !!w.proj;
+      if (w.range != null) s.range = w.range;
+      else if (s.melee) s.range = w.rng || 2.7;
+      else if (w.scope) s.range = 150;
+      else if (w.pr != null || w.sp != null) s.range = Math.min(120, Math.max((w.pr || 10) * 3, 0.6 / (w.sp || 0.02)));
+      s.ideal = w.ideal != null ? w.ideal : w.pr != null ? Math.max(w.pr, s.melee ? 1 : 3) : Math.min(s.range * 0.3, 25);
+      return (wcache[id] = s);
     }
 
     function add(o) {
@@ -286,9 +297,7 @@
     function findCover(me, from) {
       let best = null, bs = Infinity;
       const cand = cover.length ? cover : [];
-      if (!cand.length && grid) {
-        for (let n = 0; n < 40; n++) { const r = grid.random(rng); cand.push({ x: r[0], y: r[1], z: r[2] }); }
-      }
+      if (!cand.length) for (let n = 0; n < 40; n++) { const r = grid ? P(grid.random(rng)) : nav.random(); cand.push(r); }
       const fromEye = { x: from.x, y: (from.y || 0) + 1.6, z: from.z };
       for (const c of cand) {
         const d = Math.sqrt(dist2(c, me.pos)); if (d > 22) continue;
@@ -449,7 +458,8 @@
         const ey = eyeOf(me), te = eyeOf(tgt);
         const lead = D.lead * Math.min(0.25, Math.sqrt(dist2(tgt.pos, me.pos)) / 120);
         const v = tgt.vel || { x: 0, y: 0, z: 0 };
-        const aimY = te.y - (rng() < D.head ? 0.05 : 0.45);
+        const ws_ = wstat(me.weapon);
+        const aimY = ws_.proj ? (tgt.pos.y || 0) + 0.2 : te.y - (rng() < D.head ? 0.05 : 0.45); // rockets: aim at the feet
         const ax = te.x + v.x * lead - ey.x, az = te.z + v.z * lead - ey.z, ay = aimY + (v.y || 0) * lead - ey.y;
         if (b.errT <= 0) rollErr(b, false);
         // error shrinks as we keep tracking
@@ -512,6 +522,6 @@
   }
 
   const BOTS = { create, Grid, DIFF, rng: rngFrom, yawOf, wrap };
-  if (typeof module !== 'undefined' && module.exports) module.exports = BOTS;
   root.BOTS = BOTS;
+  if (typeof module === 'object') { module.exports = BOTS; }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

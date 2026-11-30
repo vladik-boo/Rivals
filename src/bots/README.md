@@ -51,4 +51,4 @@ Path finding: if the map's nav has `path()`, bots use it (multi-level). Otherwis
 
 ## Tests
 
-`node --test src/bots/` runs headless unit tests on a stub arena (`sim.js`: grid collision, hitscan weapons): A* correctness, line of sight, patrol never enters walls, reaction time, hearing, retreat to cover, weapon choice, determinism, accuracy per difficulty, bot duels (hard beats easy ~90%) and free-for-all.
+`node --test src/bots/bots.test.js` runs headless unit tests on a stub arena (`_sim.js`: grid collision, hitscan weapons): A* correctness, line of sight, patrol never enters walls, reaction time, hearing, retreat to cover, weapon choice, determinism, accuracy per difficulty, bot duels (hard beats easy ~90%) and free-for-all.

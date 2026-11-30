@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { stubMap, makeSim, WEAPONS, BOTS } = require('./sim.js');
+const { stubMap, makeSim, WEAPONS, BOTS } = require('./_sim.js');
 
 const DT = 1 / 30;
 const mk = (map, sim, diff, seed) => BOTS.create({ map, weapons: WEAPONS, difficulty: diff, seed, world: { los: sim.los } });
@@ -187,4 +187,41 @@ test('accuracy scales with difficulty (shots per kill on a static target at 20m)
   };
   const e = spk('easy'), n = spk('normal'), h = spk('hard');
   assert.ok(e > n && n > h, `easy ${e.toFixed(1)} > normal ${n.toFixed(1)} > hard ${h.toFixed(1)}`);
+});
+
+test('works with the core weapon table (dmg, rate in s/shot, pel, pr)', () => {
+  const W = {
+    ar: { auto: 1, dmg: 23, rate: 0.095, mag: 30, sp: 0.02, pr: 16 },
+    smg: { auto: 1, dmg: 16, rate: 0.065, mag: 36, sp: 0.032, pr: 9 },
+    sg: { dmg: 12, pel: 10, rate: 0.85, mag: 6, sp: 0.075, pr: 4 },
+    sr: { dmg: 95, rate: 1.25, mag: 5, sp: 0.08, ads: 0, scope: 1, pr: 30 },
+    rl: { proj: 1, dmg: 105, rate: 1, mag: 4, sp: 0.006, pr: 14 },
+    pi: { dmg: 27, rate: 0.17, mag: 12, sp: 0.014, pr: 12 },
+    kn: { melee: 1, auto: 1, dmg: 55, rate: 0.5, rng: 2.7, pr: 0 },
+  };
+  const pick = (dist, owned) => {
+    const sys = BOTS.create({ map: stubMap(), weapons: W, difficulty: 'normal', seed: 1, world: { los: () => true } });
+    sys.add({ id: 'b', team: 'b' });
+    let w = null;
+    for (let i = 0; i < 12; i++) {
+      const c = sys.update(DT, { time: i * DT, entities: [
+        { id: 'b', team: 'b', alive: true, hp: 100, maxHp: 100, pos: [-15, 0, -15], yaw: 0, pitch: 0, weapon: 'pi', weapons: owned, mag: 12 },
+        { id: 'p', team: 'a', alive: true, hp: 100, maxHp: 100, pos: [-15, 0, -15 - dist], yaw: 0, pitch: 0, weapon: 'ar' }] }).get('b');
+      if (c.weapon) w = c.weapon;
+    }
+    return w;
+  };
+  assert.strictEqual(pick(2.5, ['sg', 'pi', 'kn']), 'sg');
+  assert.strictEqual(pick(30, ['sr', 'pi', 'kn']), 'sr');
+  assert.strictEqual(pick(15, ['ar', 'pi', 'kn']), 'ar');
+  assert.notStrictEqual(pick(20, ['smg', 'pi', 'kn']), 'kn');
+});
+
+test('still defines the global after the build strips module.exports', () => {
+  const fs = require('fs'), vm = require('vm');
+  const src = fs.readFileSync(require.resolve('./bots.js'), 'utf8').replace(/\bmodule\.exports\s*=[^;\n]*;?/g, '');
+  const ctx = { Math, Map, Object, Array, Float32Array, Uint32Array, Int32Array, Uint8Array, Number };
+  ctx.globalThis = ctx; vm.createContext(ctx);
+  vm.runInContext(`'use strict';\n;${src}`, ctx);
+  assert.strictEqual(typeof ctx.BOTS.create, 'function');
 });
