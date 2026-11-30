@@ -27,6 +27,7 @@ function render(dt){
  resize();
  if(!MAP)MAP=genMap(OPT.map);
  let ey,yaw,pitch,fov=uiFov?2*Math.atan(Math.tan(uiFov*PI/360)/(VW/VH)):70*PI/180;
+ fov*=TCH.fovK;
  if(G.state==='play'&&P){
   if(P.alive){ey=eye(P);yaw=P.yaw;pitch=P.pitch;const w=W[P.ws[P.wi]];P.at+=((P.ads?1:0)-P.at)*min(1,dt*14);fov=fov/(1+(w.zoom?w.zoom-1:0)*P.at);P.bob+=hyp(P.vel[0],P.vel[2])*dt*1.5}
   else{const k=P.killer&&P.killer!==P&&P.killer.alive?P.killer:null;ey=[P.pos[0],P.pos[1]+2.6+min(P.dead,1)*1.5,P.pos[2]];const tg=k?add(k.pos,[0,1.2,0]):[P.pos[0]+.01,P.pos[1],P.pos[2]-.01];const v=sub(tg,ey);yaw=atan2(-v[0],-v[2]);pitch=atan2(v[1],hyp(v[0],v[2]))}
