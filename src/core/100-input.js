@@ -1,4 +1,5 @@
 // input
+const TESTM=/[?&]test=1/.test(location.search);
 const KEYS={},MB=[0,0,0];let locked=false;
 addEventListener('keydown',e=>{KEYS[e.code]=1;if(['Tab','Space'].includes(e.code))e.preventDefault();if(G.state!=='play'||G.paused||!P||!P.alive)return;
  if(e.code==='Digit1')switchW(P,0);if(e.code==='Digit2')switchW(P,1);if(e.code==='Digit3')switchW(P,2);if(e.code==='KeyR')reload(P)});
@@ -10,7 +11,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(G.state==='play'&&P&&P.alive)switchW(P,(P.wi+(e.deltaY>0?1:2))%3)});
 addEventListener('mousemove',e=>{if(!locked||!P||G.state!=='play')return;const z=P.at>.5?1/W[P.ws[P.wi]].zoom||1:1,s=.0022*OPT.sens*z;P.yaw-=e.movementX*s;P.pitch=clamp(P.pitch-e.movementY*s,-1.5,1.5)});
 function lock(){if(/[?&]test=1/.test(location.search))return;try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
-document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===cv;if(was&&!locked&&G.state==='play'){G.paused=true;$('pause').style.display='flex';$('sens2').value=OPT.sens}});
+document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===cv;if(was&&!locked&&G.state==='play'){G.paused=true;if(UIX){UIX.showPause();return}$('pause').style.display='flex';$('sens2').value=OPT.sens}});
 
 function playerUpdate(dt){
  const w=W[P.ws[P.wi]],frz=G.rs==='pre';

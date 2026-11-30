@@ -37,14 +37,15 @@ function explode(pt,owner){sndAt('ex',pt);burst(pt,26,[1,.6,.15],9,.22,.5,8,1);b
 function damage(e,dm,by,head,wk){
  if(!e.alive||(G.rs!=='live'&&by))return;if(by&&by!==e&&!enemy(by,e))return;
  e.hp-=dm;e.lastDmg=0;if(e.bot&&by&&by!==e){e.aggro=by;if(!e.tgt){e.ls=by.pos.slice();e.lst=0}}
- if(e===P){G.vig=min(1,G.vig+dm/60);snd('hurt',.6)}
- if(by===P&&e!==P){G.hm=1;G.hmk=0;snd(head?'head':'hit')}
+ if(e===P){G.vig=min(1,G.vig+dm/60);snd('hurt',.6);UIX&&UIX.hud.damage(uiDamageDir(by))}
+ if(by===P&&e!==P){G.hm=1;G.hmk=0;snd(head?'head':'hit');UIX&&e.hp>dm&&UIX.hud.hit(false)}
  if(e.hp<=0){e.hp=0;kill(e,by,wk,head)}
 }
 function kill(e,by,wk,head){e.alive=false;e.dead=0;e.d++;e.resp=3;if(by&&by!==e)by.k++;
  burst([e.pos[0],e.pos[1]+1,e.pos[2]],18,e.col,6,.14,.8);
  feed.unshift({a:by?by.name:'',ac:by?by.col:null,w:wk?W[wk].n:'',v:e.name,vc:e.col,h:head,t:5});if(feed.length>5)feed.pop();renderFeed();
- if(by===P&&e!==P){G.hmk=1;G.hm=1;snd('kill');showMsg('','Устранён: '+e.name+(head?' (в голову)':''),1.5)}
- if(e===P){P.killer=by;showMsg('','Вас устранил '+(by&&by!==P?by.name:'мир'),3)}
+ if(UIX){const tm=x=>!x?'':isRounds()?(x.team?'b':'a'):(x===P?'a':'b');UIX.hud.killFeed({killer:by&&by!==e?by.name:'',victim:e.name,weapon:wk||'ar',headshot:!!head,killerTeam:tm(by),victimTeam:tm(e),killerIsMe:by===P,victimIsMe:e===P});if(by===P&&e!==P)UIX.hud.hit(true)}
+ if(by===P&&e!==P){G.hmk=1;G.hm=1;snd('kill');showMsg('','Eliminated '+e.name+(head?' (headshot)':''),1.5)}
+ if(e===P){P.killer=by;showMsg('','Eliminated by '+(by&&by!==P?by.name:'the world'),3)}
 }
 

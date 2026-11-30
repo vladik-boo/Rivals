@@ -6,13 +6,13 @@
 const fs=require('fs'),path=require('path');
 const R=p=>path.join(__dirname,'..',p);
 const MODS=['textures','audio','maps','bots','ui'];
-const list=(d,ext)=>fs.existsSync(R(d))?fs.readdirSync(R(d)).filter(f=>f.endsWith(ext)&&!f.endsWith('.test.js')&&!f.startsWith('_')).sort().map(f=>d+'/'+f):[];
+const list=(d,ext)=>fs.existsSync(R(d))?fs.readdirSync(R(d)).filter(f=>f.endsWith(ext)&&!/(\.test\.js$|^_|^sim|^demo|^preview|^bench)/.test(f)).sort().map(f=>d+'/'+f):[];
 const read=f=>fs.readFileSync(R(f),'utf8');
 (async()=>{
  const min=!process.argv.includes('--no-min');
- const modJs=MODS.flatMap(m=>list('src/'+m,'.js')).map(f=>`// ---- ${f}\n;${read(f).replace(/\bmodule\.exports\s*=[^;\n]*;?/g,'')}\n`).join('\n');
+ const modJs=MODS.flatMap(m=>list('src/'+m,'.js')).map(f=>`// ---- ${f}\n;${read(f)}\n`).join('\n');
  const core=list('src/core','.js').map(f=>`// ---- ${f}\n${read(f)}`).join('\n');
- let js=`'use strict';\n${modJs}\n(()=>{'use strict';\n${core}\n})();\n`;
+ let js=`'use strict';\nvar module={exports:{}},exports=module.exports;\n${modJs}\n(()=>{'use strict';\n${core}\n})();\n`;
  let css=[...list('src/core','.css'),...MODS.flatMap(m=>list('src/'+m,'.css'))].map(read).join('\n');
  if(min){try{const t=require('terser');const r=await t.minify(js,{ecma:2020,compress:{passes:2},mangle:true});js=r.code}catch(e){if(e.code!=='MODULE_NOT_FOUND')throw e;console.warn('terser not installed, JS not minified')}
   css=css.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s*\n\s*/g,'').replace(/\s*([{};,:>])\s*/g,'$1')}
