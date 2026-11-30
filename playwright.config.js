@@ -5,7 +5,7 @@ const PORT = 4173;
 
 module.exports = defineConfig({
   testDir: './tests',
-  timeout: 60_000,
+  timeout: 120_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
   workers: 1,
@@ -13,7 +13,7 @@ module.exports = defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }], ['github']] : [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,
-    viewport: { width: 1280, height: 720 },
+    viewport: { width: 960, height: 540 },
     trace: 'off',
     screenshot: 'only-on-failure',
     launchOptions: {

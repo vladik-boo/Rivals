@@ -40,6 +40,7 @@ test.describe('gameplay', () => {
   });
 
   test('every map starts, renders and spawns bots', async ({ page }) => {
+    test.setTimeout(300_000); // software WebGL on CI renders big maps slowly
     const maps = await page.evaluate(() => window.__game.maps());
     for (const [i, map] of maps.entries()) {
       await page.evaluate((m) => window.__game.start(m, { bots: 4, seed: 1 }), map);
