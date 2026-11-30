@@ -59,3 +59,22 @@ test('custom team sizes and FFA player count', async ({ page }) => {
   expect(ffa).toBe(11);
   expect(errors).toEqual([]);
 });
+
+test('no self-damage (rocket jump boosts but does not hurt) and no team damage', async ({ page }) => {
+  const errors = await openGame(page);
+  await waitReady(page);
+  const r = await page.evaluate(() => {
+    const g = window.__game, d = g.debug;
+    g.start('range', { mode: 1, teams: { a: 2, b: 1 }, weapon: 'rl' });
+    d.G.rs = 'live'; g.step(500);
+    const P = d.P, mate = d.ents.find((e) => e.bot && e.team === 0);
+    P.pitch = -1.5; d.tryFire(P); g.step(300);
+    const selfHp = P.hp, rose = P.pos[1];
+    d.damage(mate, 90, P, false, 'ar');
+    return { selfHp, rose, mateHp: mate.hp };
+  });
+  expect(r.selfHp).toBe(100);
+  expect(r.rose).toBeGreaterThan(0.3);
+  expect(r.mateHp).toBe(100);
+  expect(errors).toEqual([]);
+});

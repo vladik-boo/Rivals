@@ -32,10 +32,11 @@ function tryFire(e){
 }
 function explode(pt,owner){sndAt('ex',pt);burst(pt,26,[1,.6,.15],9,.22,.5,8,1);burst(pt,14,[.35,.35,.38],4,.35,1.1,-2);
  for(const x of ents){if(!x.alive)continue;if(x!==owner&&owner&&!enemy(owner,x))continue;const c=[x.pos[0],x.pos[1]+.9,x.pos[2]],v=sub(c,pt),d=len(v);if(d>4.5)continue;
-  if(d>.3&&rayWorld(pt,scl(v,1/d),d))continue;const k=1-max(0,d-1)/3.5;x.vel=add(x.vel,add(scl(nrm(v),11*k),[0,4*k,0]));x.ground=false;
-  damage(x,Math.round(W.rl.dmg*k*(x===owner?.45:1)),owner,false,'rl')}}
+  if(d>.3&&rayWorld(pt,scl(v,1/d),d))continue;const k=1-max(0,d-1)/3.5,kb=x===owner?1.25:1;x.vel=add(x.vel,add(scl(nrm(v),11*k*kb),[0,4*k*kb,0]));x.ground=false;
+  if(x!==owner)damage(x,Math.round(W.rl.dmg*k),owner,false,'rl')}}
 function damage(e,dm,by,head,wk){
- if(!e.alive||(G.rs!=='live'&&by))return;if(by&&by!==e&&!enemy(by,e))return;
+ // rules: no self-damage from weapons (rocket jumps are free), no team damage
+ if(!e.alive||(G.rs!=='live'&&by))return;if(by&&wk&&by===e)return;if(by&&by!==e&&!enemy(by,e))return;
  if(wk)dm=max(1,Math.round(dm*DMG_SCALE));
  e.hp-=dm;e.lastDmg=0;if(BS&&by&&by!==e)try{BS.onDamage(ents.indexOf(e),ents.indexOf(by))}catch(x){}if(e.bot&&by&&by!==e){e.aggro=by;if(!e.tgt){e.ls=by.pos.slice();e.lst=0}}
  if(e===P){G.vig=min(1,G.vig+dm/60);snd('hurt',.6);UIX&&UIX.hud.damage(uiDamageDir(by))}
