@@ -20,7 +20,7 @@ const TCH={fovK:1,on:false,mouse:false,mx:0,mz:0,sprint:false,crouch:false,jump:
 #tc .jb{position:absolute;width:130px;height:130px;margin:-65px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);display:none;pointer-events:none}
 #tc .jk{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
 #tc .jh{position:absolute;left:7%;bottom:12%;color:rgba(255,255,255,.45);font:700 13px system-ui;pointer-events:none}
-#tc button{position:absolute;border:2px solid rgba(255,255,255,.55);background:rgba(20,24,36,.45);color:#fff;font:800 13px system-ui;border-radius:50%;touch-action:none;padding:0}
+#tc button{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;position:absolute;border:2px solid rgba(255,255,255,.55);background:rgba(20,24,36,.45);color:#fff;font:800 13px system-ui;border-radius:50%;touch-action:none;padding:0}
 #tc button.dn{background:rgba(255,210,74,.75);color:#1a1a1a}
 #tc .f{width:92px;height:92px;right:4%;bottom:26%;font-size:16px;background:rgba(255,90,60,.55)}
 #tc .a{width:62px;height:62px;right:calc(4% + 104px);bottom:calc(26% + 60px)}
@@ -41,7 +41,7 @@ body.touch #hp{left:66px;top:12px;bottom:auto}body.touch #am{left:66px;right:aut
  let joy=null,looks=new Map();const R=55;
  const playing=()=>G.state==='play'&&!G.paused&&P;
  const press=(b,on)=>{if(on){auInit();if(AC&&AC.state==='suspended')AC.resume()}
-  if(b==='fire')MB[0]=on?1:0;else if(b==='aim'){if(on)TCH.aim=!TCH.aim}else if(b==='jump')TCH.jump=on;else if(b==='crouch')TCH.crouch=on;
+  if(b==='fire')MB[0]=on?1:0;else if(b==='aim'){if(on)TCH.aim=!TCH.aim}else if(b==='jump'){TCH.jump=on;if(on)TCH.jq=1}else if(b==='crouch')TCH.crouch=on;
   else if(on&&b==='reload'&&P)reload(P);else if(on&&b==='swap'&&P&&P.alive)switchW(P,(P.wi+1)%3);
   else if(on&&b==='pause'&&playing()){G.paused=true;if(UIX)UIX.showPause();else $('pause').style.display='flex'}};
  const look=(t,prev)=>{if(!P||!P.alive)return;const z=P.at>.5?1/(W[P.ws[P.wi]].zoom||1):1,s=.0055*OPT.sens*z;P.yaw-=(t.clientX-prev.x)*s;P.pitch=clamp(P.pitch-(t.clientY-prev.y)*s,-1.5,1.5)};

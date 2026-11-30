@@ -4,7 +4,7 @@ const G={state:'menu',paused:false,rs:'live',rt:0,round:1,sa:0,sb:0,goal:5,ffaGo
 const OPT={mode:0,map:0,diff:1,gun:0,sens:1};
 try{Object.assign(OPT,JSON.parse(localStorage.getItem('versus')||'{}'))}catch(e){}
 const saveOpt=()=>{try{localStorage.setItem('versus',JSON.stringify(OPT))}catch(e){}};
-function newEnt(name,team,bot,col,gun){return{name,team,bot,col:hx(col),skin:hx(SKINS[(rnd()*SKINS.length)|0]),hair:hx([0x2b1d14,0x5a3a1e,0xd9a441,0x1d1d1d,0xb23a1a][(rnd()*5)|0]),
+function newEnt(name,team,bot,col,gun){return{name,team,bot,bunny:bot,col:hx(col),skin:hx(SKINS[(rnd()*SKINS.length)|0]),hair:hx([0x2b1d14,0x5a3a1e,0xd9a441,0x1d1d1d,0xb23a1a][(rnd()*5)|0]),
  pos:[0,0,0],vel:[0,0,0],yaw:0,pitch:0,hp:100,alive:false,h:1.8,ground:false,k:0,d:0,ws:[gun,'pi','kn'],wi:0,ammo:[W[gun].mag,W.pi.mag,1],cd:0,rl:0,
  ads:false,at:0,walk:0,dead:9,sm:0,slide:0,kick:0,flash:0,swing:0,swap:0,lastDmg:9,resp:0,tk:0,react:0,tgt:null,ls:null,lst:99,stT:0,st:1,ao:[0,0,0],aoT:0,pt:0,path:null,pi:0,pg:-1,stk:0,mzw:null,bob:0}}
 const enemy=(a,b)=>a.team!==b.team;

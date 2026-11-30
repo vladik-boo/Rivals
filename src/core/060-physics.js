@@ -9,16 +9,19 @@ function moveEnt(e,dt){
   for(const b of MAP.col){if(!overl(e,b))continue;const up=b.b[1]-e.pos[1];
    if(up>0&&up<=(e.ground?.62:.3)&&!blockedAt(e,b.b[1])){e.pos[1]=b.b[1];e.sm=(e.sm||0)+up;continue}
    e.pos[ax]=e.pos[ax]<(b.a[ax]+b.b[ax])/2?b.a[ax]-RAD-1e-4:b.b[ax]+RAD+1e-4;e.vel[ax]=0}}
- const py=e.pos[1];e.pos[1]+=e.vel[1]*dt;const was=e.ground;e.ground=false;
+ const py=e.pos[1];e.pos[1]+=e.vel[1]*dt;const was=e.wasG;
  for(const b of MAP.col){if(!overl(e,b))continue;if(py+e.h<=b.a[1]+.05&&e.vel[1]>0){e.pos[1]=b.a[1]-e.h-1e-4;e.vel[1]=0}else{e.pos[1]=b.b[1];if(e.vel[1]<-9&&!was)e.land=1;e.vel[1]=0;e.ground=true}}
 }
 function phys(e,dt,wish,jump,crouch){
- const th=crouch?1.25:1.8;if(th>e.h&&blockedAt(e,e.pos[1]+.05)){}else e.h+=(th-e.h)*min(1,dt*12);
- if(e.ground&&jump){e.vel[1]=7.3;e.ground=false;e.slide=0}
+ const th=e.slide>0?1.0:crouch?1.25:1.8;if(th>e.h&&blockedAt(e,e.pos[1]+.05)){}else e.h+=(th-e.h)*min(1,dt*12);
+ // jump buffer (a tap just before landing still jumps) + coyote time (just after leaving a ledge)
+ if(jump&&!e.jw)e.jb=.2;e.jw=jump;e.jb=(e.jb||0)-dt;e.coy=e.ground?.1:(e.coy||0)-dt;
+ if(e.jb>0&&e.coy>0&&e.vel[1]<=.1){e.vel[1]=7.3;e.ground=false;e.jb=0;e.coy=0;e.slide=0;e.jumped=1}else if(jump&&e.ground&&e.jw&&e.vel[1]<=.1&&e.bunny){e.vel[1]=7.3;e.ground=false}
  const acc=e.ground?(e.slide>0?3:62):14,dx=wish[0]-e.vel[0],dz=wish[1]-e.vel[2],L=hyp(dx,dz),mv=acc*dt;
  if(L<=mv){e.vel[0]=wish[0];e.vel[2]=wish[1]}else{e.vel[0]+=dx/L*mv;e.vel[2]+=dz/L*mv}
  e.vel[1]=max(e.vel[1]-22*dt,-45);
- const n=Math.ceil(dt/.01);for(let i=0;i<n;i++)moveEnt(e,dt/n);
+ // ground is re-detected over all substeps (resetting per substep lost it on flat ground -> jumps were ignored)
+ e.wasG=e.ground;e.ground=false;const n=Math.ceil(dt/.01);for(let i=0;i<n;i++)moveEnt(e,dt/n);
  e.sm=(e.sm||0)*Math.exp(-dt*14);
  if(e.pos[1]<-15&&e.alive)damage(e,999,null,false,'');
 }

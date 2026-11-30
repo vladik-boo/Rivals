@@ -37,7 +37,8 @@ function render(dt){
   else{const k=P.killer&&P.killer!==P&&P.killer.alive?P.killer:null;ey=[P.pos[0],P.pos[1]+2.6+min(P.dead,1)*1.5,P.pos[2]];const tg=k?add(k.pos,[0,1.2,0]):[P.pos[0]+.01,P.pos[1],P.pos[2]-.01];const v=sub(tg,ey);yaw=atan2(-v[0],-v[2]);pitch=atan2(v[1],hyp(v[0],v[2]))}
  }else{G.orbit+=dt*.06;const R=max(MAP.W,MAP.D)*.48;ey=[cos(G.orbit)*R,16,sin(G.orbit)*R];const v=sub([0,1,0],ey);yaw=atan2(-v[0],-v[2]);pitch=atan2(v[1],hyp(v[0],v[2]))}
  if(GA&&GA.setListener)try{const f=fwdOf(yaw,pitch);GA.setListener({x:ey[0],y:ey[1],z:ey[2]},{x:f[0],y:f[1],z:f[2]})}catch(e){}
- const cam=M(T(...ey),RY(yaw),RX(pitch)),view=M(RX(-pitch),RY(-yaw),T(-ey[0],-ey[1],-ey[2])),proj=persp(fov,VW/VH,.05,400),vp=mul(proj,view);
+ const roll=P&&G.state==='play'?(P.roll=(P.roll||0)+(((P.slide>0&&P.alive)?.07:0)-(P.roll||0))*min(1,dt*10)):0;
+ const cam=M(T(...ey),RY(yaw),RX(pitch),RZ(roll)),view=M(RZ(-roll),RX(-pitch),RY(-yaw),T(-ey[0],-ey[1],-ey[2])),proj=persp(fov,VW/VH,.05,400),vp=mul(proj,view);
  // shadow pass
  gl.bindFramebuffer(gl.FRAMEBUFFER,shFB);gl.viewport(0,0,SMS,SMS);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
  CP=PS;gl.useProgram(PS);f32.set(MAP.lvp);gl.uniformMatrix4fv(PS.u.uL,false,f32);

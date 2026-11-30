@@ -22,9 +22,15 @@ function playerUpdate(dt){
  P.ads=!!(MB[2]||TCH.aim)&&!w.melee&&P.rl<=0&&P.swap<=0;
  const sprint=(KEYS.ShiftLeft||TCH.sprint)&&mz>0&&!P.ads;let sp=cr?3.6:sprint?9.6:7.2;if(P.ads)sp*=.65;if(w.melee)sp*=1.12;
  const hs=hyp(P.vel[0],P.vel[2]);
- if(cr&&!P.cw&&P.ground&&hs>7.5&&P.slide<=0){P.slide=.8;P.vel[0]*=13/hs;P.vel[2]*=13/hs}P.cw=cr;
- let wish=l?[wx/l*sp*am,wz/l*sp*am]:[0,0];if(P.slide>0){P.slide-=dt;wish=[P.vel[0]*.3,P.vel[2]*.3]}
- phys(P,dt,wish,!!(KEYS.Space||TCH.jump)&&!frz,cr||P.slide>0);
+ // slide: press crouch while moving on the ground -> burst forward along the move direction, low camera, slowly decays; jump to hop out
+ P.slcd=(P.slcd||0)-dt;
+ if(cr&&!P.cw&&P.ground&&P.slide<=0&&P.slcd<=0&&(hs>3.5||l>0)){const dx=l?wx/l:P.vel[0]/(hs||1),dz=l?wz/l:P.vel[2]/(hs||1),v=max(hs+4.5,13.5);P.slide=.95;P.slcd=.35;P.vel[0]=dx*v;P.vel[2]=dz*v;sndAt('kn',P.pos)}
+ P.cw=cr;
+ let wish=l?[wx/l*sp*am,wz/l*sp*am]:[0,0];
+ if(P.slide>0){P.slide-=dt;const k=Math.exp(-dt*1.4),h2=hyp(P.vel[0],P.vel[2]);if(P.ground){P.vel[0]*=k;P.vel[2]*=k}
+  if(l&&h2>.1){const a=atan2(P.vel[2],P.vel[0]),b=atan2(wz,wx),na=a+clamp(wrap(b-a),-dt*1.2,dt*1.2);P.vel[0]=cos(na)*h2*(P.ground?k:1);P.vel[2]=sin(na)*h2*(P.ground?k:1)}
+  wish=[P.vel[0],P.vel[2]];if(h2<5)P.slide=0}
+ phys(P,dt,wish,!!(KEYS.Space||TCH.jump||TCH.jq>0)&&!frz,cr||P.slide>0);TCH.jq=0;
  if(!frz&&MB[0]&&(w.auto||!P.trig)&&locked!==null)tryFire(P);P.trig=MB[0];
 }
 function entTimers(e,dt){e.cd-=dt;e.flash-=dt;e.swing-=dt;e.swap-=dt;e.lastDmg+=dt;e.kick*=Math.exp(-dt*12);

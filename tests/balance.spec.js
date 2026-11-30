@@ -18,3 +18,29 @@ test('weapons deal one third of their base damage', async ({ page }) => {
   expect(r.alive).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('slide bursts forward and decays; jump tap jumps immediately', async ({ page }) => {
+  const errors = await openGame(page);
+  await waitReady(page);
+  await page.evaluate(() => window.__game.start('range', { mode: 2, bots: 0 }));
+  const r = await page.evaluate(() => {
+    const g = window.__game, P = g.debug.P, K = g.debug.keys;
+    g.step(300); // settle on the ground
+    g.input.move(1, 0); g.step(500);
+    const walk = Math.hypot(P.vel[0], P.vel[2]);
+    K.KeyC = 1; g.step(50);
+    const burst = Math.hypot(P.vel[0], P.vel[2]), low = P.h;
+    g.step(500);
+    const later = Math.hypot(P.vel[0], P.vel[2]);
+    K.KeyC = 0; g.input.move(0, 0); g.step(1200);
+    const y0 = P.pos[1];
+    K.Space = 1; g.step(17); K.Space = 0; // a single-frame tap
+    g.step(150);
+    return { walk, burst, low, later, rose: P.pos[1] - y0 };
+  });
+  expect(r.burst).toBeGreaterThan(r.walk + 3);
+  expect(r.low).toBeLessThan(1.5);
+  expect(r.later).toBeLessThan(r.burst);
+  expect(r.rose).toBeGreaterThan(0.4);
+  expect(errors).toEqual([]);
+});
