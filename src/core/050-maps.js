@@ -13,7 +13,8 @@ function genMap(id){
  if(X){const[Wd,D]=X.size,sk=X.sky||{},tc=v=>v.map(c=>c*255|0).reduce((a,c)=>a*256+c,0);
   m={W:Wd,D,top:sk.top?tc(sk.top):0x4f8fe0,hor:sk.horizon?tc(sk.horizon):0xcfe4fa,sun:sk.sun||[.45,.8,.35],sc:sk.sunColor||[1,.95,.85],fd:sk.fog||.006,src:X,cover:X.cover,patrol:X.patrol};
   const MT=window.TEX&&TEX.MAT||{},PAT={tiles:.25,tilesBlue:.25,grid:.25,brick:.5,metal:.75,metalRust:.75,wood:.75,concrete:1,concreteDark:1,sand:1,grass:1};
-  const add=(b,mat)=>{const mt=MT[mat];bx.push({a:b.slice(0,3),b:b.slice(3,6),c:mt?mt.tint:[.8,.8,.8],p:texOK?0:(PAT[mat]||0),t:mt?mt.tex:null,s:mt?mt.scale:.5})};
+  const ALB={concrete:[.62,.62,.6],metal:[.55,.57,.6],wood:[.56,.38,.21],tiles:[.8,.76,.7],grass:[.34,.52,.22],sand:[.78,.68,.47],brick:[.64,.34,.25],plastic:[.85,.85,.85],grid:[.6,.6,.6],hazard:[.8,.65,.15]};
+  const add=(b,mat)=>{const mt=MT[mat],al=mt&&ALB[mt.tex];bx.push({dc:mt&&al?al.map((v,i)=>v*mt.tint[i]):null,a:b.slice(0,3),b:b.slice(3,6),c:mt?mt.tint:[.8,.8,.8],p:texOK?0:(PAT[mat]||0),t:mt?mt.tex:null,s:mt?mt.scale:.5,mat})};
   add([-Wd/2-3,-1,-D/2-3,Wd/2+3,0,D/2+3],X.ground||'tiles');for(const b of X.boxes)add(b,b[6]);
   const sp=s=>(s||[]).map(q=>[q[0],q[1],q[2],q[3]]);m.sa=sp(X.spawns&&X.spawns.a);m.sb=sp(X.spawns&&X.spawns.b);m.ffa=sp(X.spawns&&X.spawns.ffa);
  }else if(id==0){const Wd=64;m={W:Wd,D:Wd,top:0x4f8fe0,hor:0xcfe4fa,sun:[.45,.8,.35],sc:[1,.95,.85],fd:.006};
@@ -50,8 +51,7 @@ function genMap(id){
  }
  m.id=id;m.name=X?X.name:MAPN[id];m.col=bx;
  if(MAP&&MAP.groups)for(const g of MAP.groups){gl.deleteBuffer(g.vao.b);gl.deleteVertexArray(g.vao.v)}
- const gr={};for(const b of bx.concat(dec)){const k=texOK&&b.t?b.t+'|'+b.s:'';(gr[k]=gr[k]||{t:texOK?b.t:null,s:b.s||1,v:[]});boxV(gr[k].v,...b.a,...b.b,b.c,b.p)}
- m.groups=Object.values(gr).map(g=>({tex:g.t,scale:g.s,vao:mkV(g.v)}));
+ m.all=bx;m.dec=dec;dsInit(m);mapMesh(m);
  // nav heightmap
  const nx=m.W|0,nzz=m.D|0,ox=-m.W/2,oz=-m.D/2,H=new Float32Array(nx*nzz),r=.42;
  for(let j=0;j<nzz;j++)for(let i=0;i<nx;i++){const x=ox+i+.5,z=oz+j+.5;let t=0;for(const b of bx)if(b.b[1]>0&&x>b.a[0]-r&&x<b.b[0]+r&&z>b.a[2]-r&&z<b.b[2]+r&&b.b[1]>t)t=b.b[1];H[j*nx+i]=t}

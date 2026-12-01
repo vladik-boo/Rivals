@@ -8,11 +8,15 @@ commit. After the next green deploy, CI turns `Unreleased` into the next version
 `## Unreleased (minor)` for a minor bump), commits it, deploys, tags it and creates the GitHub release.
 Keep the empty `## Unreleased` template at the top.
 
-## Unreleased
+## Unreleased (minor)
 
 ### en
+- Destruction: bullets now dent walls and floors and knock chips and dust off them. Rockets, grenade launcher shells and frag grenades leave scorched craters and throw debris around
+- Small cover breaks: wooden crates and target boards, sandbags, plastic barriers and low brick walls get cracked by gunfire and blown apart by explosions. Buildings, outer walls and stairs never break. Cover comes back every round, and in free-for-all it grows back after about 35 seconds. Online, everyone sees the same broken cover
 
 ### ru
+- Разрушения: пули теперь оставляют вмятины на стенах и полу и выбивают из них осколки и пыль. Ракеты, гранатомёт и осколочные гранаты оставляют выжженные воронки и разбрасывают обломки
+- Мелкие укрытия ломаются: деревянные ящики и мишени, мешки с песком, пластиковые барьеры и низкие кирпичные стенки трескаются от стрельбы и разлетаются от взрывов. Здания, внешние стены и лестницы не ломаются. Укрытия восстанавливаются каждый раунд, а в режиме «каждый за себя» — примерно через 35 секунд. По сети все видят одни и те же разрушения
 
 ## 0.5.0 — 2026-12-01
 

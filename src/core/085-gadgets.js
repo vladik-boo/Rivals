@@ -67,7 +67,7 @@ function gdArc(e,id){const g=GD[id],f=fwdOf(e.yaw,e.pitch),ey=eye(e);const q={p:
  const pts=[q.p.slice()],end=g.fuse||3;pts.hit=-1;for(let t=0;t<end&&t<3&&!q.rest;t+=1/30){gdMove(q,1/60,1);gdMove(q,1/60,1);pts.push(q.p.slice());if(pts.hit<0&&q.gt>0)pts.hit=pts.length-1}return pts}
 
 // effects
-function gdFragFx(p){sndAt('ex',p);burst(p,30,[1,.62,.18],10,.22,.5,8,1);burst(p,16,[.32,.32,.34],4,.4,1.2,-2);burst(p,10,[.2,.2,.18],12,.07,.6,22);gdFx.push({p:add(p,[0,.3,0]),t:.28,l:.28,s:3.2,c:[1,.7,.3],add:1})}
+function gdFragFx(p){sndAt('ex',p);dsBlast(p,GD.frag.r,GD.frag.dmg);burst(p,30,[1,.62,.18],10,.22,.5,8,1);burst(p,16,[.32,.32,.34],4,.4,1.2,-2);burst(p,10,[.2,.2,.18],12,.07,.6,22);gdFx.push({p:add(p,[0,.3,0]),t:.28,l:.28,s:3.2,c:[1,.7,.3],add:1})}
 function gdFrag(p,o){const g=GD.frag;gdFragFx(p);gdEvt({e:'b',p:p.map(gdR)});if(BS)try{BS.onNoise(p,45)}catch(x){}
  for(const x of ents){if(!x.alive)continue;if(x!==o&&o&&!enemy(o,x))continue;const c=[x.pos[0],x.pos[1]+.9,x.pos[2]],v=sub(c,p),d=len(v);if(d>g.r)continue;
   if(d>.3&&rayWorld(p,scl(v,1/d),d))continue;const k=1-max(0,d-1)/(g.r-1);x.vel=add(x.vel,add(scl(nrm(v),9*k),[0,3.5*k,0]));x.ground=false;

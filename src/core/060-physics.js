@@ -1,7 +1,7 @@
 // physics / raycast
 const RAD=.38;
 function rayAABB(o,d,a,b,mx){let t0=0,t1=mx,ax=-1,sg=0;for(let k=0;k<3;k++){if(abs(d[k])<1e-9){if(o[k]<a[k]||o[k]>b[k])return null;continue}const iv=1/d[k];let ta=(a[k]-o[k])*iv,tb=(b[k]-o[k])*iv,s=-1;if(ta>tb){const q=ta;ta=tb;tb=q;s=1}if(ta>t0){t0=ta;ax=k;sg=s}if(tb<t1)t1=tb;if(t0>t1)return null}if(ax<0)return null;const n=[0,0,0];n[ax]=sg;return{t:t0,n}}
-function rayWorld(o,d,mx){let best=null;for(const b of MAP.col){const r=rayAABB(o,d,b.a,b.b,best?best.t:mx);if(r)best=r}return best}
+function rayWorld(o,d,mx){let best=null;for(const b of MAP.col){const r=rayAABB(o,d,b.a,b.b,best?best.t:mx);if(r){best=r;r.b=b}}return best}
 const overl=(e,b)=>e.pos[0]+RAD>b.a[0]&&e.pos[0]-RAD<b.b[0]&&e.pos[2]+RAD>b.a[2]&&e.pos[2]-RAD<b.b[2]&&e.pos[1]+e.h>b.a[1]&&e.pos[1]<b.b[1];
 function blockedAt(e,y){const o=e.pos[1];e.pos[1]=y+.001;const r=MAP.col.some(b=>overl(e,b));e.pos[1]=o;return r}
 function moveEnt(e,dt){

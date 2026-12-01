@@ -34,7 +34,7 @@ function vmMatrix(cam){const w=W[P.ws[P.wi]],at=P.at,hs=P.ground?hyp(P.vel[0],P.
  return M(cam,T(...off),RX(P.kick*2.2-r*.5+sv*.4),RY(-sv*.6),RZ(r*.3),S(.8,.8,.8))}
 function render(dt){
  resize();
- if(!MAP)MAP=genMap(OPT.map);
+ if(!MAP)MAP=genMap(OPT.map);if(MAP.dirty)mapMesh(MAP);
  let ey,yaw,pitch,fov=uiFov?2*Math.atan(Math.tan(uiFov*PI/360)/(VW/VH)):70*PI/180;
  fov*=TCH.fovK;
  if(G.state==='play'&&P){
@@ -69,7 +69,7 @@ function render(dt){
  for(const r of rockets){const d=nrm(r.v);if(r.w==='gl'){cube(M(T(...r.p),RY(r.t*9),RX(r.t*7),S(.13,.13,.13)),[.3,.38,.2]);cube(M(T(...r.p),S(.06,.06,.06)),hx(AC_.gl),1);continue}cube(beam(r.p,sub(r.p,scl(d,.7)),.16),[.35,.42,.25]);cube(M(T(...r.p),S(.12,.12,.12)),[1,.5,.2],1)}
  for(const q of parts){const s=q.s*clamp(q.t/q.l*1.5,0,1);cube(M(T(...q.p),S(s,s,s)),q.c,q.e)}
  for(const t of tracers)cube(beam(t.a,t.b,t.w||.025),t.c||[1,.9,.55],1);
- for(const d of decals)cube(d,[.12,.12,.13]);
+ dsDraw();
  gadgetsDraw(vp,cam,ey);
  // viewmodel
  if(G.state==='play'&&P&&P.alive){const w=W[P.ws[P.wi]];

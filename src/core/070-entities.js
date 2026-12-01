@@ -21,7 +21,7 @@ function pickSpawn(e,side){
 const isRounds=()=>!G.mode.ffa;
 function startMatch(){
  if(!MAP||MAP.id!==OPT.map)MAP=genMap(OPT.map);
- G.mode=Object.assign({},MODES[OPT.mode]);if(!G.mode.ffa&&OPT.teams&&OPT.mode)Object.assign(G.mode,OPT.teams);if(G.mode.ffa&&OPT.players)G.mode.ffa=OPT.players;ents=[];rockets=[];parts=[];tracers=[];decals=[];feed=[];renderFeed();
+ G.mode=Object.assign({},MODES[OPT.mode]);if(!G.mode.ffa&&OPT.teams&&OPT.mode)Object.assign(G.mode,OPT.teams);if(G.mode.ffa&&OPT.players)G.mode.ffa=OPT.players;ents=[];rockets=[];parts=[];tracers=[];dsReset();feed=[];renderFeed();
  const names=[...NAMES].sort(()=>rnd()-.5);let ni=0;const pk=a=>a[(rnd()*a.length)|0],bg=()=>GUNS[(rnd()*GUNS.length)|0];
  // bots carry any weapon (no unlocks); the player's loadout comes from the menu (owned weapons only)
  const L=OPT.load||{},sec=SECS.includes(L.secondary)?L.secondary:'pi',mel=MELEES.includes(L.melee)?L.melee:'kn',me=(c)=>newEnt(tr('c.you'),0,false,c,GUNS[OPT.gun]||'ar',sec,mel),
@@ -34,7 +34,7 @@ function startMatch(){
  if(isRounds())startRound();else{for(const e of ents)spawn(e,pickSpawn(e));G.rs='live';showMsg(tr('c.fight'),tr('c.firstTo',{n:G.ffaGoal}),2);snd('go')}
  $('menu').style.display=$('end').style.display=$('pause').style.display='none';$('hud').style.display='block';buildSlots();uiW=null;if(UIX){if(UIX.screen!=='none'){if(UIX.hideAll)UIX.hideAll();else document.querySelectorAll('#ui .scr:not(.hud)').forEach(x=>x.classList.remove('on'))}UIX.hud.show();UIX.hud.setRound(G.round)}
 }
-function startRound(){for(const e of ents)e.alive=false;for(const e of ents)spawn(e,pickSpawn(e,e.team));G.rs='pre';G.rt=2.5;G.rtime=0;UIX&&UIX.hud.setRound(G.round);showMsg(tr('c.round',{n:G.round}),tr('c.score',{a:G.sa,b:G.sb}),2.5)}
+function startRound(){dsReset();for(const e of ents)e.alive=false;for(const e of ents)spawn(e,pickSpawn(e,e.team));G.rs='pre';G.rt=2.5;G.rtime=0;UIX&&UIX.hud.setRound(G.round);showMsg(tr('c.round',{n:G.round}),tr('c.score',{a:G.sa,b:G.sb}),2.5)}
 function endMatch(win){if(NETG.onEnd(win))return;G.state='end';const coins=typeof ECON!=='undefined'?(ECON.matchEnd(win),{earned:ECON.session.earned,total:ECON.coins}):null;G.paused=false;if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();$('hud').style.display='none';
  if(UIX){UIX.hud.hide();UIX.showRoundEnd({win,scores:isRounds()?{a:G.sa,b:G.sb}:{a:P.k,b:ents.reduce((m,e)=>max(m,e.k),0)},stats:[...ents].sort((a,b)=>b.k-a.k).map(e=>({name:e.name,team:isRounds()?(e.team?'b':'a'):(e===P?'a':'b'),kills:e.k,deaths:e.d,me:e===P})),final:true,coins});return}
  $('end').style.display='flex';

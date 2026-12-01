@@ -10,6 +10,7 @@ window.__game={ready:true,version:typeof BUILD!=='undefined'?BUILD.version:'0.0.
   spectate(d){specCycle(d)},switchWeapon(i){if(!P)return;if(typeof i==='string')i=P.ws.indexOf(i);switchW(P,i)},freezeRounds(){G.rs='live'},
   gadget(id,hold){if(!P)return false;if(hold===true){gdPress(id,true);return gdHold===id}if(hold===false){gdPress(id,false);return true}return gdUse(P,id||P.gsel)},nextGadget(d){gdNext(d||1)}},
  gadgets:()=>gdState(),
+ destruct:()=>dsState(),
  step(ms){const n=Math.max(1,Math.round(ms/(1000/60)));for(let i=0;i<n;i++)if(G.state==='play'&&(!G.paused||NETG.on))update(1/60);specUpdate();const t=performance.now();if(t-lastStepRender>120){lastStepRender=t;render(1/60);hud(1/60)}},
- debug:{get touch(){return TCH},keys:KEYS,get G(){return G},get ents(){return ents},get P(){return P},get rockets(){return rockets},explode,damage,tryFire,gd:GDX}};
+ debug:{get touch(){return TCH},keys:KEYS,get G(){return G},get ents(){return ents},get P(){return P},get rockets(){return rockets},explode,damage,tryFire,gd:GDX,ds:{breakAll(){if(MAP.brk)for(const b of MAP.brk)dsBreak(b)},hit(i,d){const b=MAP.all[i];if(b)dsDmg(b,d)},blast(p,r,d){dsBlast(p,r||4.5,d||105)},snap:()=>dsSnap(),apply:s=>dsApply(s),update:dt=>dsUpdate(dt)}}};
 
