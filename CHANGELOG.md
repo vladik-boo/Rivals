@@ -8,7 +8,13 @@ commit. After the next green deploy, CI turns `Unreleased` into the next version
 `## Unreleased (minor)` for a minor bump), commits it, deploys, tags it and creates the GitHub release.
 Keep the empty `## Unreleased` template at the top.
 
-## Unreleased (minor)
+## Unreleased
+
+### en
+
+### ru
+
+## 0.6.0 — 2026-12-01
 
 ### en
 - Destruction: bullets now dent walls and floors and knock chips and dust off them. Rockets, grenade launcher shells and frag grenades leave scorched craters and throw debris around
