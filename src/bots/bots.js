@@ -242,7 +242,8 @@
       s.damage = w.damage != null ? w.damage : w.dmg != null ? w.dmg : WDEF.damage;
       s.fireRate = w.fireRate != null ? w.fireRate : w.rate ? 1 / w.rate : WDEF.fireRate;
       s.pellets = w.pellets || w.pel || 1;
-      s.auto = !!w.auto; s.melee = !!w.melee; s.proj = !!w.proj;
+      s.auto = !!w.auto; s.melee = !!w.melee; s.proj = !!w.proj; s.shield = !!w.shield; s.pierce = !!w.pierce;
+      if (w.burst) s.fireRate = w.burst / (w.rate + w.burst * (w.bi || 0.07));
       if (w.range != null) s.range = w.range;
       else if (s.melee) s.range = w.rng || 2.7;
       else if (w.scope) s.range = 150;
@@ -311,9 +312,18 @@
       return best;
     }
 
-    function pickWeapon(me, dist) {
+    // is `e` holding a shield up towards `me`? (bullets from the front are blocked)
+    function shieldToward(e, me) {
+      if (!e || !e.weapon || !wstat(e.weapon).shield) return false;
+      const dx = me.pos.x - e.pos.x, dz = me.pos.z - e.pos.z, L = Math.hypot(dx, dz) || 1;
+      return (-Math.sin(e.yaw || 0) * dx - Math.cos(e.yaw || 0) * dz) / L > 0.3;
+    }
+    // opts: { shielded: target blocks our bullets, cover: we want to hide behind our own shield }
+    function pickWeapon(me, dist, opts) {
       const owned = me.weapons && me.weapons.length ? me.weapons : Object.keys(weapons);
       if (!owned.length) return null;
+      opts = opts || {};
+      if (opts.cover) { const sh = owned.find((id) => wstat(id).shield); if (sh) return sh; }
       let best = me.weapon, bs = -Infinity;
       for (const id of owned) {
         const s = wstat(id);
@@ -321,7 +331,10 @@
         const shot = s.damage * (s.pellets || 1);
         const val = shot * s.fireRate + shot * 1.5; // sustained dps + burst value
         let fit = dist > s.range ? 0.05 : 1 - Math.min(1, Math.abs(dist - s.ideal) / Math.max(s.ideal, 5)) * 0.6;
-        if (s.melee && dist > 3) fit = 0;
+        if (s.melee && dist > s.range + 0.5) fit = 0;
+        if (s.shield) fit *= 0.3; // a shield is for cover, not for trading hits
+        // a raised shield eats bullets: explosives and the railgun go around/through it, a melee hit still lands a bit
+        if (opts.shielded) fit *= s.proj || s.pierce ? 2.5 : s.melee ? 1.5 : 0.2;
         let score = val * fit;
         if (id === me.weapon) score *= 1.25; // hysteresis
         if (id === me.weapon && me.mag === 0 && me.ammo === 0) score = -1;
@@ -373,13 +386,15 @@
         }
       }
       const tgt = vis;
+      if (!tgt) b.tgtShield = false;
       const reloading = me.reloading || (me.mag === 0);
       if (tgt) {
         const d = Math.sqrt(dist2(tgt.pos, me.pos));
-        b.wantWeapon = pickWeapon(me, d);
+        b.tgtShield = shieldToward(vis, me);
+        b.wantWeapon = pickWeapon(me, d, { shielded: b.tgtShield, cover: b.state === 'retreat' && b.stateT < 4 });
         if (hpF < D.retreatHp && b.state !== 'retreat' && rng() < D.coverUse + 0.2) {
           const c = findCover(me, tgt.pos);
-          if (c) { setState(b, 'retreat'); b.coverPt = c; goTo(b, me, c); return; }
+          if (c) { setState(b, 'retreat'); b.coverPt = c; goTo(b, me, c); b.wantWeapon = pickWeapon(me, d, { cover: true }); return; }
         }
         if (reloading && b.state !== 'cover' && b.state !== 'retreat' && rng() < D.coverUse) {
           const c = findCover(me, tgt.pos);
@@ -432,7 +447,8 @@
         if (b.strafeT <= 0) { b.strafeDir = rng() < 0.5 ? -1 : 1; b.strafeT = 0.35 + rng() * 0.9 / D.strafe; }
         const dx = tgt.pos.x - me.pos.x, dz = tgt.pos.z - me.pos.z, L = Math.hypot(dx, dz) || 1;
         const ideal = wstat(me.weapon).ideal;
-        const fwd = L > ideal ? 0.5 : L < ideal * 0.5 ? -0.5 : 0;
+        // against a raised shield: close in and circle around it to get a side shot
+        const fwd = b.tgtShield ? (L > 4 ? 0.6 : 0) : L > ideal ? 0.5 : L < ideal * 0.5 ? -0.5 : 0;
         let sx = (-dz / L) * b.strafeDir * D.strafe + (dx / L) * fwd, sz = (dx / L) * b.strafeDir * D.strafe + (dz / L) * fwd;
         if (grid && !grid.okWorld(me.pos.x + sx * 0.8, me.pos.z + sz * 0.8)) { b.strafeDir *= -1; sx = -sx; sz = -sz; }
         mv = { x: sx, z: sz, jump: false };

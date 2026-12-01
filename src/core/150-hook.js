@@ -11,5 +11,5 @@ window.__game={ready:true,version:typeof BUILD!=='undefined'?BUILD.version:'0.0.
   gadget(id,hold){if(!P)return false;if(hold===true){gdPress(id,true);return gdHold===id}if(hold===false){gdPress(id,false);return true}return gdUse(P,id||P.gsel)},nextGadget(d){gdNext(d||1)}},
  gadgets:()=>gdState(),
  step(ms){const n=Math.max(1,Math.round(ms/(1000/60)));for(let i=0;i<n;i++)if(G.state==='play'&&(!G.paused||NETG.on))update(1/60);specUpdate();const t=performance.now();if(t-lastStepRender>120){lastStepRender=t;render(1/60);hud(1/60)}},
- debug:{get touch(){return TCH},keys:KEYS,get G(){return G},get ents(){return ents},get P(){return P},damage,tryFire,gd:GDX}};
+ debug:{get touch(){return TCH},keys:KEYS,get G(){return G},get ents(){return ents},get P(){return P},get rockets(){return rockets},explode,damage,tryFire,gd:GDX}};
 

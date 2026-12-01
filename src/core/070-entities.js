@@ -25,7 +25,7 @@ function startMatch(){
  const names=[...NAMES].sort(()=>rnd()-.5);let ni=0;const pk=a=>a[(rnd()*a.length)|0],bg=()=>GUNS[(rnd()*GUNS.length)|0];
  // bots carry any weapon (no unlocks); the player's loadout comes from the menu (owned weapons only)
  const L=OPT.load||{},sec=SECS.includes(L.secondary)?L.secondary:'pi',mel=MELEES.includes(L.melee)?L.melee:'kn',me=(c)=>newEnt(tr('c.you'),0,false,c,GUNS[OPT.gun]||'ar',sec,mel),
-  bot=(t,c)=>{const b=newEnt(names[ni++%names.length],t,true,c,bg(),rnd()<.6?'pi':pk(SECS),rnd()<.7?'kn':'ax');if(OPT.diff===2)b.shMax=20;return b};
+  bot=(t,c)=>{const b=newEnt(names[ni++%names.length],t,true,c,bg(),rnd()<.5?'pi':pk(SECS),pickMel());if(OPT.diff===2)b.shMax=20;return b};
  if(NETG.roster)NETG.build(names,newEnt);else if(G.mode.ffa){P=me(FFAC[0]);ents.push(P);for(let i=1;i<G.mode.ffa;i++)ents.push(bot(i,FFAC[i%FFAC.length]))}
  else{P=me(0x3b82f6);ents.push(P);for(let i=1;i<G.mode.a;i++)ents.push(bot(0,0x3b82f6));for(let i=0;i<G.mode.b;i++)ents.push(bot(1,0xef4444))}
  P.shMax=OPT.armor!=null?OPT.armor:(typeof ECON!=='undefined'?ECON.shield():0);if(typeof ECON!=='undefined')ECON.beginMatch({difficulty:DIFFID[OPT.diff]});

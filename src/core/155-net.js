@@ -22,9 +22,9 @@ const NETG=(()=>{
  // ---- roster (host) ----
  function makeRoster(room){
   const s=room.settings,ps=room.players,ro=[],bot=s.bots;
-  if(s.mode==='ffa'){for(const p of ps)ro.push({n:p.name,tm:ro.length,g:p.gun,o:p.id});
+  if(s.mode==='ffa'){for(const p of ps)ro.push({n:p.name,tm:ro.length,g:p.gun,s:p.sec,m:p.mel,o:p.id});
    if(bot)while(ro.length<max(2,s.players))ro.push({n:null,tm:ro.length,b:1});}
-  else for(const t of[0,1]){const hs=ps.filter(p=>p.team===t);for(const p of hs)ro.push({n:p.name,tm:t,g:p.gun,o:p.id});
+  else for(const t of[0,1]){const hs=ps.filter(p=>p.team===t);for(const p of hs)ro.push({n:p.name,tm:t,g:p.gun,s:p.sec,m:p.mel,o:p.id});
    const want=s.mode==='duel'?1:t?s.teams.b:s.teams.a;if(bot)for(let i=hs.length;i<want;i++)ro.push({n:null,tm:t,b:1})}
   return ro}
  function cfgFrom(s){return{mode:['duel','teams','ffa'].indexOf(s.mode),map:max(0,MAPID.indexOf(s.map)),diff:max(0,['easy','normal','hard'].indexOf(s.diff))}}
@@ -32,15 +32,15 @@ const NETG=(()=>{
  // called from startMatch (replaces the default entity list)
  X.build=(names,mk)=>{let ni=0;const bg=()=>GUNS[(rnd()*GUNS.length)|0],ffa=!!G.mode.ffa;
   X.roster.forEach((r,i)=>{const col=ffa?FFAC[i%FFAC.length]:r.tm?0xef4444:0x3b82f6;
-   if(r.b&&!r.n)r.n=names[ni++%names.length];if(!r.g)r.g=bg();
-   const e=r.b?mk(r.n,r.tm,true,col,r.g,rnd()<.6?'pi':SECS[(rnd()*SECS.length)|0],rnd()<.7?'kn':'ax'):mk(r.n,r.tm,false,col,W[r.g]&&GUNS.includes(r.g)?r.g:'ar','pi','kn');e.owner=r.o||null;ents.push(e);
+   if(r.b&&!r.n)r.n=names[ni++%names.length];if(!r.g)r.g=bg();if(r.b){if(!SECS.includes(r.s))r.s=rnd()<.5?'pi':SECS[(rnd()*SECS.length)|0];if(!MELEES.includes(r.m))r.m=pickMel()}
+   const e=r.b?mk(r.n,r.tm,true,col,r.g,r.s,r.m):mk(r.n,r.tm,false,col,W[r.g]&&GUNS.includes(r.g)?r.g:'ar',SECS.includes(r.s)?r.s:'pi',MELEES.includes(r.m)?r.m:'kn');e.owner=r.o||null;ents.push(e);
    if(r.o&&N&&r.o===N.id){P=e;X.me=i}else if(r.o)X.remote.set(r.o,e)});
   if(!P){P=ents[0]}P.name=tr('c.you');
   if(X.guest)X.remote.clear()};
  function hostStart(room){
   reset();const ro=makeRoster(room),c=cfgFrom(room.settings);X.on=true;applyCfg(c,ro);
   if(!TESTM)auInit();startMatch();lock();
-  send({k:'start',c,ro:X.roster.map(r=>({n:r.n,tm:r.tm,g:r.g,o:r.o||null,b:r.b?1:0}))});}
+  send({k:'start',c,ro:X.roster.map(r=>({n:r.n,tm:r.tm,g:r.g,s:r.s,m:r.m,o:r.o||null,b:r.b?1:0}))});}
  function guestStart(m){
   if(!m.ro.some(r=>r.o===N.id))return;// joined after the roster was made: wait in the lobby
   reset();X.on=X.guest=true;applyCfg(m.c,m.ro);
@@ -83,7 +83,7 @@ const NETG=(()=>{
 
  // ---- guest side ----
  function fx(m){const e=ents[m.o];if(!e||e===P)return;e.flash=.05;
-  if(m.w==='kn'){e.swing=.3;sndAt('kn',eye(e));return}sndAt(m.w,eye(e));const mz=muzzle(e);for(const b of m.b)tracers.push({a:mz,b,t:.06})}
+  const w=W[m.w];if(w&&w.melee){e.swing=.3;sndAt(m.w,eye(e));return}sndAt(m.w,eye(e));const mz=muzzle(e);for(const b of m.b)tracers.push(w&&w.pierce?{a:mz,b,t:.22,w:.05,c:hx(AC_[m.w])}:{a:mz,b,t:.06})}
  function guestMsg(m){
   if(m.k==='start'){guestStart(m);return}
   if(!X.guest)return;

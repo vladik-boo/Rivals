@@ -64,7 +64,7 @@ function botsUpdate(dt){
   if(c.weapon){const k=b.ws.indexOf(c.weapon);if(k>=0)switchW(b,k)}
   if(c.reload)reload(b);
   b.yaw=c.yaw+gdJit(b,0);b.pitch=c.pitch+gdJit(b,1);
-  const sp=c.crouch?3.6:c.sprint?9.6:7.2,wish=frz?[0,0]:[c.moveX*sp,c.moveZ*sp];
+  const sp=(c.crouch?3.6:c.sprint?9.6:7.2)*(W[b.ws[b.wi]].mv||1),wish=frz?[0,0]:[c.moveX*sp,c.moveZ*sp];
   if(c.fire&&!frz)tryFire(b);
   phys(b,dt,wish,!frz&&c.jump,c.crouch);
  });

@@ -5,7 +5,8 @@ let RS=1,rsT=0;
 function resize(){const cap=min(devicePixelRatio||1,TCH.on&&!TCH.mouse?1.25:1.5);
  if(!TESTM&&G.state==='play'&&!G.paused&&(rsT+=1)>45){rsT=0;if(fpsA<42&&RS>.55)RS-=.1;else if(fpsA>57&&RS<1)RS=min(1,RS+.05)}
  const d=cap*RS;const w=Math.floor(innerWidth*d),h=Math.floor(innerHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}VW=w;VH=h}
-function drawGun(base,wk,e,first){const acc=hx(AC_[wk]);for(const p of GM[wk]){const c=p[6]==='A'||p[6]==='E'?acc:hx(p[6]);cube(M(base,T(p[0],p[1],p[2]),S(p[3],p[4],p[5])),c,p[6]==='E'?1:0)}
+function drawGun(base,wk,e,first){const acc=hx(AC_[wk]);if(W[wk].shield&&!first)base=M(base,T(-.12,-.5,.02),S(1.05,1.45,1)); // held in front of the body in third person
+for(const p of GM[wk]){const c=p[6]==='A'||p[6]==='E'?acc:hx(p[6]);cube(M(base,T(p[0],p[1],p[2]),S(p[3],p[4],p[5])),c,p[6]==='E'?1:0)}
  if(e.flash>0&&!W[wk].melee){const mzp=xf(base,[0,W[wk].k==='rl'?.04:.04,W[wk].mz]);if(!first||1)cube(M(T(...mzp),RZ(rnd()*3),S(.12,.12,.12)),[1,.85,.4],1)}}
 function drawChar(e,shadow){
  if(!e.alive&&e.dead>3)return;
@@ -27,6 +28,8 @@ function drawChar(e,shadow){
 }
 function vmMatrix(cam){const w=W[P.ws[P.wi]],at=P.at,hs=P.ground?hyp(P.vel[0],P.vel[2]):0,bx=sin(P.bob)*.014*min(1,hs/7)*(1-at*.85),by=-abs(cos(P.bob))*.012*min(1,hs/7)*(1-at*.85);
  const r=P.rl>0?sin((1-P.rl/w.rel)*PI):0,sw=P.swap>0?P.swap/.28:0,sv=P.swing>0?sin(P.swing/.3*PI):0;
+ // shield: held low and centred so the crosshair looks through the visor slot; a bash shoves it forward, a blocked hit jolts it
+ if(w.shield){const j=max(0,P.blkT||0)*.5;return M(cam,T(.1+bx,-.2+by-sw*.3+j*.2,-.52-sv*.22+j),RX(sv*.12+j),S(.8,.8,.8))}
  const off=[.22*(1-at)+bx-sv*.12,-.22+(.22-.092)*at+by-r*.08-sw*.25,-.4+.07*at+P.kick*.5];
  return M(cam,T(...off),RX(P.kick*2.2-r*.5+sv*.4),RY(-sv*.6),RZ(r*.3),S(.8,.8,.8))}
 function render(dt){
@@ -65,7 +68,7 @@ function render(dt){
  if(G.state!=='menu'){for(const e of ents)if(e!==P&&e!==SPEC)drawChar(e,false);if(!P.alive)drawChar(P,false);}
  for(const r of rockets){const d=nrm(r.v);if(r.w==='gl'){cube(M(T(...r.p),RY(r.t*9),RX(r.t*7),S(.13,.13,.13)),[.3,.38,.2]);cube(M(T(...r.p),S(.06,.06,.06)),hx(AC_.gl),1);continue}cube(beam(r.p,sub(r.p,scl(d,.7)),.16),[.35,.42,.25]);cube(M(T(...r.p),S(.12,.12,.12)),[1,.5,.2],1)}
  for(const q of parts){const s=q.s*clamp(q.t/q.l*1.5,0,1);cube(M(T(...q.p),S(s,s,s)),q.c,q.e)}
- for(const t of tracers)cube(beam(t.a,t.b,.025),[1,.9,.55],1);
+ for(const t of tracers)cube(beam(t.a,t.b,t.w||.025),t.c||[1,.9,.55],1);
  for(const d of decals)cube(d,[.12,.12,.13]);
  gadgetsDraw(vp,cam,ey);
  // viewmodel

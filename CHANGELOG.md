@@ -8,11 +8,19 @@ commit. After the next green deploy, CI turns `Unreleased` into the next version
 `## Unreleased (minor)` for a minor bump), commits it, deploys, tags it and creates the GitHub release.
 Keep the empty `## Unreleased` template at the top.
 
-## Unreleased
+## Unreleased (minor)
 
 ### en
+- Riot shield (melee & utility slot): while you hold it, bullets and pellets from the front can't get through; click to bash and shove enemies back. Railguns, explosions (half damage) and the sledgehammer get past it, and shots from the side or back still hit
+- More melee & utility items: sledgehammer (sends enemies flying, breaks shields), dash dagger (click to lunge forward and stab), spear (longest reach)
+- 4 new guns: burst rifle (3-round bursts), minigun (spins up, 150 rounds, slows you down), railgun (pierces through enemies and shields) and a sawed-off shotgun as a secondary
+- All new items are in the Shop and Loadout, and bots use them: they raise shields while retreating and switch to explosives or flank when you hide behind yours. Online, your secondary and melee picks now come with you
 
 ### ru
+- Щит (слот ближнего боя и снаряжения): пока вы его держите, пули и дробь спереди не проходят; клик — удар щитом, отталкивает врага. Рельсотрон, взрывы (половина урона) и кувалда пробивают защиту, а выстрелы сбоку и сзади попадают как обычно
+- Больше предметов ближнего боя и снаряжения: кувалда (отбрасывает врагов, пробивает щит), кинжал-рывок (клик — рывок вперёд и удар), копьё (самый длинный удар)
+- 4 новые пушки: винтовка с отсечкой (очереди по 3), миниган (раскручивается, 150 патронов, замедляет), рельсотрон (пробивает врагов и щиты) и обрез как вторичное оружие
+- Всё новое есть в магазине и арсенале, боты тоже этим пользуются: поднимают щит при отступлении, а если вы прячетесь за щитом, берут взрывчатку или заходят сбоку. По сети теперь сохраняется ваш выбор вторичного оружия и ближнего боя
 
 ## 0.4.2 — 2026-11-30
 

@@ -113,7 +113,7 @@ test('shop: buy a weapon and armor, equip, play with them, coins shown at match 
   await waitReady(page);
   await page.evaluate(() => { localStorage.clear(); ECON.reset(); ECON.grant(1400); });
   await page.click('[data-tab="loadout"]');
-  await expect(page.locator('#ui .wpn.lock')).toHaveCount(10);
+  await expect(page.locator('#ui .wpn.lock')).toHaveCount(18);
   await shot(page, 'loadout');
   await page.click('#ui .wpn[data-wpn="lmg"]'); // locked: opens the shop on it
   await expect(page.locator('#ui .shop')).toBeVisible();
