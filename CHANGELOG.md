@@ -8,7 +8,13 @@ commit. After the next green deploy, CI turns `Unreleased` into the next version
 `## Unreleased (minor)` for a minor bump), commits it, deploys, tags it and creates the GitHub release.
 Keep the empty `## Unreleased` template at the top.
 
-## Unreleased (minor)
+## Unreleased
+
+### en
+
+### ru
+
+## 0.5.0 — 2026-12-01
 
 ### en
 - Riot shield (melee & utility slot): while you hold it, bullets and pellets from the front can't get through; click to bash and shove enemies back. Railguns, explosions (half damage) and the sledgehammer get past it, and shots from the side or back still hit
