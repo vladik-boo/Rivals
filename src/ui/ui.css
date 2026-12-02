@@ -95,6 +95,12 @@ position:fixed;inset:0;z-index:10;pointer-events:none;color:var(--tx);font:500 1
 #ui .hm.go{animation:uiHit .22s ease-out}
 #ui .hm.kill{color:var(--red)}
 #ui .hm{color:#fff}
+#ui .hm.head{color:#ffc93c;width:44px;height:44px;margin:-22px 0 0 -22px}
+#ui .hm.head.kill{color:#ff7a1a}
+#ui .hsx{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);font:900 15px/1 system-ui;letter-spacing:.12em;color:#ffc93c;text-shadow:0 2px 6px rgba(0,0,0,.7);opacity:0;white-space:nowrap;pointer-events:none}
+#ui .hsx.kill{color:#ff7a1a;font-size:18px}
+#ui .hsx.go{animation:uiHs .9s ease-out}
+@keyframes uiHs{0%{opacity:0;transform:translateX(-50%) scale(1.4)}12%{opacity:1;transform:translateX(-50%) scale(1)}70%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-6px)}}
 @keyframes uiHit{0%{opacity:1;transform:scale(1.35)}100%{opacity:0;transform:scale(.9)}}
 #ui .vig{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(220,20,30,.55) 100%);transition:opacity .25s}
 #ui .dmg{position:absolute;left:50%;top:50%;width:0;height:0}
@@ -207,6 +213,7 @@ position:fixed;inset:0;z-index:10;pointer-events:none;color:var(--tx);font:500 1
 #ui .cn.on{display:flex}
 #ui .cn svg{width:20px;height:20px}
 #ui .cn em{position:absolute;left:100%;margin-left:8px;font:900 18px/1 system-ui;font-style:normal;color:#ffc93c;opacity:0;white-space:nowrap;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#ui .cn em.head{color:#ff9a3c}
 #ui .cn em.go{animation:uiCoin 1.4s ease-out}
 #ui .cn.pop{animation:uiCoinPop .3s ease-out}
 @keyframes uiCoin{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}

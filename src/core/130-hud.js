@@ -15,7 +15,7 @@ function hud(dt){
  const fov=70*PI/180/(1+((w.zoom||1)-1)*P.at),g=4+sp*innerHeight/(2*Math.tan(fov/2)),L=w.melee?3:8;
  const hide=(w.scope&&P.at>.3)||!P.alive;
  chi.forEach((c,i)=>{c.style.display=hide?'none':'block';const hor=i<2,s=i%2?1:-1;c.style.width=(hor?L:2)+'px';c.style.height=(hor?2:L)+'px';c.style.left=(hor?(s>0?g:-g-L):-1)+'px';c.style.top=(hor?-1:(s>0?g:-g-L))+'px'});
- $('hm').style.opacity=G.hm;$('hm').className=G.hmk?'k':'';$('vig').style.opacity=max(G.vig,P.alive?(1-P.hp/100)*.5:SPEC?0:.6);
+ $('hm').style.opacity=G.hm;$('hm').className=(G.hmk?'k':'')+(G.hmh?' h':'');$('vig').style.opacity=max(G.vig,P.alive?(1-P.hp/100)*.5:SPEC?0:.6);
  $('msg').style.opacity=$('sub').style.opacity=G.msgT>0?min(1,G.msgT*2):0;
  if(!P.alive&&!isRounds()&&P.resp>0)$('sub').textContent=tr('c.respawn',{n:Math.ceil(P.resp)}),$('sub').style.opacity=1;
  if(isRounds()){$('tA').textContent=G.sa;$('tB').textContent=G.sb;$('tA').style.display=$('tB').style.display='';const tl=G.rs==='live'?max(0,120-G.rtime):G.rt;$('tm').textContent='Round '+G.round+' · '+Math.ceil(tl)}

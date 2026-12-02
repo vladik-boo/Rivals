@@ -52,7 +52,7 @@ const NETG=(()=>{
  X.onRocket=r=>{if(!X.on)return;const m={k:'rk',o:idx(r.o),p:r.p.map(R3),v:r.v.map(R3),w:r.w};if(X.guest){if(r.o===P)send(m)}else others(m,r.o.owner)};
  // guest: never applies damage itself; its own bullets/melee are reported to the host (rockets are judged by the host)
  X.onDamage=(e,dm,by,head,wk)=>{if(!X.on)return false;
-  if(X.guest){if(by===P&&e!==P&&!(W[wk]&&W[wk].proj)){send({k:'hit',v:idx(e),d:dm,h:head?1:0,w:wk});G.hm=1;G.hmk=0;snd(head?'head':'hit');UIX&&UIX.hud.hit(false)}
+  if(X.guest){if(by===P&&e!==P&&!(W[wk]&&W[wk].proj)){send({k:'hit',v:idx(e),d:dm,h:head?1:0,w:wk});G.hm=1;G.hmk=0;snd(head?'head':'hit');G.hmh=head?1:0;UIX&&UIX.hud.hit(false,!!head)}
    else if(!by&&e===P)send({k:'fall'});return true}
   if(e.owner&&by!==e)send({k:'dmg',by:by?idx(by):-1,d:dm},e.owner);return false};
  X.onKill=(e,by,wk,head)=>{if(!X.on||X.guest)return;send({k:'kill',v:idx(e),by:by?idx(by):-1,w:wk||'',h:head?1:0})};

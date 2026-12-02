@@ -9,7 +9,7 @@ const PRICES={cracker:150,smoke:200,medkit:300,trap:350,sg:250,mp:250,ax:300,rv:
  sw:350,sp:350,dg:450,hm:500,sh:700,br:700,rg:1000,mg:1200};
 const ARMOR=[{id:'none',shield:0,price:0},{id:'light',shield:20,price:350},{id:'combat',shield:40,price:900},{id:'heavy',shield:60,price:1800}];
 // coin rewards; scaled by bot difficulty
-const REWARD={kill:10,head:10,streak:15,streakEvery:3,win:60,finish:20};
+const REWARD={kill:10,head:15,streak:15,streakEvery:3,win:60,finish:20};
 const DIFF_MULT={easy:.6,normal:1,hard:1.5};
 const START_COINS=100;
 

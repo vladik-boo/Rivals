@@ -14,6 +14,8 @@ function burst(p,n,c,sp,sz,life,g=14,e=0){for(let i=0;i<n&&parts.length<500;i++)
 function reload(e){const w=W[e.ws[e.wi]];if(e.rl>0||w.melee||e.ammo[e.wi]>=w.mag)return;e.rl=w.rel;if(e===P)snd('rel',.8)}
 function switchW(e,i){if(i===e.wi||i<0||i>2)return;e.wi=i;e.rl=0;e.bq=0;e.ps=0;e.cd=max(e.cd,.28);e.swap=.28;e.ads=false;if(e===P)buildSlots()}
 function muzzle(e){if(e===P&&P.mzw)return P.mzw;if(e.mzw)return e.mzw;return add(eye(e),add(scl(fwdOf(e.yaw,e.pitch),.7),add(scl(rightOf(e.yaw),.2),[0,-.25,0])))}
+// headshot damage multiplier: 2× by default, a bit less per pellet for shotguns, weapons may override (hs)
+const hsMul=w=>w.hs||(w.pel>1?1.6:2);
 const fall=(w,d)=>!w.fo||d<w.fo?1:max(.55,1-(d-w.fo)/(w.fo*2));
 // melee strike: nearest enemy in a cone in front. Shields soak most of a hit from the front (a heavy hammer goes through), kb knocks back
 function meleeHit(e,wk){const w=W[wk],o=eye(e),f=fwdOf(e.yaw,e.pitch);let best=null,bd=w.rng+.4;
@@ -40,10 +42,10 @@ function tryFire(e,cont){
  const hits=new Map(),ends=[];
  for(let i=0;i<(w.pel||1);i++){const d=spread(f,sp),h=trace(e,o,d,250,null,w.pierce);
   if(i<4||rnd()<.4){tracers.push({a:mz,b:h.p,t:.06});ends.push(h.p)}
-  if(w.pierce){const sk=new Set();let hh=h;while(hh.e&&sk.size<6){sk.add(hh.e);const dm=w.dmg*(hh.head?(w.hs||1.6):1),q=hits.get(hh.e)||{d:0,h:0};q.d+=dm;q.h|=hh.head;hits.set(hh.e,q);burst(hh.p,4,hh.e.col,3,.07,.3);hh=trace(e,o,d,250,sk,1)}
+  if(w.pierce){const sk=new Set();let hh=h;while(hh.e&&sk.size<6){sk.add(hh.e);const dm=w.dmg*(hh.head?hsMul(w):1),q=hits.get(hh.e)||{d:0,h:0};q.d+=dm;q.h|=hh.head;hits.set(hh.e,q);burst(hh.p,4,hh.e.col,3,.07,.3);hh=trace(e,o,d,250,sk,1)}
    tracers.pop();tracers.push({a:mz,b:hh.p,t:.22,w:.05,c:hx(AC_[wk])});ends[ends.length-1]=hh.p;if(hh.n){burst(add(hh.p,scl(hh.n,.05)),6,hx(AC_[wk]),4,.06,.3,14,1);dsImpact(hh.p,hh.n,hh.b,wk,w.dmg)}continue}
   if(h.blk){blockFx(h.p,h.blk);continue}
-  if(h.e){const dm=w.dmg*(h.head?(w.hs||1.6):1)*fall(w,h.t),q=hits.get(h.e)||{d:0,h:0};q.d+=dm;q.h|=h.head;hits.set(h.e,q);burst(h.p,3,h.e.col,3,.07,.3)}
+  if(h.e){const dm=w.dmg*(h.head?hsMul(w):1)*fall(w,h.t),q=hits.get(h.e)||{d:0,h:0};q.d+=dm;q.h|=h.head;hits.set(h.e,q);burst(h.p,3,h.e.col,3,.07,.3)}
   else if(h.n)dsImpact(h.p,h.n,h.b,wk,w.dmg*fall(w,h.t))}
  NETG.onFire(e,wk,ends);
  for(const[x,q]of hits)damage(x,Math.round(q.d),e,!!q.h,wk);
@@ -63,14 +65,14 @@ function damage(e,dm,by,head,wk){
  if(e.sh>0){const a=min(e.sh,dm);e.sh-=a;dm-=a}
  e.hp-=dm;e.lastDmg=0;if(BS&&by&&by!==e)try{BS.onDamage(ents.indexOf(e),ents.indexOf(by))}catch(x){}if(e.bot&&by&&by!==e){e.aggro=by;if(!e.tgt){e.ls=by.pos.slice();e.lst=0}}
  if(e===P){G.vig=min(1,G.vig+dm/60);snd('hurt',.6);UIX&&UIX.hud.damage(uiDamageDir(by))}
- if(by===P&&e!==P){G.hm=1;G.hmk=0;snd(head?'head':'hit');UIX&&e.hp>0&&UIX.hud.hit(false)}
+ if(by===P&&e!==P){G.hm=1;G.hmk=0;snd(head?'head':'hit');G.hmh=head?1:0;UIX&&e.hp>0&&UIX.hud.hit(false,!!head)}
  if(e.hp<=0){e.hp=0;kill(e,by,wk,head)}
 }
 function kill(e,by,wk,head){NETG.onKill(e,by,wk,head);e.alive=false;e.dead=0;e.d++;e.resp=3;e.streak=0;if(by&&by!==e){by.k++;by.streak=(by.streak||0)+1}
  burst([e.pos[0],e.pos[1]+1,e.pos[2]],18,e.col,6,.14,.8);
  feed.unshift({a:by?by.name:'',ac:by?by.col:null,w:wk?(W[wk]?W[wk].n:gdName(wk)):'',v:e.name,vc:e.col,h:head,t:5});if(feed.length>5)feed.pop();renderFeed();
- if(UIX){const tm=x=>!x?'':isRounds()?(x.team?'b':'a'):(x===P?'a':'b');UIX.hud.killFeed({killer:by&&by!==e?by.name:'',victim:e.name,weapon:wk||'ar',headshot:!!head,killerTeam:tm(by),victimTeam:tm(e),killerIsMe:by===P,victimIsMe:e===P});if(by===P&&e!==P)UIX.hud.hit(true)}
- if(by===P&&e!==P){G.hmk=1;G.hm=1;snd('kill');if(typeof ECON!=='undefined'){const c=ECON.kill({head,streak:P.streak});if(c&&UIX&&UIX.hud.coins)UIX.hud.coins(ECON.coins,c)}showMsg('',tr(head?'c.elimHead':'c.elim',{name:e.name}),1.5)}
+ if(UIX){const tm=x=>!x?'':isRounds()?(x.team?'b':'a'):(x===P?'a':'b');UIX.hud.killFeed({killer:by&&by!==e?by.name:'',victim:e.name,weapon:wk||'ar',headshot:!!head,killerTeam:tm(by),victimTeam:tm(e),killerIsMe:by===P,victimIsMe:e===P});if(by===P&&e!==P)UIX.hud.hit(true,!!head)}
+ if(by===P&&e!==P){G.hmk=1;G.hm=1;G.hmh=head?1:0;snd('kill');if(typeof ECON!=='undefined'){const c=ECON.kill({head,streak:P.streak});if(c&&UIX&&UIX.hud.coins)UIX.hud.coins(ECON.coins,c,!!head)}showMsg('',tr(head?'c.elimHead':'c.elim',{name:e.name}),1.5)}
  if(e===P){P.killer=by;showMsg('',tr('c.elimBy',{name:by&&by!==P?by.name:tr('c.world')}),3)}
 }
 

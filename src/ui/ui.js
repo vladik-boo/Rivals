@@ -76,7 +76,7 @@ const SLOTS=[['primary','ui.primary'],['secondary','ui.secondary'],['melee','ui.
 
 /* ---- strings (registered in I18N when present, English fallback otherwise) ---- */
 const EN={'ui.gadgets':'Gadgets','ui.tab.shop':'Shop','ui.shop.weapons':'Weapons','ui.armor':'Armor','ui.buy':'Buy','ui.owned':'Owned','ui.equip':'Equip','ui.equipped':'Equipped','ui.locked':'Locked','ui.noarmor':'No armor',
-'ui.shield':'+{n} shield','ui.coins':'Coins','ui.earned':'+{n} coins','ui.earnhint':'Kill +10 · headshot +10 · every 3 kills in a row +15 · win +60 (hard bots ×1.5, easy ×0.6)','ui.need':'{n} more','ui.bought':'Unlocked: {name}','ui.armorhint':'Shield soaks damage before health and refills every life.',
+'ui.shield':'+{n} shield','ui.coins':'Coins','ui.hs':'HEADSHOT','ui.hskill':'HEADSHOT KILL','ui.hscoin':'headshot!','ui.earned':'+{n} coins','ui.earnhint':'Kill +10 · headshot kill +25 · every 3 kills in a row +15 · win +60 (hard bots ×1.5, easy ×0.6)','ui.need':'{n} more','ui.bought':'Unlocked: {name}','ui.armorhint':'Shield soaks damage before health and refills every life.',
 'arm.none':'No armor','arm.light':'Light vest','arm.combat':'Combat vest','arm.heavy':'Heavy plate',
 'w.dm':'Marksman Rifle','w.lmg':'Machine Gun','w.as':'Auto Shotgun','w.gl':'Grenade Launcher','w.rv':'Revolver','w.mp':'Machine Pistol','w.ax':'Cleaver','w.br':'Burst Rifle','w.mg':'Minigun','w.rg':'Railgun','w.sw':'Sawed-off','w.sh':'Riot Shield','w.hm':'Sledgehammer','w.dg':'Dash Dagger','w.sp':'Spear',
 'wt.br':'3-round bursts, accurate','wt.mg':'Spins up, 150 rounds, slows you','wt.rg':'Pierces enemies and shields','wt.sw':'Two barrels, point-blank','wt.sh':'Blocks bullets from the front · click to bash','wt.hm':'Sends enemies flying, breaks shields','wt.dg':'Click to dash forward and stab','wt.sp':'Longest melee reach',
@@ -92,7 +92,7 @@ const EN={'ui.gadgets':'Gadgets','ui.tab.shop':'Shop','ui.shop.weapons':'Weapons
 'diff.easy':'Easy','diff.normal':'Normal','diff.hard':'Hard',
 'w.ar':'Assault Rifle','w.smg':'SMG','w.sg':'Shotgun','w.sr':'Sniper Rifle','w.rl':'Rocket Launcher','w.pi':'Pistol','w.kn':'Knife'};
 const RU={'ui.gadgets':'Гаджеты','ui.tab.shop':'Магазин','ui.shop.weapons':'Оружие','ui.armor':'Броня','ui.buy':'Купить','ui.owned':'Куплено','ui.equip':'Взять','ui.equipped':'Выбрано','ui.locked':'Закрыто','ui.noarmor':'Без брони',
-'ui.shield':'+{n} щита','ui.coins':'Монеты','ui.earned':'+{n} монет','ui.earnhint':'Убийство +10 · в голову +10 · каждые 3 убийства подряд +15 · победа +60 (сложные боты ×1.5, лёгкие ×0.6)','ui.need':'ещё {n}','ui.bought':'Открыто: {name}','ui.armorhint':'Щит принимает урон раньше здоровья и восстанавливается каждую жизнь.',
+'ui.shield':'+{n} щита','ui.coins':'Монеты','ui.hs':'В ГОЛОВУ','ui.hskill':'УБИЙСТВО В ГОЛОВУ','ui.hscoin':'в голову!','ui.earned':'+{n} монет','ui.earnhint':'Убийство +10 · в голову +25 · каждые 3 убийства подряд +15 · победа +60 (сложные боты ×1.5, лёгкие ×0.6)','ui.need':'ещё {n}','ui.bought':'Открыто: {name}','ui.armorhint':'Щит принимает урон раньше здоровья и восстанавливается каждую жизнь.',
 'arm.none':'Без брони','arm.light':'Лёгкий жилет','arm.combat':'Боевой жилет','arm.heavy':'Тяжёлая броня',
 'w.dm':'Марксманская винтовка','w.lmg':'Пулемёт','w.as':'Автодробовик','w.gl':'Гранатомёт','w.rv':'Револьвер','w.mp':'Автопистолет','w.ax':'Тесак','w.br':'Винтовка с отсечкой','w.mg':'Миниган','w.rg':'Рельсотрон','w.sw':'Обрез','w.sh':'Щит','w.hm':'Кувалда','w.dg':'Кинжал-рывок','w.sp':'Копьё',
 'wt.br':'Очереди по 3, точная','wt.mg':'Раскручивается, 150 патронов, замедляет','wt.rg':'Пробивает врагов и щиты','wt.sw':'Два ствола, в упор','wt.sh':'Блокирует пули спереди · клик — удар щитом','wt.hm':'Отбрасывает врагов, пробивает щит','wt.dg':'Клик — рывок вперёд и удар','wt.sp':'Самый длинный удар',
@@ -204,7 +204,7 @@ function renderMenu(){const m=$('.menu');m.innerHTML=menuHTML();$$('input[type=r
 
 /* ---- HUD ---- */
 const hudHTML=`<div class="vig"></div><div class="dmg"></div>
-<div class="xh"><i></i><i></i><i></i><i></i><b></b></div><div class="hm">${ICON.hit}</div><div class="rl"></div>
+<div class="xh"><i></i><i></i><i></i><i></i><b></b></div><div class="hm">${ICON.hit}</div><div class="hsx"></div><div class="rl"></div>
 <div class="sc"><div class="a">0</div><div class="mid"><div class="t">0:00</div><div class="lb"></div></div><div class="b">0</div></div>
 <div class="kf"></div><div class="toast"></div>
 <div class="hp">${ICON.cross}<div class="n">100</div><div class="bars"><div class="sh">${ICON.shield}<div class="bar"><i style="width:0"></i></div><em>0</em></div><div class="bar hb"><i style="width:100%"></i></div></div></div>
@@ -218,7 +218,7 @@ const hud={
  setAmmo(mag,res){const m=$('.am .mag'),r=$('.am .res');if(mag==null||mag===Infinity){m.textContent='∞';r.textContent='';return}m.textContent=mag;r.textContent=res==null?'':'/ '+res;const am=$('.am');am.classList.toggle('empty',mag===0);am.classList.toggle('low',mag>0&&hud._cap&&mag<=hud._cap*.25)},
  setMagSize(n){hud._cap=n},
  setArmor(v,max){const h=$('.hp');v=Math.max(0,Math.ceil(v||0));h.classList.toggle('arm',max>0);if(!(max>0))return;$('.hp .sh .bar i').style.width=Math.min(100,v/max*100)+'%';$('.hp .sh em').textContent=v;h.classList.toggle('shoff',v<=0)},
- coins(total,gain){const c=$('.cn');$('.cn b').textContent=total;c.classList.add('on');if(gain){const e=$('.cn em');e.textContent='+'+gain;retrig(e,'go');retrig(c,'pop')}},
+ coins(total,gain,head){const c=$('.cn');$('.cn b').textContent=total;c.classList.add('on');if(gain){const e=$('.cn em');e.textContent='+'+gain+(head?' · '+T('ui.hscoin'):'');e.classList.toggle('head',!!head);retrig(e,'go');retrig(c,'pop')}},
  setWeapon(id){curW=id;const w=CAT.weapons.find(x=>x.id===id)||{id,name:id};const box=$('.am>div');box.innerHTML=wsvg(w.icon||w.id)+`<div class="wn">${esc(tn('weapons',w))}</div>`;if(w.slot==='melee')hud.setAmmo(null)},
  setScore(a,b,label){$('.sc .a').textContent=a;$('.sc .b').textContent=b;if(label!=null){scoreLabel=label;$('.sc .lb').textContent=typeof label==='number'?T('ui.firstto',{n:label}):label}},
  setRound(n){roundN=n;scoreLabel=null;$('.sc .lb').textContent=T('ui.round',{n})},
@@ -226,7 +226,7 @@ const hud={
  setCrosshairSpread(s){$('.xh').style.setProperty('--g',(6+Math.max(0,Math.min(1,s))*22)+'px')},
  setCrosshairVisible(v){$('.xh').style.display=v?'':'none'},
  setReloading(on){$('.rl').classList.toggle('on',!!on)},
- hit(kill){const h=$('.hm');h.classList.toggle('kill',!!kill);retrig(h,'go')},
+ hit(kill,head){const h=$('.hm');h.classList.toggle('kill',!!kill);h.classList.toggle('head',!!head);retrig(h,'go');if(head){const x=$('.hsx');x.textContent=T(kill?'ui.hskill':'ui.hs');x.classList.toggle('kill',!!kill);retrig(x,'go')}},
  damage(ang){const d=document.createElement('i');d.style.transform=`rotate(${ang||0}rad)`;$('.dmg').appendChild(d);setTimeout(()=>d.remove(),1000)},
  killFeed(k){const f=$('.kf'),d=document.createElement('div');const t=x=>x==='a'?' class="ta"':x==='b'?' class="tb"':'';
   if(k.killerIsMe||k.victimIsMe)d.className='me';

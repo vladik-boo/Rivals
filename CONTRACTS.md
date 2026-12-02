@@ -31,7 +31,7 @@ Single-file game. `node tools/build.js` → `index.html` (repo root, committed, 
 - **UI**: see `src/ui/README.md`.
 - **ECON** (`src/econ`, before `ui`): coins, unlocks, armor in localStorage `versus.econ`. `coins`, `owns(id)`, `price(id)`, `buy(id)`,
   `equipArmor(id)`, `shield()`, `beginMatch({difficulty})`, `kill({head,streak})`, `matchEnd(win)`, `on('change'|'earn'|'buy')`, `grant(n)`/`reset()` for tests.
-  Starters `ar smg pi kn` are free; unpriced ids count as owned. Core gives entities `sh/shMax` (shield soaks damage first); UI hud adds `setArmor(v,max)`, `coins(total,gain)`.
+  Starters `ar smg pi kn` are free; unpriced ids count as owned. Core gives entities `sh/shMax` (shield soaks damage first); UI hud adds `setArmor(v,max)`, `coins(total,gain,head)`; `hud.hit(kill,head)` shows the gold headshot marker + label. Headshot damage multiplier is `W[id].hs`, default 2 (1.6 for pellet guns).
 - **Versions & updates** (`src/update`): the build defines `BUILD={version,build,date,releases}` (semver from `package.json`,
   EN/RU notes from `CHANGELOG.md`, `build` = hash of the sources) and writes the same object to `version.json`.
   `UPDATER`: `version`, `build`, `check()`, `showNotes()`, `apply()`; polls `version.json` (http(s) only) and shows the banner.

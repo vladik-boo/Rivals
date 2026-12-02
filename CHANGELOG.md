@@ -11,8 +11,10 @@ Keep the empty `## Unreleased` template at the top.
 ## Unreleased
 
 ### en
+- Headshots: hitting the head now deals 2× damage (snipers, revolver, marksman rifle and railgun even more; shotguns 1.6× per pellet). A headshot kill pays 25 coins, a body kill stays at 10. Headshots get a gold hit marker, a HEADSHOT label under the crosshair and a "+25 · headshot!" coin popup
 
 ### ru
+- Хедшоты: попадание в голову теперь наносит 2× урона (снайперки, револьвер, марксманская винтовка и рельсотрон ещё больше; дробовики 1.6× за дробинку). Убийство в голову даёт 25 монет, в тело по-прежнему 10. У хедшота золотой хитмаркер, надпись «В ГОЛОВУ» под прицелом и всплывающее «+25 · в голову!»
 
 ## 0.6.0 — 2026-12-01
 

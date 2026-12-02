@@ -8,6 +8,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hm i{position:absolute;left:12px;top:-2px;width:2px;height:30px;background:#fff;transform:rotate(45deg)}
 #hm i+i{transform:rotate(-45deg)}
 #hm.k i{background:#ff3b3b}
+#hm.h i{background:#ffc93c;height:36px;top:-5px}
+#hm.k.h i{background:#ff7a1a}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,20,20,.75));opacity:0}
 #scope{position:absolute;inset:0;display:none;background:radial-gradient(circle at center,transparent 0,transparent 31vh,#000 31.3vh)}
 #scope:before,#scope:after{content:"";position:absolute;background:#000}

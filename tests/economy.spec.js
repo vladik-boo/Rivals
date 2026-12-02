@@ -25,7 +25,7 @@ test('kills earn coins, headshots and streaks earn more, coins persist', async (
     return { kill: c1 - c0, head: c2 - c1, streak: c3 - c2, hud: document.querySelector('#ui .cn b').textContent, total: c3 };
   });
   expect(r.kill).toBe(10);
-  expect(r.head).toBe(20);
+  expect(r.head).toBe(25);
   expect(r.streak).toBe(25);
   expect(+r.hud).toBe(r.total);
   await page.reload();

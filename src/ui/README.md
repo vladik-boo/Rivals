@@ -20,6 +20,6 @@ DOM/CSS overlay over the game canvas. Plain script (no imports): `ui.css` + `ui.
 
 ## HUD (`UI.hud`)
 `show() hide() setHealth(hp,max) setAmmo(mag,reserve) setMagSize(n) setWeapon(id) setScore(a,b,label?) setRound(n) setTimer(sec)
-setCrosshairSpread(0..1) setCrosshairVisible(bool) setReloading(bool) hit(isKill) damage(angleRad) toast(text,color?)
+setCrosshairSpread(0..1) setCrosshairVisible(bool) setReloading(bool) hit(isKill,isHead?) damage(angleRad) toast(text,color?)
 killFeed({killer,victim,weapon,headshot,killerTeam,victimTeam,killerIsMe,victimIsMe})`
 `damage` angle is relative to the view: 0 = in front, positive = to the right.
