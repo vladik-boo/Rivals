@@ -11,6 +11,13 @@ Maps (all point-symmetric, team `a` at −Z, team `b` at +Z):
 | `docks` | Docks | 64×44 | open warehouse in the middle, 2-high container stacks with stairs, crane |
 | `temple` | Temple | 52×52 | raised temple with roof and 4 staircases, colonnades, side ledges |
 | `range` | Range | 60×40 | bunker with walkable roof, watchtowers, barriers, sandbags, targets |
+| `station` | Station | 64×44 | raised platforms, parked trains with climbable roofs, footbridges over the tracks |
+| `mesa` | Mesa | 96×96 | big (showdown) desert canyon: walled fort with keep, climbable mesas, camp watchtowers |
+| `skyline` | Skyline | 56×56 | rooftops at dusk, bridges from team roofs to a central roof, cars in the streets |
+| `foundry` | Foundry | 64×48 | steel works: catwalk ring at 3.6 m, furnace platform, conveyors, tanks |
+
+Adding a map: append the id (core addresses maps by index). Ledges you can drop off / jump onto must have
+their edge 0.15–0.25 m past a 0.5 m cell boundary (e.g. `-6.2`), or the nav grid has no node next to the drop.
 
 ## `MAPS.get(id)`
 ```
@@ -20,6 +27,8 @@ Maps (all point-symmetric, team `a` at −Z, team `b` at +Z):
   pickups:[{x,y,z,kind:'hp'|'ammo'}],
   cover:[{x,y,z,nx,nz,node,tall}],         // spots next to walls >=1m; (nx,nz) points away from the wall
   patrol:[{x,y,z,node}],                   // ~9 m apart, spread over all levels
+  obj:{flag:{a,b}, safe:{a,b}, mid, big},  // objective points [x,y,z] (feet height, on nav, ~1.3 m clear around
+                                           // flags/safes); b = rotated copy of a; big = sized for 10-player showdown
   nav }
 ```
 Units meters, Y up, ground y=0, yaw 0 = facing −Z (CCW). Materials are `TEX` material names.

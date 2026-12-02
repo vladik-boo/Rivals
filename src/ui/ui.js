@@ -60,6 +60,10 @@ let CAT={
   {id:'docks',name:'Docks',desc:'Containers and tight lanes',bg:'linear-gradient(160deg,#9db7ff 0%,#5a4fcf 50%,#1d1838 100%)'},
   {id:'temple',name:'Temple',desc:'Pillars and an upper tier',bg:'linear-gradient(160deg,#7fe0c9 0%,#2f8f88 50%,#1b2740 100%)'},
   {id:'range',name:'Range',desc:'Long sightlines, hard cover',bg:'linear-gradient(160deg,#eaf4ff 0%,#8fb5d9 50%,#2a3c5a 100%)'},
+  {id:'station',name:'Station',desc:'Train platforms and footbridges',bg:'linear-gradient(160deg,#f6d05a 0%,#4f7fc9 55%,#1c2340 100%)'},
+  {id:'mesa',name:'Mesa',desc:'Huge desert canyon with a fort',bg:'linear-gradient(160deg,#ffe0a8 0%,#d9894a 50%,#6b3a22 100%)'},
+  {id:'skyline',name:'Skyline',desc:'Rooftops and bridges at dusk',bg:'linear-gradient(160deg,#ff9a6b 0%,#7a4fb8 55%,#1d1838 100%)'},
+  {id:'foundry',name:'Foundry',desc:'Steel works with catwalks',bg:'linear-gradient(160deg,#ffc27a 0%,#b5532e 50%,#2b2a30 100%)'},
  ],
  difficulties:[{id:'easy',name:'Easy'},{id:'normal',name:'Normal'},{id:'hard',name:'Hard'}],
  weapons:[
@@ -88,7 +92,7 @@ const EN={'ui.gadgets':'Gadgets','ui.tab.shop':'Shop','ui.shop.weapons':'Weapons
 'ui.reloading':'Reloading','ui.round':'Round {n}','ui.firstto':'First to {n}','ui.paused':'Paused','ui.resume':'Resume','ui.quit':'Quit to menu',
 'ui.victory':'Victory','ui.defeat':'Defeat','ui.draw':'Draw','ui.player':'Player','ui.kills':'Kills','ui.deaths':'Deaths','ui.again':'Play again','ui.next':'Next round','ui.menu':'Main menu',
 'mode.duel':'Duel','mode.duel.d':'1 vs 1, first to 5 rounds','mode.teams':'Teams','mode.teams.d':'{a} vs {b}, first to 5 rounds','mode.ffa':'Free for all','mode.ffa.d':'{n} fighters, first to 20',
-'map.plaza':'Plaza','map.plaza.d':'Sunny square with a raised plaza','map.docks':'Docks','map.docks.d':'Shipping containers and lanes','map.temple':'Temple','map.temple.d':'Desert pyramid at sunset','map.range':'Range','map.range.d':'Clean training blocks',
+'map.plaza':'Plaza','map.plaza.d':'Sunny square with a raised plaza','map.docks':'Docks','map.docks.d':'Shipping containers and lanes','map.temple':'Temple','map.temple.d':'Desert pyramid at sunset','map.range':'Range','map.range.d':'Clean training blocks','map.station':'Station','map.station.d':'Train platforms and footbridges','map.mesa':'Mesa','map.mesa.d':'Huge desert canyon with a fort','map.skyline':'Skyline','map.skyline.d':'Rooftops and bridges at dusk','map.foundry':'Foundry','map.foundry.d':'Steel works with catwalks',
 'diff.easy':'Easy','diff.normal':'Normal','diff.hard':'Hard',
 'w.ar':'Assault Rifle','w.smg':'SMG','w.sg':'Shotgun','w.sr':'Sniper Rifle','w.rl':'Rocket Launcher','w.pi':'Pistol','w.kn':'Knife'};
 const RU={'ui.gadgets':'Гаджеты','ui.tab.shop':'Магазин','ui.shop.weapons':'Оружие','ui.armor':'Броня','ui.buy':'Купить','ui.owned':'Куплено','ui.equip':'Взять','ui.equipped':'Выбрано','ui.locked':'Закрыто','ui.noarmor':'Без брони',
@@ -104,7 +108,7 @@ const RU={'ui.gadgets':'Гаджеты','ui.tab.shop':'Магазин','ui.shop.
 'ui.reloading':'Перезарядка','ui.round':'Раунд {n}','ui.firstto':'До {n} убийств','ui.paused':'Пауза','ui.resume':'Продолжить','ui.quit':'Выйти в меню',
 'ui.victory':'Победа','ui.defeat':'Поражение','ui.draw':'Ничья','ui.player':'Игрок','ui.kills':'Убийства','ui.deaths':'Смерти','ui.again':'Ещё матч','ui.next':'Следующий раунд','ui.menu':'Главное меню',
 'mode.duel':'Дуэль','mode.duel.d':'1 на 1, до 5 раундов','mode.teams':'Команды','mode.teams.d':'{a} на {b}, до 5 раундов','mode.ffa':'Все против всех','mode.ffa.d':'{n} бойцов, до 20 убийств',
-'map.plaza':'Площадь','map.plaza.d':'Солнечная площадь с возвышением','map.docks':'Доки','map.docks.d':'Контейнеры и узкие проходы','map.temple':'Храм','map.temple.d':'Пирамида в пустыне на закате','map.range':'Полигон','map.range.d':'Чистые тренировочные блоки',
+'map.plaza':'Площадь','map.plaza.d':'Солнечная площадь с возвышением','map.docks':'Доки','map.docks.d':'Контейнеры и узкие проходы','map.temple':'Храм','map.temple.d':'Пирамида в пустыне на закате','map.range':'Полигон','map.range.d':'Чистые тренировочные блоки','map.station':'Вокзал','map.station.d':'Платформы, поезда и мостики','map.mesa':'Меса','map.mesa.d':'Огромный каньон с крепостью','map.skyline':'Крыши','map.skyline.d':'Крыши и мосты на закате','map.foundry':'Литейный цех','map.foundry.d':'Сталелитейный цех с мостками',
 'diff.easy':'Лёгкие','diff.normal':'Средние','diff.hard':'Сложные',
 'w.ar':'Штурмовая винтовка','w.smg':'Пистолет-пулемёт','w.sg':'Дробовик','w.sr':'Снайперская винтовка','w.rl':'Ракетомёт','w.pi':'Пистолет','w.kn':'Нож'};
 const I=window.I18N;if(I)I.add({en:EN,ru:RU});

@@ -8,11 +8,15 @@ commit. After the next green deploy, CI turns `Unreleased` into the next version
 `## Unreleased (minor)` for a minor bump), commits it, deploys, tags it and creates the GitHub release.
 Keep the empty `## Unreleased` template at the top.
 
-## Unreleased
+## Unreleased (minor)
 
 ### en
+- Four new maps: Station (train platforms, parked trains you can climb and footbridges over the tracks), Mesa (a huge desert canyon with a walled fort, climbable mesas and camp watchtowers, built for big free-for-alls), Skyline (rooftops at dusk joined by bridges, cars and barriers in the streets) and Foundry (steel works with a catwalk ring, a furnace platform and conveyors). Bots know their way around all of them, and their crates, sandbags, barrels and barriers can be shot apart
+- Every map now has team flag and vault spots, ready for the upcoming objective modes
 
 ### ru
+- Четыре новые карты: Вокзал (платформы, поезда, на которые можно залезть, и мостики над путями), Меса (огромный пустынный каньон с крепостью, плато и вышками у лагерей, для больших боёв «каждый сам за себя»), Крыши (крыши на закате, мосты между ними, машины и барьеры на улицах) и Литейный цех (сталелитейный цех с кольцом мостков, платформой печи и конвейерами). Боты ориентируются на всех картах, а ящики, мешки с песком, бочки и барьеры можно расстрелять
+- На каждой карте теперь есть места для флагов и сейфов команд, для будущих режимов с целями
 
 ## 0.6.1 — 2026-12-02
 

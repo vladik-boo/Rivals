@@ -287,7 +287,7 @@ const UIS={open:false,manual:null,reply:null,retry:false,toast:null};
 let el=null,toastT=0,lastHtml='';
 function pings(){if(!el||!room)return;for(const s of el.querySelectorAll('[data-ping]')){const p=room.players.find(p=>p.id===s.dataset.ping);s.textContent=p&&p.ping?T('n.ping',{n:p.ping}):''}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const MAPS_=[['plaza','Plaza'],['docks','Docks'],['temple','Temple'],['range','Range']];
+const MAPS_=[['plaza','Plaza'],['docks','Docks'],['temple','Temple'],['range','Range'],['station','Station'],['mesa','Mesa'],['skyline','Skyline'],['foundry','Foundry']];
 const GN={ar:'Pulse',smg:'Wasp',sg:'Ram',sr:'Needle',rl:'Boomtube'};
 const qr=(t,cls)=>window.QRGEN?`<div class="${cls||'qr'}">${QRGEN.svg(t,{ecc:t.length>300?'L':'M',border:2})}</div>`:'';
 function toast(s){UIS.toast=s;clearTimeout(toastT);toastT=setTimeout(()=>{UIS.toast=null;render()},2500);render()}

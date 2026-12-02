@@ -10,7 +10,7 @@ function uiInit(){
  const st=w=>({dmg:min(1,w.dmg*(w.pel||1)/100),rate:min(1,.06/w.rate),range:min(1,(w.pr||1)/30)});
  UIX.setCatalog({title:'VERSUS',subtitle:'arena shooter · one file · everything drawn by code',
   modes:[{id:'duel',name:'Duel',desc:'1 vs 1, first to 5 rounds'},{id:'teams',name:'Teams',desc:'3 vs 3, first to 5 rounds'},{id:'ffa',name:'Free for all',desc:'8 fighters, first to 20'}],
-  maps:MAPID.map((id,i)=>({id,name:MAPN[i],desc:['Sunny square with a raised plaza','Shipping containers and lanes','Desert pyramid at sunset','Clean training blocks'][i],bg:['linear-gradient(160deg,#9fd0ff,#e8b27a 60%,#5a3a2a)','linear-gradient(160deg,#b8c6d6,#d8452f 55%,#22324a)','linear-gradient(160deg,#ffb784,#c9a46a 50%,#3b4f8c)','linear-gradient(160deg,#e6f4ff,#5ecbff 55%,#1d3a5a)'][i]})),
+  maps:MAPID.map((id,i)=>({id,name:MAPN[i],desc:['Sunny square with a raised plaza','Shipping containers and lanes','Desert pyramid at sunset','Clean training blocks','Train platforms and footbridges','Huge desert canyon with a fort','Rooftops and bridges at dusk','Steel works with catwalks'][i],bg:['linear-gradient(160deg,#9fd0ff,#e8b27a 60%,#5a3a2a)','linear-gradient(160deg,#b8c6d6,#d8452f 55%,#22324a)','linear-gradient(160deg,#ffb784,#c9a46a 50%,#3b4f8c)','linear-gradient(160deg,#e6f4ff,#5ecbff 55%,#1d3a5a)','linear-gradient(160deg,#f6d05a,#4f7fc9 55%,#1c2340)','linear-gradient(160deg,#ffe0a8,#d9894a 50%,#6b3a22)','linear-gradient(160deg,#ff9a6b,#7a4fb8 55%,#1d1838)','linear-gradient(160deg,#ffc27a,#b5532e 50%,#2b2a30)'][i]})),
   difficulties:DIFF.map((d,i)=>({id:DIFFID[i],name:d.n})),
   weapons:Object.keys(W).filter(k=>!W[k].gadget).map(k=>Object.assign({id:k,name:W[k].n,slot:W[k].slot,type:W[k].t},st(W[k])))});
  uiApplySettings(UIX.getSettings());
