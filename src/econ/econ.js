@@ -50,6 +50,8 @@ const ECON={
  // test/debug helpers
  reset(){S=fresh();save()},
  grant(n){S.coins+=Math.max(0,n|0);save()},
+ // spend coins on something outside the shop (cosmetics, src/cosm)
+ spend(n){n=Math.max(0,n|0);if(S.coins<n)return false;S.coins-=n;save();return true},
  reload(){S=load();emit('change',ECON.state())},
 };
 if(typeof window!=='undefined'){window.ECON=ECON;

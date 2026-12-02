@@ -136,7 +136,7 @@
       parts.push([M(sh, T(0, -SHIN / 2, 0), S(0.18, SHIN, 0.2)), 'pants']);
       const ank = xf(sh, [0, -SHIN, 0]);
       const toe = sw * mv * (s.vf >= 0 ? -0.5 : 0.35) * (1 - air) + air * 0.35 * (up > 0 ? 1 : -0.4) - sl * (i ? 0 : 0.6) + (i ? cw * 0.7 * (1 - mv) : 0);
-      parts.push([M(T(ank[0], ank[1], ank[2]), RY(-sx * 0.08), RX(toe), T(0, -0.035, -0.06), S(0.2, 0.1, 0.3)), 'dark']);
+      parts.push([M(T(ank[0], ank[1], ank[2]), RY(-sx * 0.08), RX(toe), T(0, -0.035, -0.06), S(0.2, 0.1, 0.3)), 'shoe']);
     }
 
     // ---- arms + weapon. The gun hangs off the right shoulder in body space so aim stays true while the torso leans.
@@ -163,11 +163,11 @@
     }
     const [lu, lf] = ik(shL, lt, [-0.6, -0.8, melee ? 0.4 : 0.15], UARM, FARM);
     for (const [u, f] of [[ru, rf], [lu, lf]]) {
-      parts.push([M(u, T(0, -UARM / 2, 0), S(0.15, UARM + 0.04, 0.15)), 'col']);
-      parts.push([M(f, T(0, -FARM / 2, 0), S(0.13, FARM, 0.13)), 'col']);
+      parts.push([M(u, T(0, -UARM / 2, 0), S(0.15, UARM + 0.04, 0.15)), 'arm']);
+      parts.push([M(f, T(0, -FARM / 2, 0), S(0.13, FARM, 0.13)), 'arm']);
       parts.push([M(f, T(0, -FARM - 0.03, 0), S(0.1, 0.1, 0.1)), 'skin']);
     }
-    return { parts, gun, head, hip: hipY };
+    return { parts, gun, head, body: C, hip: hipY };
   }
 
   const ANIM = { tick, pose, ik, state, _m: { M, T, S, RX, RY, RZ, xf } };

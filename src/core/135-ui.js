@@ -29,7 +29,7 @@ function uiHud(){
  if(uiW!==V.ws[V.wi]){uiW=V.ws[V.wi];h.setWeapon(uiW);h.setMagSize(w.mag||0)}
  h.setHealth(V.hp,100);if(h.setArmor)h.setArmor(V.sh,V.shMax);if(w.melee)h.setAmmo(null);else h.setAmmo(V.ammo[V.wi],'∞');h.setReloading(V.rl>0);
  let sp=w.melee?0:(P.ads?w.ads:w.sp);if(!P.ground)sp=sp*1.5+.01;if(!P.ads)sp+=hyp(P.vel[0],P.vel[2])*.0012;h.setCrosshairSpread(sp*12);
- h.setCrosshairVisible(P.alive&&!(w.scope&&P.at>.3));
+ h.setCrosshairVisible(P.alive&&!P.tp&&!(w.scope&&P.at>.3));
  if(objOn())modeUiHud(h);
  else if(isRounds()){h.setScore(G.sa,G.sb);h.setTimer(G.rs==='live'?max(0,120-G.rtime):G.rt)}
  else{const lead=ents.reduce((a,b)=>b.k>a.k?b:a);h.setScore(P.k,lead===P?ents.filter(e=>e!==P).reduce((m,e)=>max(m,e.k),0):lead.k,G.ffaGoal);h.setTimer(G.time)}

@@ -5,7 +5,7 @@
 // Minifies with terser / clean CSS when available (`node tools/build.js --no-min` to skip).
 const fs=require('fs'),path=require('path');
 const R=p=>path.join(__dirname,'..',p);
-const MODS=['i18n','textures','audio','maps','bots','anim','econ','ui','update','net'];
+const MODS=['i18n','textures','audio','maps','bots','anim','econ','cosm','ui','update','net'];
 const list=(d,ext)=>fs.existsSync(R(d))?fs.readdirSync(R(d)).filter(f=>f.endsWith(ext)&&!/(\.test\.js$|^_|^sim|^demo|^preview|^bench)/.test(f)).sort().map(f=>d+'/'+f):[];
 const read=f=>fs.readFileSync(R(f),'utf8');
 (async()=>{

@@ -38,6 +38,12 @@ Single-file game. `node tools/build.js` → `index.html` (repo root, committed, 
 - **ECON** (`src/econ`, before `ui`): coins, unlocks, armor in localStorage `versus.econ`. `coins`, `owns(id)`, `price(id)`, `buy(id)`,
   `equipArmor(id)`, `shield()`, `beginMatch({difficulty})`, `kill({head,streak})`, `matchEnd(win)`, `on('change'|'earn'|'buy')`, `grant(n)`/`reset()` for tests.
   Starters `ar smg pi kn` are free; unpriced ids count as owned. Core gives entities `sh/shMax` (shield soaks damage first); UI hud adds `setArmor(v,max)`, `coins(total,gain,head)`; `hud.hit(kill,head)` shows the gold headshot marker + label. Headshot damage multiplier is `W[id].hs`, default 2 (1.6 for pellet guns).
+- **COSM** (`src/cosm`, after `econ`, before `ui`): cosmetics in localStorage `versus.cosm`. Avatar look `{shirt,pants,shoes,acc,skin,hairC,hair,hat,face,back}`
+  (colour indices into `COSM.COLORS/SKIN/HAIRC`, item ids from `COSM.HAIR/HATS/FACES/BACKS`), weapon skins `COSM.SKINS` (equip per weapon: `skinOf(w)`, `equipSkin(w,s,all?)`),
+  emotes `COSM.EMOTES` (B key), items `'hat:crown' 'skin:gold' 'emote:error'` with `owns/price/buy` (coins via `ECON.spend`). `redeem(code)` checks salted hashes (one use per code).
+  Renderer: `colors(look,teamCol,ffa)`, `boxes(look,colors)` (accessory cubes in the head/body frame), `gunCol(skin,i,part,accent,t)`. Online: `net()` / `clean()` travel as `lk` in
+  hello → room player → roster → entity (`e.lk`, `e.cz`, `e.cbx`, `e.wsk`); emotes are `{k:'em'}` game messages. ANIM part keys: `col` torso, `arm`, `shoe`, `pants`, `skin`, `hair`, `dark`;
+  `ANIM.pose` also returns `body`. Locker tab + Codes window (`locker.js`) plug into the menu through `window.UIEXT` (see ui.js). Ids are append-only.
 - **Versions & updates** (`src/update`): the build defines `BUILD={version,build,date,releases}` (semver from `package.json`,
   EN/RU notes from `CHANGELOG.md`, `build` = hash of the sources) and writes the same object to `version.json`.
   `UPDATER`: `version`, `build`, `check()`, `showNotes()`, `apply()`; polls `version.json` (http(s) only) and shows the banner.
