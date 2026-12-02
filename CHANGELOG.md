@@ -11,6 +11,12 @@ Keep the empty `## Unreleased` template at the top.
 ## Unreleased
 
 ### en
+
+### ru
+
+## 0.6.1 — 2026-12-02
+
+### en
 - Headshots: hitting the head now deals 2× damage (snipers, revolver, marksman rifle and railgun even more; shotguns 1.6× per pellet). A headshot kill pays 25 coins, a body kill stays at 10. Headshots get a gold hit marker, a HEADSHOT label under the crosshair and a "+25 · headshot!" coin popup
 
 ### ru
