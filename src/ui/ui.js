@@ -156,11 +156,15 @@ function menuHTML(){
  const loadout=`<div class="col">${SLOTS.map(([s,l])=>{const ws=CAT.weapons.filter(w=>w.slot===s).sort(byLock);return ws.length?`<div class="sec"><h3>${T(l)}</h3><div class="row">${ws.map(w=>`<button class="card wpn${cfg.loadout[s]===w.id?' on':''}${owns(w.id)?'':' lock'}" data-wpn="${w.id}" data-slot="${s}">${wsvg(w.icon||w.id)}${owns(w.id)?'':`<em class="lk">${ICON.lock}${ICON.coin}${EC().price(w.id)}</em>`}<div style="flex:1"><b>${esc(tn('weapons',w))}</b><div class="stats">${[[T('ui.dmg'),w.dmg],[T('ui.rate'),w.rate],[T('ui.range'),w.range]].map(([a,v])=>v==null?'':`${a}<div class="bar"><i style="width:${v*100}%"></i></div>`).join('')}</div></div></button>`).join('')}</div></div>`:''}).join('')}</div>`;
  const sets=`<div class="col"><div class="sec"><h3>${T('ui.ctrl')}</h3>${setHTML()}</div><div class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ${T('ui.k.move')} · <kbd>Shift</kbd> ${T('ui.k.sprint')} · <kbd>Space</kbd> ${T('ui.k.jump')} · <kbd>C</kbd> ${T('ui.k.slide')} · <kbd>R</kbd> ${T('ui.k.reload')} · <kbd>1</kbd>–<kbd>3</kbd> ${T('ui.k.weapons')} · <kbd>4</kbd>–<kbd>9</kbd> <kbd>G</kbd> ${T('ui.k.gadgets')} · <kbd>Esc</kbd> ${T('ui.k.pause')}</div></div>`;
  return `<div class="top"><div class="logo">${esc(CAT.title)}<small>${esc(I&&CAT.subtitle===DEF_SUB?T('ui.subtitle'):CAT.subtitle)}</small></div>
- <nav class="tabs">${(EC()?['play','loadout','shop','settings']:['play','loadout','settings']).map(t=>`<button class="tab${t===tab?' on':''}" data-tab="${t}">${T('ui.tab.'+t)}</button>`).join('')}</nav>${I?`${coinPill()}<div class="seg lsw">${I.langs.map(l=>`<button class="${l.id===I.lang?'on':''}" data-lang="${l.id}">${l.short}</button>`).join('')}</div>`:''}</div>
- <div class="body">${tab==='play'?play:tab==='loadout'?loadout:tab==='shop'?shopHTML():sets}
+ <nav class="tabs">${tabList().map(t=>`<button class="tab${t===tab?' on':''}" data-tab="${t}">${extTab(t)?extTab(t).label():T('ui.tab.'+t)}</button>`).join('')}</nav>${EXT().map(x=>x.top?x.top():'').join('')}${I?`${coinPill()}<div class="seg lsw">${I.langs.map(l=>`<button class="${l.id===I.lang?'on':''}" data-lang="${l.id}">${l.short}</button>`).join('')}</div>`:''}</div>
+ <div class="body">${extTab(tab)?extTab(tab).html():tab==='play'?play:tab==='loadout'?loadout:tab==='shop'?shopHTML():sets}
  <aside class="side"><h3 style="font-size:12px;color:var(--mut);letter-spacing:.18em">${T('ui.match')}</h3>${sum.map(([a,b])=>`<div class="sum"><span>${a}</span><em>${esc(b)}</em></div>`).join('')}
  <button class="play" data-act="start">${T('ui.go')}</button><button class="btn online" data-act="online">${ICON.globe}${T('ui.online')}</button><div class="hint">${T('ui.clickhint')}</div></aside></div>`;
 }
+/* ---- extensions: other modules add tabs / top-bar buttons via window.UIEXT=[{tab,label(),html(),top(),click(btn,ev),after(menuEl)}] ---- */
+const EXT=()=>window.UIEXT||[];
+const extTab=t=>EXT().find(x=>x.tab===t);
+const tabList=()=>{const b=EC()?['play','loadout','shop']:['play','loadout'];for(const x of EXT())if(x.tab)b.push(x.tab);b.push('settings');return b};
 /* ---- shop (coins from window.ECON, src/econ) ---- */
 const EC=()=>window.ECON||null;
 const owns=id=>!EC()||EC().owns(id);
@@ -204,7 +208,7 @@ function mapArt(id){
  let x=0,d='M0 92';while(x<300){h=(h*1103515245+12345)>>>0;const w=14+h%34,y=40+(h>>>8)%40;d+=`V${y}H${x+w}`;x+=w}
  return `<svg viewBox="0 0 300 92" preserveAspectRatio="none" style="width:100%;height:100%"><path d="${d}V92z" fill="rgba(10,10,25,.45)"/></svg>`;
 }
-function renderMenu(){const m=$('.menu');m.innerHTML=menuHTML();$$('input[type=range]',m).forEach(paintRange);if(tab==='shop'&&shopFocus){const f=$('.shopi.focus',m);if(f&&f.scrollIntoView)f.scrollIntoView({block:'center'});shopFocus=null}justBought=null}
+function renderMenu(){const m=$('.menu');if(!tabList().includes(tab))tab='play';m.innerHTML=menuHTML();for(const x of EXT())if(x.after)try{x.after(m,tab)}catch(e){console.error(e)}$$('input[type=range]',m).forEach(paintRange);if(tab==='shop'&&shopFocus){const f=$('.shopi.focus',m);if(f&&f.scrollIntoView)f.scrollIntoView({block:'center'});shopFocus=null}justBought=null}
 
 /* ---- HUD ---- */
 const hudHTML=`<div class="vig"></div><div class="dmg"></div>
@@ -265,6 +269,7 @@ function show(name){
 function onClick(e){
  const b=e.target.closest('button');if(!b||!root.contains(b))return;
  const d=b.dataset;
+ for(const x of EXT())if(x.click&&x.click(b,e))return;
  if(d.tab){tab=d.tab;renderMenu();return}
  if(d.lang){I&&I.set(d.lang);return}
  if(d.sz){const k=d.sz[0],up=d.sz[1]==='+';
@@ -334,6 +339,10 @@ const UI={
  hidePause(){if(screen==='pause')show('none');return UI},
  hideAll(){show('none');return UI},
  showRoundEnd,start,
+ refresh(){if(screen==='menu')renderMenu();return UI},
+ get tab(){return tab},
+ setTab(t){tab=t;if(screen==='menu')renderMenu();return UI},
+ getLoadout(){return Object.assign({},cfg.loadout)},
  hud,
 };
 window.UI=UI;

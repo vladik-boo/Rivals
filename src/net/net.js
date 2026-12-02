@@ -121,6 +121,9 @@ async function unpack(s){s=String(s||'').trim();const m=s.match(/[#&?]o=([\w-]+)
 const store={get(k,d){try{const v=localStorage.getItem('versus.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('versus.'+k,JSON.stringify(v))}catch(e){}}};
 const GUNS=['ar','smg','sg','sr','rl'];
 // the menu loadout's secondary and melee/utility slot travel with the player (validated by the game core)
+// my cosmetics (src/cosm) for the other players: look + skins of my loadout
+const myLook=()=>{try{const C=window.COSM;if(!C)return null;const l=(JSON.parse(localStorage.getItem('ui.match')||'{}')||{}).loadout||{};return C.net([me.gun,l.secondary||'pi',l.melee||'kn'])}catch(e){return null}};
+const cleanLook=v=>window.COSM?window.COSM.clean(v):null;
 const loSM=()=>{try{const l=(JSON.parse(localStorage.getItem('ui.match')||'{}')||{}).loadout||{};return{sec:String(l.secondary||'pi').slice(0,8),mel:String(l.melee||'kn').slice(0,8)}}catch(e){return{sec:'pi',mel:'kn'}}};
 const me={id:rid(10),name:store.get('name','')||('Player'+(10+Math.random()*89|0)),gun:store.get('gun','ar'),team:0,ready:false};
 let role=null,sig=null,code='',room=null,conns=new Map(),hostConn=null,status='',statusKind='',joinTimer=0,pingT=0,manualC=null;
@@ -138,7 +141,7 @@ function myPlayer(){return room&&room.players.find(p=>p.id===me.id)}
 
 async function host(opts={}){
  leave(true);role='host';code=opts.code||newCode();me.ready=true;const k=opts.keep,mp=k&&k.players.find(p=>p.id===me.id);
- room={code,host:me.id,state:'lobby',settings:k?k.settings:defSettings(),players:[{id:me.id,name:me.name,gun:me.gun,...loSM(),team:mp?mp.team:0,ready:true,host:true,ping:0}],v:0,prev:k?k.players.filter(p=>p.id!==me.id&&p.id!==k.host).map(p=>({id:p.id,team:p.team})):[]};
+ room={code,host:me.id,state:'lobby',settings:k?k.settings:defSettings(),players:[{id:me.id,name:me.name,gun:me.gun,...loSM(),lk:myLook(),team:mp?mp.team:0,ready:true,host:true,ping:0}],v:0,prev:k?k.players.filter(p=>p.id!==me.id&&p.id!==k.host).map(p=>({id:p.id,team:p.team})):[]};
  setStatus(T('n.st.relays'));show();
  const tryOpen=async()=>{sig=signal(CFG.prefix+code,onSignal,!!opts.keep);if(opts.keep)setStatus(T('n.st.waitback'));
   try{await sig.ready;if(!opts.keep)setStatus(T('n.st.waiting'),'ok');else setTimeout(()=>{if(isHost())setStatus(T('n.st.waiting'),'ok')},8000)}
@@ -164,11 +167,11 @@ function hostAccept(pid){
 }
 function hostMsg(m,c){
  if(m.t==='hello'){c.joined=true;if(!room.players.some(p=>p.id===c.id)){const n=[0,0];for(const p of room.players)n[p.team]++;
-   const pv=(room.prev||[]).find(p=>p.id===c.id);room.players.push({id:c.id,name:String(m.name||'Player').slice(0,16),gun:GUNS.includes(m.gun)?m.gun:'ar',sec:String(m.sec||'pi').slice(0,8),mel:String(m.mel||'kn').slice(0,8),team:pv?pv.team:n[1]<n[0]?1:0,ready:false,host:false,ping:0,ver:m.ver});fixTeams()}
+   const pv=(room.prev||[]).find(p=>p.id===c.id);room.players.push({id:c.id,name:String(m.name||'Player').slice(0,16),gun:GUNS.includes(m.gun)?m.gun:'ar',sec:String(m.sec||'pi').slice(0,8),mel:String(m.mel||'kn').slice(0,8),lk:cleanLook(m.lk),team:pv?pv.team:n[1]<n[0]?1:0,ready:false,host:false,ping:0,ver:m.ver});fixTeams()}
   c.send({t:'welcome',you:c.id,ver:buildVer()});hostBroadcastRoom();toast(T('n.joined',{name:m.name}));emit('peerjoin',c.id);return}
  const p=room.players.find(p=>p.id===c.id);if(!p)return;
  if(m.t==='pong'){p.ping=Math.round(performance.now()-m.ts);c.rtt=p.ping;if(Math.random()<.5)hostBroadcastRoom();return}
- if(m.t==='me'){if(m.name!=null)p.name=String(m.name).slice(0,16)||p.name;if(GUNS.includes(m.gun))p.gun=m.gun;if(m.ready!=null)p.ready=!!m.ready;if(m.team===0||m.team===1){p.team=m.team;fixTeams()}hostBroadcastRoom();return}
+ if(m.t==='me'){if(m.lk)p.lk=cleanLook(m.lk);if(m.name!=null)p.name=String(m.name).slice(0,16)||p.name;if(GUNS.includes(m.gun))p.gun=m.gun;if(m.ready!=null)p.ready=!!m.ready;if(m.team===0||m.team===1){p.team=m.team;fixTeams()}hostBroadcastRoom();return}
  if(m.t==='g')emit('game',m,c.id);
 }
 
@@ -189,7 +192,7 @@ async function join(c,opts={}){
 }
 function guestConn(pid){
  const c=mkConn(pid);
- c.onopen=c=>{clearInterval(joinTimer);if(sig){sig.close();sig=null}setStatus(T('n.st.connected'),'ok');c.send({t:'hello',name:me.name,gun:me.gun,...loSM(),ver:buildVer()})};
+ c.onopen=c=>{clearInterval(joinTimer);if(sig){sig.close();sig=null}setStatus(T('n.st.connected'),'ok');c.send({t:'hello',name:me.name,gun:me.gun,...loSM(),lk:myLook(),ver:buildVer()})};
  c.onmsg=(m,c)=>guestMsg(m,c);
  c.onclose=()=>{if(hostConn!==c||role!=='guest')return;const was=room;room=null;emit('hostlost',was);if(!was)return;
   const nx=was.players.find(p=>p.id!==was.host);if(c.manual||!nx){fail(T('n.err.lost'),true);return}
@@ -224,7 +227,7 @@ async function manualGuest(blob){
  try{const sdp=await hc.answer(o.s);UIS.reply=await pack({s:sdp});setStatus(T('n.st.reply'));}catch(e){fail(T('n.err.webrtc'))}
 }
 
-function sendMe(patch){Object.assign(me,patch);if(patch.name!=null)store.set('name',me.name);if(patch.gun)store.set('gun',me.gun);
+function sendMe(patch){Object.assign(me,patch);if(patch.gun&&window.COSM)patch.lk=myLook();if(patch.name!=null)store.set('name',me.name);if(patch.gun)store.set('gun',me.gun);
  if(isHost()){const p=myPlayer();if(p){Object.assign(p,patch);if(patch.team!=null)fixTeams()}hostBroadcastRoom()}
  else if(hostConn&&hostConn.open)hostConn.send(Object.assign({t:'me'},patch))}
 function setSettings(patch){if(!isHost())return;Object.assign(room.settings,patch);store.set('netSettings',room.settings);fixTeams();hostBroadcastRoom()}

@@ -4,6 +4,7 @@ function update(dt){
  if(NETG.on)NETG.hostPre(dt);
  G.time+=dt;G.msgT-=dt;G.vig=max(0,(G.vig||0)-dt*1.5);G.hm=max(0,(G.hm||0)-dt*5);
  for(const e of ents)entTimers(e,dt);
+ cosmTick(dt);secretTick();
  if(P.alive)playerUpdate(dt);
  if(BS)botsUpdate(dt);else for(const e of ents)if(e.bot&&e.alive)botUpdate(e,dt);
  for(const e of ents)if(!e.alive&&e.dead<1.5){e.vel[1]-=22*dt;e.vel[0]*=.9;e.vel[2]*=.9;moveEnt(e,dt)}

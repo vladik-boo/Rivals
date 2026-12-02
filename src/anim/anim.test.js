@@ -11,7 +11,7 @@ const vel = (fwd, right, up = 0) => [right, up, -fwd];
 const run = (e, w, sec, dt = 1 / 60) => { for (let t = 0; t < sec; t += dt) ANIM.tick(e, w, dt); return ANIM.pose(e, w); };
 const center = (m) => xf(m, [0, 0, 0]);
 // feet are the 'dark' parts after the head (belt + 2 eyes precede them); find shoes = dark parts below hip
-const feet = (P) => P.parts.filter(([m, c]) => c === 'dark' && center(m)[1] < P.hip - 0.1).map(([m]) => center(m));
+const feet = (P) => P.parts.filter(([m, c]) => (c === 'dark' || c === 'shoe') && center(m)[1] < P.hip - 0.1).map(([m]) => center(m));
 const headY = (P) => center(P.head)[1];
 const finite = (P) => P.parts.every(([m]) => m.every(Number.isFinite)) && P.gun.every(Number.isFinite);
 
