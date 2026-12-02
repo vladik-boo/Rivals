@@ -8,7 +8,13 @@ commit. After the next green deploy, CI turns `Unreleased` into the next version
 `## Unreleased (minor)` for a minor bump), commits it, deploys, tags it and creates the GitHub release.
 Keep the empty `## Unreleased` template at the top.
 
-## Unreleased (minor)
+## Unreleased
+
+### en
+
+### ru
+
+## 0.7.0 — 2026-12-02
 
 ### en
 - Four new maps: Station (train platforms, parked trains you can climb and footbridges over the tracks), Mesa (a huge desert canyon with a walled fort, climbable mesas and camp watchtowers, built for big free-for-alls), Skyline (rooftops at dusk joined by bridges, cars and barriers in the streets) and Foundry (steel works with a catwalk ring, a furnace platform and conveyors). Bots know their way around all of them, and their crates, sandbags, barrels and barriers can be shot apart
