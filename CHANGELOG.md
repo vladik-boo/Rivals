@@ -11,10 +11,14 @@ Keep the empty `## Unreleased` template at the top.
 ## Unreleased (minor)
 
 ### en
+- Four new maps: Station (train platforms, parked trains you can climb and footbridges over the tracks), Mesa (a huge desert canyon with a walled fort, climbable mesas and camp watchtowers, built for big free-for-alls), Skyline (rooftops at dusk joined by bridges, cars and barriers in the streets) and Foundry (steel works with a catwalk ring, a furnace platform and conveyors). Bots know their way around all of them, and their crates, sandbags, barrels and barriers can be shot apart
+- Every map now has team flag and vault spots, ready for the upcoming objective modes
 - Four new modes in the menu and the online lobby. Capture the Flag: grab the enemy flag and bring it to your base while your own flag is home, 3 captures win; a dropped flag can be returned by touching it. Vault Raid: shoot, blast and smash the enemy vault before they crack yours. Wipeout: every takedown scores for your team, first team to the goal wins. Last Stand: up to 12 fighters, one life, a storm fence shrinks the arena, last one standing wins
 - On-screen markers point to flags, vaults and the safe zone with distances; bots play the objectives (carry flags home, defend, attack vaults, flee the storm). Team sizes stay custom (N vs M)
 
 ### ru
+- Четыре новые карты: Вокзал (платформы, поезда, на которые можно залезть, и мостики над путями), Меса (огромный пустынный каньон с крепостью, плато и вышками у лагерей, для больших боёв «каждый сам за себя»), Крыши (крыши на закате, мосты между ними, машины и барьеры на улицах) и Литейный цех (сталелитейный цех с кольцом мостков, платформой печи и конвейерами). Боты ориентируются на всех картах, а ящики, мешки с песком, бочки и барьеры можно расстрелять
+- На каждой карте теперь есть места для флагов и сейфов команд, для будущих режимов с целями
 - Четыре новых режима в меню и в онлайн-лобби. Захват флага: унесите вражеский флаг на свою базу, пока ваш флаг на месте, 3 захвата для победы; брошенный флаг возвращается касанием. Налёт на сейф: расстреляйте, взорвите и разбейте вражеский сейф раньше, чем взломают ваш. Зачистка: каждое устранение приносит очко команде, первая команда до цели побеждает. Последний герой: до 12 бойцов, одна жизнь, энергетическая буря сжимает арену, побеждает последний выживший
 - Метки на экране показывают флаги, сейфы и безопасную зону с расстоянием; боты играют на цель (несут флаг домой, защищают, атакуют сейф, убегают от бури). Размеры команд по-прежнему настраиваются (N на M)
 

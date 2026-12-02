@@ -35,7 +35,7 @@ test.describe('destruction', () => {
   test('every map has breakable cover, but no walls, stairs or buildings', async ({ page }) => {
     const r = await page.evaluate(() => {
       const g = window.__game, o = {};
-      for (const m of g.maps()) { g.start(m, { bots: 0 }); const s = g.destruct(); o[m] = { n: s.breakable, big: s.boxes.filter((b) => b.top > 2.8).length, mats: [...new Set(s.boxes.map((b) => b.mat))] }; }
+      for (const m of g.maps()) { g.start(m, { bots: 0 }); const s = g.destruct(); o[m] = { n: s.breakable, big: s.boxes.filter((b) => b.top - (2 * b.c[1] - b.top) > 2.8).length, mats: [...new Set(s.boxes.map((b) => b.mat))] }; }
       return o;
     });
     for (const m of Object.keys(r)) {

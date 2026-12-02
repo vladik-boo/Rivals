@@ -7,7 +7,8 @@ figure{margin:0}figcaption{padding:4px 0}canvas{display:block;background:#000}</
 <script>
 // Top-down preview: boxes shaded by top height, nav (thin), spawns, cover, patrol, a team-to-team path.
 var MAT = { concrete:[150,150,150], metal:[110,125,140], wood:[160,115,70], tiles:[200,185,160], grass:[90,140,70], sand:[215,190,130],
-  brick:[170,85,65], plastic:[230,230,235], teamRed:[220,60,60], teamBlue:[60,110,230] };
+  brick:[170,85,65], plastic:[230,230,235], teamRed:[220,60,60], teamBlue:[60,110,230],
+  teamYellow:[235,200,50], teamGreen:[80,200,100], concreteDark:[95,100,108], metalRust:[150,95,70], tilesBlue:[120,160,210], grid:[140,140,140], hazard:[220,170,40] };
 var q = new URLSearchParams(location.search), only = q.get('map'), S = +(q.get('scale') || 12), showNav = q.get('nav') !== '0';
 (only ? [only] : MAPS.ids).forEach(function (id) {
   var m = MAPS.get(id), nav = m.nav, W = m.size[0], D = m.size[1], pad = 1;
@@ -38,6 +39,8 @@ var q = new URLSearchParams(location.search), only = q.get('map'), S = +(q.get('
   m.patrol.forEach(function (p) { g.strokeStyle = '#111'; g.lineWidth = 2; g.strokeRect(X(p.x) - S * .3, Z(p.z) - S * .3, S * .6, S * .6); g.lineWidth = 1; });
   var path = nav.path(m.spawns.a[0], m.spawns.b[0]);
   if (path) { g.strokeStyle = '#ff00ff'; g.lineWidth = 3; g.beginPath(); path.forEach(function (p, i) { i ? g.lineTo(X(p[0]), Z(p[2])) : g.moveTo(X(p[0]), Z(p[2])); }); g.stroke(); g.lineWidth = 1; }
+  if (m.obj) [['flag', '#f0f'], ['safe', '#0ff']].forEach(function (t) { ['a', 'b'].forEach(function (k) { var p = m.obj[t[0]][k];
+    g.strokeStyle = t[1]; g.lineWidth = 3; g.strokeRect(X(p[0]) - S, Z(p[2]) - S, S * 2, S * 2); g.lineWidth = 1; }); });
   m.pickups.forEach(function (p) { g.fillStyle = p.kind === 'hp' ? '#2f2' : '#fc2'; g.fillRect(X(p.x) - S * .35, Z(p.z) - S * .35, S * .7, S * .7); });
   [['a', '#e33'], ['b', '#36f'], ['ffa', '#222']].forEach(function (t) { m.spawns[t[0]].forEach(function (p) {
     var s = { x: p[0], z: p[2], yaw: p[3] };

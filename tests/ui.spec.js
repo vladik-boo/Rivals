@@ -26,7 +26,7 @@ test('menu: pick mode, map, difficulty, loadout and start', async ({ page }) => 
   await page.evaluate(() => localStorage.clear());
   await expect(page.locator('#ui .menu')).toBeVisible();
   await expect(page.locator('#ui [data-mode]')).toHaveCount(7);
-  await expect(page.locator('#ui [data-map]')).toHaveCount(4);
+  await expect(page.locator('#ui [data-map]')).toHaveCount(8);
   await shot(page, 'menu');
   await page.click('[data-mode="duel"]');
   await page.click('[data-map="temple"]');

@@ -38,7 +38,7 @@ function makeSim(map, seed) {
   function snapshot() { return { time, entities: ents.map((e) => Object.assign({}, e, { pos: Object.assign({}, e.pos), magSize: WEAPONS[e.weapon].mag })) }; }
   function move(e, dx, dz) {
     const nx = e.pos.x + dx, nz = e.pos.z + dz, r = 0.3;
-    const free = (x, z) => grid.okWorld(x - r, z - r) && grid.okWorld(x + r, z - r) && grid.okWorld(x - r, z + r) && grid.okWorld(x + r, z + r);
+    const free = (x, z) => grid.okWorld(x, z) && grid.okWorld(x - r, z - r) && grid.okWorld(x + r, z - r) && grid.okWorld(x - r, z + r) && grid.okWorld(x + r, z + r);
     if (free(nx, e.pos.z)) e.pos.x = nx;
     if (free(e.pos.x, nz)) e.pos.z = nz;
   }

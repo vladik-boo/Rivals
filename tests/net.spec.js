@@ -238,7 +238,8 @@ test('online Vault Raid: objective state syncs to the guest and the guest damage
   const gt = await guest.evaluate(() => window.__game.debug.P.team), foe = H.vaults[1 - gt];
   // the guest walks up to the enemy vault and shoots it
   await expect.poll(async () => {
-    await guest.evaluate((v) => { const g = window.__game, P = g.debug.P; P.pos = [v.x, 0.02, v.z + 6]; P.vel = [0, 0, 0]; P.yaw = 0; P.pitch = Math.atan2(0.9 - 1.62, 6); P.cd = 0; P.rl = 0; P.ammo[P.wi] = 30; g.debug.tryFire(P); }, foe);
+    await guest.evaluate((v) => { const g = window.__game, P = g.debug.P, k = window.__k = (window.__k || 0) + 1, a = k * 0.7, x = v.x + Math.cos(a) * 5, z = v.z + Math.sin(a) * 5;
+      P.pos = [x, v.y + 0.02, z]; P.vel = [0, 0, 0]; const d = [v.x - x, 0.9 - 1.62, v.z - z]; P.yaw = Math.atan2(-d[0], -d[2]); P.pitch = Math.atan2(d[1], Math.hypot(d[0], d[2])); P.cd = 0; P.rl = 0; P.ammo[P.wi] = 30; g.debug.tryFire(P); }, foe);
     return (await obj()).vaults[1 - gt].hp;
   }, { timeout: 20000 }).toBeLessThan(foe.max);
   // and the host's vault HP reaches the guest's HUD state

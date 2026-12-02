@@ -1,6 +1,6 @@
 // maps
-const MAPID=['plaza','docks','temple','range'];
-const MAPN=['Plaza','Docks','Temple','Range'];
+const MAPID=['plaza','docks','temple','range','station','mesa','skyline','foundry'];
+const MAPN=['Plaza','Docks','Temple','Range','Station','Mesa','Skyline','Foundry'];
 let MAP=null;
 function genMap(id){
  const bx=[],dec=[];let sd=777+id*1013;const sr=()=>(sd=sd*16807%2147483647)/2147483647;

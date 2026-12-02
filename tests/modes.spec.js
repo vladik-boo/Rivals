@@ -78,7 +78,10 @@ test.describe('game modes', () => {
       g.start('range', { mode: 'heist', teams: { a: 1, b: 1 }, weapon: 'ar' }); const P = D.P;
       const bot = D.ents.find((e) => e.bot); bot.alive = false; bot.resp = 999;
       const v = () => g.state().obj.vaults;
-      const shoot = (vt) => { const t = v()[vt]; P.pos = [t.x, 0.02, t.z + 6]; P.vel = [0, 0, 0]; P.yaw = 0; P.pitch = Math.atan2(0.9 - 1.62, 6); P.ads = true; P.cd = 0; P.rl = 0; P.ammo[P.wi] = 30; D.tryFire(P); };
+      // fire from the first spot around the vault with a clear shot at it
+      const shoot = (vt) => { const t = v()[vt]; for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, x = t.x + Math.cos(a) * 5, z = t.z + Math.sin(a) * 5;
+        P.pos = [x, t.y + 0.02, z]; P.vel = [0, 0, 0]; const d = [t.x - x, t.y + 0.9 - (t.y + 1.62), t.z - z]; P.yaw = Math.atan2(-d[0], -d[2]); P.pitch = Math.atan2(d[1], Math.hypot(d[0], d[2]));
+        const before = v()[vt].hp; P.ads = true; P.cd = 0; P.rl = 0; P.ammo[P.wi] = 30; D.tryFire(P); if (v()[vt].hp < before) return; } };
       const max = v()[1].max;
       shoot(1); const red = v()[1].hp; shoot(0); const blue = v()[0].hp;
       // rockets hurt it too

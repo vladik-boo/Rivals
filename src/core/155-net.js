@@ -75,7 +75,7 @@ const NETG=(()=>{
   if(m.k==='rk'){if(!e.alive)return;const r={p:m.p,v:m.v,o:e,t:0,w:W[m.w]&&W[m.w].proj?m.w:'rl'};rockets.push(r);others(m,pid);sndAt(r.w,m.p);return}
   if(m.k==='hit'){const v=ents[m.v];if(!v||!e.alive)return;damage(v,clamp(+m.d||0,0,400),e,!!m.h,W[m.w]?m.w:e.ws[e.wi]);return}
   if(m.k==='fall'){if(e.alive)damage(e,999,null,false,'');return}
-  if(m.k==='vh'){const v=OB.vaults[m.t];if(v&&e.alive)vaultDmg(v,clamp(+m.d||0,0,200),e);return}
+  if(m.k==='vh'){const v=OB.vaults[m.vt];if(v&&e.alive)vaultDmg(v,clamp(+m.d||0,0,200),e);return}
   if(m.k==='quit'){toBot(pid);return}
  }
  function toBot(pid){const e=X.remote.get(pid);if(!e)return;X.remote.delete(pid);buf.delete(e);e.bot=true;e.bunny=true;e.owner=null;if(BS)try{BS.add({id:idx(e),team:e.team})}catch(x){}}
@@ -131,7 +131,7 @@ const NETG=(()=>{
  X.gu=m=>{if(X.on&&X.guest)send(Object.assign({k:'gu'},m))};
  X.gx=m=>{if(X.on&&!X.guest)send(Object.assign({k:'gx'},m))};
  // vault raid: a guest's own hit on a vault -> host
- X.vh=(t,d)=>{if(X.on&&X.guest)send({k:'vh',t,d})};
+ X.vh=(t,d)=>{if(X.on&&X.guest)send({k:'vh',vt:t,d})};// (key t is taken by the transport)
  X.quit=()=>{if(!X.on)return;if(X.guest)send({k:'quit'});else send({k:'abort'});toLobby(null)};
 
  if(N){

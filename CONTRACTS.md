@@ -16,7 +16,7 @@ Single-file game. `node tools/build.js` → `index.html` (repo root, committed, 
   Pitch positive = up, clamped ±1.5.
 - Player: height 1.8 (crouch 1.25), radius 0.38, eye = height−0.18, step-up 0.62 (on ground), gravity 22,
   jump v=7.3 (≈1.2 m), walk 7.2, sprint 9.6, crouch 3.6 m/s. HP 100, regen after 5 s.
-- Weapon ids: `ar smg sg sr rl dm lmg as gl br mg rg` (primary, GUNS is append-only), `pi rv mp sw` (secondary), `kn ax sh hm dg sp` (melee & utility). `W[id].slot` gives the slot. Weapon flags: `shield` (blocks bullets from the front while held, see `shielded(x,dir)` in 080-combat), `burst`/`bi`, `spin`, `pierce`, `kb` (melee knockback), `heavy` (melee ignores shields), `dash`, `mv` (move speed multiplier). Map ids: `plaza docks temple range`.
+- Weapon ids: `ar smg sg sr rl dm lmg as gl br mg rg` (primary, GUNS is append-only), `pi rv mp sw` (secondary), `kn ax sh hm dg sp` (melee & utility). `W[id].slot` gives the slot. Weapon flags: `shield` (blocks bullets from the front while held, see `shielded(x,dir)` in 080-combat), `burst`/`bi`, `spin`, `pierce`, `kb` (melee knockback), `heavy` (melee ignores shields), `dash`, `mv` (move speed multiplier). Map ids: `plaza docks temple range station mesa skyline foundry` (append-only, core uses the index). Each map has `obj` (flag/safe points, see src/maps/README.md).
 - Modes (MODEID, index = OPT.mode, append-only): `duel` (1×1 rounds, first to 5), `teams` (3×3 rounds), `ffa` (8 players, first to 20),
   objective modes (src/core/115-modes.js, `G.mode.obj`): `ctf` (flags, 3 captures), `heist` = Vault Raid (break the enemy vault), `wipeout`
   (team kill race), `showdown` = Last Stand (FFA, one life, shrinking storm). Difficulty `easy normal hard`.
