@@ -129,7 +129,8 @@ const inviteUrl=c=>location.origin+location.pathname+'?join='+c;
 const setStatus=(s,k)=>{status=s;statusKind=k||'';emit('status',s,k);render()};
 const isHost=()=>role==='host';
 function hostBroadcastRoom(){if(!isHost())return;room.v=(room.v||0)+1;const m={t:'room',room};for(const c of conns.values())if(c.open&&c.joined)c.send(m);emit('room',room);render()}
-function fixTeams(){if(!room)return;const s=room.settings;if(s.mode==='ffa')return;
+const FFAM=m=>m==='ffa'||m==='showdown';
+function fixTeams(){if(!room)return;const s=room.settings;if(FFAM(s.mode))return;
  const n=[0,0];for(const p of room.players)n[p.team]++;
  if(s.mode==='duel'){/* one per side: humans alternate */room.players.forEach((p,i)=>p.team=i%2);}
  const a=room.players.filter(p=>p.team===0).length,b=room.players.length-a;s.teams={a:Math.max(s.teams.a,a,1),b:Math.max(s.teams.b,b,1)};
@@ -244,7 +245,7 @@ function leave(silent){
 function migrate(hid,snap){if(hid===me.id)host({code:snap.code,keep:snap});else setTimeout(()=>join(snap.code,{rejoin:true}),hid===snap.host?0:1200)}
 function makeHost(pid){if(!isHost()||pid===me.id||!room.players.some(p=>p.id===pid))return;const snap=JSON.parse(JSON.stringify(room));snap.players.forEach(p=>p.host=p.id===pid);
  for(const c of conns.values())if(c.open&&c.joined)c.send({t:'migrate',host:pid,room:snap});setTimeout(()=>{if(sig){sig.close();sig=null}snap.host=me.id;migrate(pid,snap)},300)}
-function startBlock(){const s=room.settings;if(s.bots)return'';if(s.mode==='ffa')return room.players.length<2?T('n.need2'):'';
+function startBlock(){const s=room.settings;if(s.bots)return'';if(FFAM(s.mode))return room.players.length<2?T('n.need2'):'';
  return room.players.some(p=>p.team===0)&&room.players.some(p=>p.team===1)?'':T('n.needteams')}
 function startMatch(){if(!isHost()||startBlock())return;room.state='playing';hostBroadcastRoom();emit('hoststart',JSON.parse(JSON.stringify(room)));hide()}
 function backToLobby(){if(!role)return;if(isHost()){room.state='lobby';for(const p of room.players)if(!p.host)p.ready=false;hostBroadcastRoom()}show()}
@@ -263,7 +264,7 @@ const STR={en:{'n.title':'Online lobby','n.code':'Room code','n.invite':'Scan to
  'n.err.norelay':'No relay reachable. Ask the host for manual pairing.','n.err.webrtc':'This browser can\'t open a WebRTC connection.','n.err.nohost':'No game found for code {code}. Check the code or ask the host.',
  'n.err.p2p':'Found the host, but a direct connection failed (strict network). Try another Wi-Fi or mobile data, or manual pairing.','n.err.full':'The room is full.','n.err.reject':'The host declined.',
  'n.err.lost':'Lost connection to the host.','n.err.kicked':'The host removed you from the room.','n.err.code':'That code didn\'t work. Copy it again.','n.retry':'Try again','n.left':'{name} left','n.joined':'{name} joined',
- 'n.ver':'Host runs version {v}; refresh if something looks off.','n.ping':'{n} ms','n.relays':'Relays','n.inmatch':'Match in progress','n.mode.duel':'Duel','n.mode.teams':'Teams','n.mode.ffa':'Free for all',
+ 'n.ver':'Host runs version {v}; refresh if something looks off.','n.ping':'{n} ms','n.relays':'Relays','n.inmatch':'Match in progress','n.mode.duel':'Duel','n.mode.teams':'Teams','n.mode.ffa':'Free for all','n.mode.ctf':'Capture the Flag','n.mode.heist':'Vault Raid','n.mode.wipeout':'Wipeout','n.mode.showdown':'Last Stand',
  'n.diff.easy':'Easy','n.diff.normal':'Normal','n.diff.hard':'Hard','n.hostlabel':'Host controls the match','n.need2':'Need 2 players or bots','n.makehost':'Make host','n.youhost':'You are the host now','n.newhost':'{name} is the host now','n.st.rejoin':'Reconnecting to room {code}…','n.st.waitback':'You are the host now. Waiting for players to reconnect…','n.needteams':'Each team needs a player or bots'},
  ru:{'n.title':'Сетевое лобби','n.code':'Код комнаты','n.invite':'Отсканируйте или отправьте ссылку','n.copy':'Копировать ссылку','n.copied':'Ссылка скопирована','n.share':'Поделиться',
  'n.players':'Игроки','n.you':'вы','n.host':'хост','n.ready':'Готов','n.notready':'Не готов','n.makeready':'Я готов','n.unready':'Не готов',
@@ -277,7 +278,7 @@ const STR={en:{'n.title':'Online lobby','n.code':'Room code','n.invite':'Scan to
  'n.err.norelay':'Серверы связи недоступны. Попросите хоста о ручном соединении.','n.err.webrtc':'Этот браузер не умеет WebRTC.','n.err.nohost':'Игра с кодом {code} не найдена. Проверьте код или спросите хоста.',
  'n.err.p2p':'Хост найден, но прямое соединение не удалось (строгая сеть). Попробуйте другой Wi‑Fi, мобильный интернет или ручное соединение.','n.err.full':'Комната заполнена.','n.err.reject':'Хост отклонил подключение.',
  'n.err.lost':'Связь с хостом потеряна.','n.err.kicked':'Хост удалил вас из комнаты.','n.err.code':'Код не подошёл. Скопируйте его ещё раз.','n.retry':'Повторить','n.left':'{name} вышел','n.joined':'{name} зашёл',
- 'n.ver':'У хоста версия {v}; обновите страницу, если что-то не так.','n.ping':'{n} мс','n.relays':'Связь','n.inmatch':'Идёт матч','n.mode.duel':'Дуэль','n.mode.teams':'Команды','n.mode.ffa':'Все против всех',
+ 'n.ver':'У хоста версия {v}; обновите страницу, если что-то не так.','n.ping':'{n} мс','n.relays':'Связь','n.inmatch':'Идёт матч','n.mode.duel':'Дуэль','n.mode.teams':'Команды','n.mode.ffa':'Все против всех','n.mode.ctf':'Захват флага','n.mode.heist':'Налёт на сейф','n.mode.wipeout':'Зачистка','n.mode.showdown':'Последний герой',
  'n.diff.easy':'Лёгкие','n.diff.normal':'Обычные','n.diff.hard':'Сложные','n.hostlabel':'Матчем управляет хост','n.need2':'Нужно 2 игрока или боты','n.makehost':'Сделать хостом','n.youhost':'Теперь вы хост','n.newhost':'Теперь хост: {name}','n.st.rejoin':'Переподключаемся к комнате {code}…','n.st.waitback':'Теперь вы хост. Ждём, пока игроки переподключатся…','n.needteams':'В каждой команде нужен игрок или боты'}};
 if(window.I18N)I18N.add(STR);
 const T=(k,v)=>window.I18N?I18N.t(k,v):String(STR.en[k]||k).replace(/\{(\w+)\}/g,(m,x)=>v&&v[x]!=null?v[x]:m);
@@ -313,7 +314,7 @@ function render(){
    :`<h3>${T('n.code')}</h3><div class="code">${esc(code)}</div><div class="spin"></div>`}
    ${UIS.retry?`<div class="row"><button class="btn pri" data-a="retry">${T('n.retry')}</button></div>`:''}</div>`;
  }else left=`<div class="card inv"><h3>${T('n.code')}</h3><div class="code">${esc(room.code)}</div><p class="mut">${T('n.hostlabel')}</p></div>`;
- const teamsOn=s&&s.mode!=='ffa';
+ const teamsOn=s&&!FFAM(s.mode);
  const prow=p=>`<div class="pl t${teamsOn?p.team:'f'}" data-pid="${p.id}"><span class="dot"></span><b>${esc(p.name)}</b>${p.id===me.id?`<em>${T('n.you')}</em>`:''}${p.host?`<span class="hb">★ ${T('n.host')}</span>`:''}
   <span class="sp"></span>${p.host?'':`<span class="rd ${p.ready?'y':''}">${p.ready?'✓ '+T('n.ready'):T('n.notready')}</span>`}${p.host?'':`<span class="pg" data-ping="${p.id}"></span>`}
   ${teamsOn&&s.mode!=='duel'&&(host_||p.id===me.id)?`<button class="ic" data-a="swap" data-pid="${p.id}" title="${T('n.swap')}">⇄</button>`:''}${host_&&!p.host&&room.state!=='playing'?`<button class="ic" data-a="mkhost" data-pid="${p.id}" title="${T('n.makehost')}">★</button>`:''}${host_&&!p.host?`<button class="ic x" data-a="kick" data-pid="${p.id}" title="${T('n.kick')}">✕</button>`:''}</div>`;
@@ -328,10 +329,10 @@ function render(){
  const segs=(key,list,cur,dis)=>`<div class="seg">${list.map(([v,n])=>`<button class="${cur===v?'on':''}" data-a="set" data-k="${key}" data-v="${v}" ${dis?'disabled':''}>${n}</button>`).join('')}</div>`;
  const num=(k,v,dis)=>`<span class="num">${dis?'':`<button data-a="size" data-k="${k}" data-d="-1">−</button>`}<b>${v}</b>${dis?'':`<button data-a="size" data-k="${k}" data-d="1">+</button>`}</span>`;
  const sets=room?`<div class="card"><h3>${T('n.settings')}</h3>
-   <label>${T('n.mode')}${segs('mode',[['duel',T('n.mode.duel')],['teams',T('n.mode.teams')],['ffa',T('n.mode.ffa')]],s.mode,!host_)}</label>
+   <label>${T('n.mode')}${segs('mode',[['duel',T('n.mode.duel')],['teams',T('n.mode.teams')],['ffa',T('n.mode.ffa')],['ctf',T('n.mode.ctf')],['heist',T('n.mode.heist')],['wipeout',T('n.mode.wipeout')],['showdown',T('n.mode.showdown')]],s.mode,!host_)}</label>
    <label>${T('n.map')}${segs('map',MAPS_,s.map,!host_)}</label>
    <label>${T('n.bots')}${segs('bots',[['off',T('n.botsoff')],['easy',T('n.diff.easy')],['normal',T('n.diff.normal')],['hard',T('n.diff.hard')]],s.bots?s.diff:'off',!host_)}</label>
-   ${s.mode==='teams'?`<label>${T('n.sizes')}<div class="sizes"><i class="b">${T('n.blue')}</i>${num('a',s.teams.a,!host_)}<i class="r">${T('n.red')}</i>${num('b',s.teams.b,!host_)}</div></label>`:s.mode==='ffa'?`<label>${T('n.fighters')}${num('players',s.players,!host_)}</label>`:''}
+   ${teamsOn&&s.mode!=='duel'?`<label>${T('n.sizes')}<div class="sizes"><i class="b">${T('n.blue')}</i>${num('a',s.teams.a,!host_)}<i class="r">${T('n.red')}</i>${num('b',s.teams.b,!host_)}</div></label>`:FFAM(s.mode)?`<label>${T('n.fighters')}${num('players',s.players,!host_)}</label>`:''}
   </div>`:'';
  const joinBox=host_?`<div class="jn"><span>${T('n.joincode')}</span><input id="net-code" maxlength="8" placeholder="ABC123" autocapitalize="characters"><button class="btn" data-a="joincode">${T('n.join')}</button></div>`:'';
  const html=`<div class="wrap"><div class="hd"><button class="btn" data-a="leave">← ${T('n.leave')}</button><h2>${T('n.title')}</h2>${joinBox}</div>${st}

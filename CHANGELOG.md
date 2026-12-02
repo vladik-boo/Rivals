@@ -8,11 +8,15 @@ commit. After the next green deploy, CI turns `Unreleased` into the next version
 `## Unreleased (minor)` for a minor bump), commits it, deploys, tags it and creates the GitHub release.
 Keep the empty `## Unreleased` template at the top.
 
-## Unreleased
+## Unreleased (minor)
 
 ### en
+- Four new modes in the menu and the online lobby. Capture the Flag: grab the enemy flag and bring it to your base while your own flag is home, 3 captures win; a dropped flag can be returned by touching it. Vault Raid: shoot, blast and smash the enemy vault before they crack yours. Wipeout: every takedown scores for your team, first team to the goal wins. Last Stand: up to 12 fighters, one life, a storm fence shrinks the arena, last one standing wins
+- On-screen markers point to flags, vaults and the safe zone with distances; bots play the objectives (carry flags home, defend, attack vaults, flee the storm). Team sizes stay custom (N vs M)
 
 ### ru
+- Четыре новых режима в меню и в онлайн-лобби. Захват флага: унесите вражеский флаг на свою базу, пока ваш флаг на месте, 3 захвата для победы; брошенный флаг возвращается касанием. Налёт на сейф: расстреляйте, взорвите и разбейте вражеский сейф раньше, чем взломают ваш. Зачистка: каждое устранение приносит очко команде, первая команда до цели побеждает. Последний герой: до 12 бойцов, одна жизнь, энергетическая буря сжимает арену, побеждает последний выживший
+- Метки на экране показывают флаги, сейфы и безопасную зону с расстоянием; боты играют на цель (несут флаг домой, защищают, атакуют сейф, убегают от бури). Размеры команд по-прежнему настраиваются (N на M)
 
 ## 0.6.1 — 2026-12-02
 

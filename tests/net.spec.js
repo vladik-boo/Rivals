@@ -223,3 +223,27 @@ test('online gadgets: guest throws and heals through the host, host smoke and tr
   expect(he).toEqual([]); expect(ge).toEqual([]);
   await hc.close(); await gc.close();
 });
+
+test('online Vault Raid: objective state syncs to the guest and the guest damages the enemy vault through the host', async ({ browser }) => {
+  const hub = new Map();
+  const { hc, gc, host, guest, he, ge } = await hostAndJoin(browser, hub);
+  await host.locator('#net [data-k="mode"][data-v="heist"]').click();
+  await host.locator('#net [data-k="bots"][data-v="off"]').click();
+  await guest.locator('#net [data-test="ready"]').click();
+  await host.locator('#net [data-test="start"]').click();
+  await expect.poll(() => guest.evaluate(() => window.__game.state().scene), { timeout: 20000 }).toBe('playing');
+  const obj = () => host.evaluate(() => window.__game.state().obj);
+  expect((await guest.evaluate(() => window.__game.state().obj)).kind).toBe('heist');
+  const H = await obj();
+  const gt = await guest.evaluate(() => window.__game.debug.P.team), foe = H.vaults[1 - gt];
+  // the guest walks up to the enemy vault and shoots it
+  await expect.poll(async () => {
+    await guest.evaluate((v) => { const g = window.__game, P = g.debug.P; P.pos = [v.x, 0.02, v.z + 6]; P.vel = [0, 0, 0]; P.yaw = 0; P.pitch = Math.atan2(0.9 - 1.62, 6); P.cd = 0; P.rl = 0; P.ammo[P.wi] = 30; g.debug.tryFire(P); }, foe);
+    return (await obj()).vaults[1 - gt].hp;
+  }, { timeout: 20000 }).toBeLessThan(foe.max);
+  // and the host's vault HP reaches the guest's HUD state
+  await expect.poll(async () => (await guest.evaluate(() => window.__game.state().obj)).vaults[1 - gt].hp, { timeout: 10000 }).toBeLessThan(foe.max);
+  await shot(guest, 'net-heist-guest');
+  expect(he.concat(ge).filter((e) => !/favicon|WebGL|GPU stall/i.test(e))).toEqual([]);
+  await hc.close(); await gc.close();
+});

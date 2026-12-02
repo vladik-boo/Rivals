@@ -17,7 +17,7 @@ function hud(dt){
  chi.forEach((c,i)=>{c.style.display=hide?'none':'block';const hor=i<2,s=i%2?1:-1;c.style.width=(hor?L:2)+'px';c.style.height=(hor?2:L)+'px';c.style.left=(hor?(s>0?g:-g-L):-1)+'px';c.style.top=(hor?-1:(s>0?g:-g-L))+'px'});
  $('hm').style.opacity=G.hm;$('hm').className=(G.hmk?'k':'')+(G.hmh?' h':'');$('vig').style.opacity=max(G.vig,P.alive?(1-P.hp/100)*.5:SPEC?0:.6);
  $('msg').style.opacity=$('sub').style.opacity=G.msgT>0?min(1,G.msgT*2):0;
- if(!P.alive&&!isRounds()&&P.resp>0)$('sub').textContent=tr('c.respawn',{n:Math.ceil(P.resp)}),$('sub').style.opacity=1;
+ if(!P.alive&&!isRounds()&&modeK()!=='sd'&&P.resp>0)$('sub').textContent=tr('c.respawn',{n:Math.ceil(P.resp)}),$('sub').style.opacity=1;
  if(isRounds()){$('tA').textContent=G.sa;$('tB').textContent=G.sb;$('tA').style.display=$('tB').style.display='';const tl=G.rs==='live'?max(0,120-G.rtime):G.rt;$('tm').textContent='Round '+G.round+' · '+Math.ceil(tl)}
  else{$('tA').style.display=$('tB').style.display='none';const lead=ents.reduce((a,b)=>b.k>a.k?b:a);$('tm').textContent='You: '+P.k+' / '+G.ffaGoal+(lead!==P&&lead.k?' · '+tr('c.leader')+' '+lead.name+' '+lead.k:'')}
  const sb=$('sb');if(KEYS.Tab){sb.style.display='block';hudT-=dt;if(hudT<=0){hudT=.3;sb.innerHTML=scoreTable()}}else sb.style.display='none';

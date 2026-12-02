@@ -15,7 +15,8 @@ function update(dt){
  for(let i=tracers.length;i--;)if((tracers[i].t-=dt)<=0)tracers.splice(i,1);
  let fc=0;for(const f of feed)if((f.t-=dt)<=0)fc=1;if(fc){feed=feed.filter(f=>f.t>0);renderFeed()}
  // rules
- if(isRounds()){
+ if(objOn())modeUpdate(dt);
+ else if(isRounds()){
   if(G.rs==='pre'){G.rt-=dt;if(G.rt<=0){G.rs='live';showMsg(tr('c.fight'),'',1);snd('go')}}
   else if(G.rs==='live'){G.rtime+=dt;const a=ents.filter(e=>e.alive&&e.team===0).length,b=ents.filter(e=>e.alive&&e.team===1).length;
    let win=-1;if(!a||!b)win=a?0:1;else if(G.rtime>120){const ha=ents.filter(e=>e.team===0).reduce((s,e)=>s+(e.alive?e.hp:0),0),hb=ents.filter(e=>e.team===1).reduce((s,e)=>s+(e.alive?e.hp:0),0);win=ha>=hb?0:1}

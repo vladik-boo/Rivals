@@ -19,6 +19,10 @@ const WICON={
 const ICON={
  duel:svg('0 0 48 48','<circle cx="14" cy="14" r="6"/><path d="M4 40c0-8 4-14 10-14s10 6 10 14z"/><circle cx="34" cy="14" r="6" opacity=".55"/><path d="M24 40c0-8 4-14 10-14s10 6 10 14z" opacity=".55"/>'),
  teams:svg('0 0 48 48','<circle cx="24" cy="12" r="6"/><path d="M14 40c0-8 4-14 10-14s10 6 10 14z"/><circle cx="10" cy="18" r="5" opacity=".55"/><path d="M1 42c0-7 4-12 9-12s9 5 9 12z" opacity=".55"/><circle cx="38" cy="18" r="5" opacity=".55"/><path d="M29 42c0-7 4-12 9-12s9 5 9 12z" opacity=".55"/>'),
+ ctf:svg('0 0 48 48','<path d="M10 4h4v40h-4z"/><path d="M14 6c8-4 14 4 24 0v18c-10 4-16-4-24 0z"/>'),
+ heist:svg('0 0 48 48','<path d="M6 8h36v32H6zm4 4v24h28V12z"/><circle cx="24" cy="24" r="7"/><path d="M10 40h6v4h-6zm22 0h6v4h-6z"/>'),
+ wipeout:svg('0 0 48 48','<circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="5"/><path d="M22 0h4v12h-4zm0 36h4v12h-4zM0 22h12v4H0zm36 0h12v4H36z"/>'),
+ showdown:svg('0 0 48 48','<circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5 4"/><circle cx="24" cy="16" r="5"/><path d="M15 36c0-7 4-12 9-12s9 5 9 12z"/>'),
  ffa:svg('0 0 48 48','<path d="M24 2l5 14 14-5-8 13 11 9-15 1 2 14-9-11-9 11 2-14-15-1 11-9-8-13 14 5z"/>'),
  heart:svg('0 0 24 24','<path d="M12 21l-8.5-8.6A5.3 5.3 0 0112 5.7a5.3 5.3 0 018.5 6.7z"/>'),
  cross:svg('0 0 24 24','<path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/>'),
@@ -54,7 +58,7 @@ const wsvg=id=>svg('0 0 100 40',WICON[id]||WICON.rifle);
 const DEF_SUB='arena shooter';
 let CAT={
  title:'VERSUS', subtitle:'arena shooter',
- modes:[{id:'duel',name:'Duel',desc:'1 vs 1'},{id:'teams',name:'Teams',desc:'3 vs 3'},{id:'ffa',name:'Free for all',desc:'6 fighters'}],
+ modes:[{id:'duel',name:'Duel',desc:'1 vs 1'},{id:'teams',name:'Teams',desc:'3 vs 3'},{id:'ffa',name:'Free for all',desc:'6 fighters'},{id:'ctf',name:'Capture the Flag',desc:'Steal the flag'},{id:'heist',name:'Vault Raid',desc:'Crack the vault'},{id:'wipeout',name:'Wipeout',desc:'Takedown race'},{id:'showdown',name:'Last Stand',desc:'One life, storm',ffa:1}],
  maps:[
   {id:'plaza',name:'Plaza',desc:'Open square, fountains for cover',bg:'linear-gradient(160deg,#f2a541 0%,#c4572d 55%,#3a1f2b 100%)'},
   {id:'docks',name:'Docks',desc:'Containers and tight lanes',bg:'linear-gradient(160deg,#9db7ff 0%,#5a4fcf 50%,#1d1838 100%)'},
@@ -87,7 +91,7 @@ const EN={'ui.gadgets':'Gadgets','ui.tab.shop':'Shop','ui.shop.weapons':'Weapons
 'ui.k.move':'move','ui.k.sprint':'sprint','ui.k.jump':'jump','ui.k.slide':'slide','ui.k.reload':'reload','ui.k.weapons':'weapons','ui.k.gadgets':'gadgets (hold to aim)','ui.k.pause':'pause',
 'ui.reloading':'Reloading','ui.round':'Round {n}','ui.firstto':'First to {n}','ui.paused':'Paused','ui.resume':'Resume','ui.quit':'Quit to menu',
 'ui.victory':'Victory','ui.defeat':'Defeat','ui.draw':'Draw','ui.player':'Player','ui.kills':'Kills','ui.deaths':'Deaths','ui.again':'Play again','ui.next':'Next round','ui.menu':'Main menu',
-'mode.duel':'Duel','mode.duel.d':'1 vs 1, first to 5 rounds','mode.teams':'Teams','mode.teams.d':'{a} vs {b}, first to 5 rounds','mode.ffa':'Free for all','mode.ffa.d':'{n} fighters, first to 20',
+'mode.duel':'Duel','mode.duel.d':'1 vs 1, first to 5 rounds','mode.teams':'Teams','mode.teams.d':'{a} vs {b}, first to 5 rounds','mode.ffa':'Free for all','mode.ffa.d':'{n} fighters, first to 20','mode.ctf':'Capture the Flag','mode.ctf.d':'{a} vs {b}, steal the flag, 3 captures win','mode.heist':'Vault Raid','mode.heist.d':'{a} vs {b}, crack the enemy vault','mode.wipeout':'Wipeout','mode.wipeout.d':'{a} vs {b}, team takedown race','mode.showdown':'Last Stand','mode.showdown.d':'{n} fighters, one life, shrinking storm',
 'map.plaza':'Plaza','map.plaza.d':'Sunny square with a raised plaza','map.docks':'Docks','map.docks.d':'Shipping containers and lanes','map.temple':'Temple','map.temple.d':'Desert pyramid at sunset','map.range':'Range','map.range.d':'Clean training blocks',
 'diff.easy':'Easy','diff.normal':'Normal','diff.hard':'Hard',
 'w.ar':'Assault Rifle','w.smg':'SMG','w.sg':'Shotgun','w.sr':'Sniper Rifle','w.rl':'Rocket Launcher','w.pi':'Pistol','w.kn':'Knife'};
@@ -103,7 +107,7 @@ const RU={'ui.gadgets':'Гаджеты','ui.tab.shop':'Магазин','ui.shop.
 'ui.k.move':'бег','ui.k.sprint':'спринт','ui.k.jump':'прыжок','ui.k.slide':'подкат','ui.k.reload':'перезарядка','ui.k.weapons':'оружие','ui.k.gadgets':'гаджеты (зажмите, чтобы целиться)','ui.k.pause':'пауза',
 'ui.reloading':'Перезарядка','ui.round':'Раунд {n}','ui.firstto':'До {n} убийств','ui.paused':'Пауза','ui.resume':'Продолжить','ui.quit':'Выйти в меню',
 'ui.victory':'Победа','ui.defeat':'Поражение','ui.draw':'Ничья','ui.player':'Игрок','ui.kills':'Убийства','ui.deaths':'Смерти','ui.again':'Ещё матч','ui.next':'Следующий раунд','ui.menu':'Главное меню',
-'mode.duel':'Дуэль','mode.duel.d':'1 на 1, до 5 раундов','mode.teams':'Команды','mode.teams.d':'{a} на {b}, до 5 раундов','mode.ffa':'Все против всех','mode.ffa.d':'{n} бойцов, до 20 убийств',
+'mode.duel':'Дуэль','mode.duel.d':'1 на 1, до 5 раундов','mode.teams':'Команды','mode.teams.d':'{a} на {b}, до 5 раундов','mode.ffa':'Все против всех','mode.ffa.d':'{n} бойцов, до 20 убийств','mode.ctf':'Захват флага','mode.ctf.d':'{a} на {b}, укради флаг, 3 захвата','mode.heist':'Налёт на сейф','mode.heist.d':'{a} на {b}, взломай вражеский сейф','mode.wipeout':'Зачистка','mode.wipeout.d':'{a} на {b}, гонка устранений','mode.showdown':'Последний герой','mode.showdown.d':'{n} бойцов, одна жизнь, буря',
 'map.plaza':'Площадь','map.plaza.d':'Солнечная площадь с возвышением','map.docks':'Доки','map.docks.d':'Контейнеры и узкие проходы','map.temple':'Храм','map.temple.d':'Пирамида в пустыне на закате','map.range':'Полигон','map.range.d':'Чистые тренировочные блоки',
 'diff.easy':'Лёгкие','diff.normal':'Средние','diff.hard':'Сложные',
 'w.ar':'Штурмовая винтовка','w.smg':'Пистолет-пулемёт','w.sg':'Дробовик','w.sr':'Снайперская винтовка','w.rl':'Ракетомёт','w.pi':'Пистолет','w.kn':'Нож'};
@@ -184,12 +188,13 @@ function gadgetsHTML(E){const G=window.GADGETS;if(!G||!Array.isArray(G.list)||!G
  const gn=g=>I&&I.has('g.'+g.id)?T('g.'+g.id):(g.name||g.id);
  return `<div class="sec"><h3>${T('ui.gadgets')}</h3><div class="row">${G.list.map(g=>{const own=E.owns(g.id);return `<div class="card shopi gad${own?' own':''}${justBought===g.id?' just':''}" data-item="${esc(g.id)}"><i class="shi">${g.icon&&/^<svg/.test(g.icon)?g.icon:ICON.star}</i><div class="info"><b>${esc(gn(g))}</b><span>${g.charges?'×'+(g.charges|0):''}</span></div>
  <div class="act">${own?`<button class="btn eq" disabled>${T('ui.owned')}</button>`:priceBtn(g.id)}</div></div>`}).join('')}</div></div>`}
-const sizeTxt=()=>cfg.mode==='ffa'?String(cfg.players):cfg.mode==='duel'?'1 '+T('ui.vs')+' 1':cfg.teams.a+' '+T('ui.vs')+' '+cfg.teams.b;
+const isFfa=m=>m==='ffa'||m==='showdown'||!!(CAT.modes.find(x=>x.id===m)||{}).ffa;
+const sizeTxt=()=>isFfa(cfg.mode)?String(cfg.players):cfg.mode==='duel'?'1 '+T('ui.vs')+' 1':cfg.teams.a+' '+T('ui.vs')+' '+cfg.teams.b;
 const slots=(n,team,me)=>`<div class="slots">${Array.from({length:n},(_,i)=>`<i class="${team}${me&&!i?' me':''}" title="${me&&!i?T('ui.you'):'Bot'}">${me&&!i?ICON.star:''}</i>`).join('')}</div>`;
 const pm=(k,v,lo,hi)=>`<div class="pm"><button data-sz="${k}-" aria-label="−" ${v<=lo?'disabled':''}>−</button><b>${v}</b><button data-sz="${k}+" aria-label="+" ${v>=hi?'disabled':''}>+</button></div>`;
 function sizeHTML(){
  const duel=cfg.mode==='duel',a=duel?1:cfg.teams.a,b=duel?1:cfg.teams.b;
- const body=cfg.mode==='ffa'
+ const body=isFfa(cfg.mode)
   ?`<div class="team xf"><span>${T('ui.fighters')}</span>${pm('p',cfg.players,PMIN,PMAX)}${slots(cfg.players,'sf',1)}</div>`
   :`<div class="team xa"><span>${T('ui.blue')}</span>${pm('a',a,1,TMAX)}${slots(a,'sa',1)}</div><i class="vs">VS</i><div class="team xb"><span>${T('ui.red')}</span>${pm('b',b,1,TMAX)}${slots(b,'sb',0)}</div>`;
  return `<div class="sec"><h3>${T('ui.size')}</h3><div class="size">${body}</div><div class="hint" style="margin-top:6px">${T('ui.addhint')}</div></div>`;
@@ -283,7 +288,7 @@ function onClick(e){
  }
 }
 function start(c){
- if(!c){c=JSON.parse(JSON.stringify(cfg));if(c.mode==='duel')c.teams={a:1,b:1};if(c.mode==='ffa')delete c.teams;else delete c.players}lastStart=c;
+ if(!c){c=JSON.parse(JSON.stringify(cfg));if(c.mode==='duel')c.teams={a:1,b:1};if(isFfa(c.mode))delete c.teams;else delete c.players}lastStart=c;
  roundN=1;hud.setRound(1);hud.setScore(0,0);hud.setHealth(100,100);hud.setReloading(false);$('.kf').innerHTML='';
  show('none');hud.show();emit('start',c);
 }

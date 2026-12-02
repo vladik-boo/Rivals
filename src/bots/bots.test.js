@@ -249,3 +249,26 @@ test('bots navigate and fight on every real map (src/maps)', (t) => {
   }
   assert.ok(kills >= runs * 0.6, `duels end in a kill: ${kills}/${runs}`);
 });
+
+test('objective goal: bot walks to it and then stays near it', () => {
+  const map = stubMap(), sim = makeSim(map, 5);
+  const sys = mk(map, sim, 'normal', 5);
+  const e = sim.spawn('b1', 'b', -15, -15, { goal: { x: 15, y: 0, z: 15, r: 4 } }); sys.add({ id: 'b1', team: 'b' });
+  let reached = -1;
+  for (let i = 0; i < 30 * 40; i++) {
+    sim.step([{ sys }], DT);
+    const d = Math.hypot(e.pos.x - 15, e.pos.z - 15);
+    if (reached < 0 && d < 4) reached = i;
+    if (reached >= 0 && i > reached + 60) assert.ok(d < 9, 'stays near the objective, ' + d.toFixed(1) + 'm');
+  }
+  assert.ok(reached >= 0, 'reached the objective');
+});
+
+test('urgent objective: a carrier keeps running home even with an enemy in sight', () => {
+  const map = stubMap(), sim = makeSim(map, 6);
+  const sys = mk(map, sim, 'normal', 6);
+  const e = sim.spawn('c', 'b', -15, -15, { goal: { x: -15, y: 0, z: 15, r: 1.5, u: 1 } }); sys.add({ id: 'c', team: 'b' });
+  sim.spawn('p', 'a', -10, -15, { hp: 1e9, maxHp: 1e9 });
+  for (let i = 0; i < 30 * 20 && Math.hypot(e.pos.x + 15, e.pos.z - 15) > 2; i++) sim.step([{ sys }], DT);
+  assert.ok(Math.hypot(e.pos.x + 15, e.pos.z - 15) <= 2, 'carrier got home');
+});

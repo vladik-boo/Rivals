@@ -20,7 +20,7 @@ const fall=(w,d)=>!w.fo||d<w.fo?1:max(.55,1-(d-w.fo)/(w.fo*2));
 // melee strike: nearest enemy in a cone in front. Shields soak most of a hit from the front (a heavy hammer goes through), kb knocks back
 function meleeHit(e,wk){const w=W[wk],o=eye(e),f=fwdOf(e.yaw,e.pitch);let best=null,bd=w.rng+.4;
  for(const x of ents){if(x===e||!x.alive||!enemy(e,x))continue;const c=[x.pos[0],x.pos[1]+x.h*.6,x.pos[2]],v=sub(c,o),d=len(v);if(d<bd&&dot(scl(v,1/d),f)>.55&&!rayWorld(o,scl(v,1/d),d)){bd=d;best=x}}
- if(!best)return null;let dm=w.dmg;const fx=[best.pos[0]-e.pos[0],0,best.pos[2]-e.pos[2]],bl=!w.heavy&&shielded(best,fx);
+ if(!best){vaultMelee(e,w);return null}let dm=w.dmg;const fx=[best.pos[0]-e.pos[0],0,best.pos[2]-e.pos[2]],bl=!w.heavy&&shielded(best,fx);
  if(bl){dm*=SHIELD_MEL;blockFx([best.pos[0],best.pos[1]+1.1,best.pos[2]],best)}else burst([best.pos[0],best.pos[1]+1.1,best.pos[2]],6,best.col,4,.08,.4);
  if(w.kb&&!NETG.guest){const n=nrm(fx[0]||fx[2]?fx:[f[0],0,f[2]]),k=bl?w.kb*.6:w.kb;best.vel=add(best.vel,[n[0]*k,3+k*.22,n[2]*k]);best.ground=false}
  damage(best,Math.round(dm),e,false,wk);return best}
@@ -43,16 +43,16 @@ function tryFire(e,cont){
  for(let i=0;i<(w.pel||1);i++){const d=spread(f,sp),h=trace(e,o,d,250,null,w.pierce);
   if(i<4||rnd()<.4){tracers.push({a:mz,b:h.p,t:.06});ends.push(h.p)}
   if(w.pierce){const sk=new Set();let hh=h;while(hh.e&&sk.size<6){sk.add(hh.e);const dm=w.dmg*(hh.head?hsMul(w):1),q=hits.get(hh.e)||{d:0,h:0};q.d+=dm;q.h|=hh.head;hits.set(hh.e,q);burst(hh.p,4,hh.e.col,3,.07,.3);hh=trace(e,o,d,250,sk,1)}
-   tracers.pop();tracers.push({a:mz,b:hh.p,t:.22,w:.05,c:hx(AC_[wk])});ends[ends.length-1]=hh.p;if(hh.n){burst(add(hh.p,scl(hh.n,.05)),6,hx(AC_[wk]),4,.06,.3,14,1);dsImpact(hh.p,hh.n,hh.b,wk,w.dmg)}continue}
+   tracers.pop();tracers.push({a:mz,b:hh.p,t:.22,w:.05,c:hx(AC_[wk])});ends[ends.length-1]=hh.p;if(hh.n){burst(add(hh.p,scl(hh.n,.05)),6,hx(AC_[wk]),4,.06,.3,14,1);dsImpact(hh.p,hh.n,hh.b,wk,w.dmg);if(hh.b&&hh.b.vault)vaultHit(hh.b,w.dmg,e)}continue}
   if(h.blk){blockFx(h.p,h.blk);continue}
   if(h.e){const dm=w.dmg*(h.head?hsMul(w):1)*fall(w,h.t),q=hits.get(h.e)||{d:0,h:0};q.d+=dm;q.h|=h.head;hits.set(h.e,q);burst(h.p,3,h.e.col,3,.07,.3)}
-  else if(h.n)dsImpact(h.p,h.n,h.b,wk,w.dmg*fall(w,h.t))}
+  else if(h.n){dsImpact(h.p,h.n,h.b,wk,w.dmg*fall(w,h.t));if(h.b&&h.b.vault)vaultHit(h.b,w.dmg*fall(w,h.t),e)}}
  NETG.onFire(e,wk,ends);
  for(const[x,q]of hits)damage(x,Math.round(q.d),e,!!q.h,wk);
  if(e.ammo[e.wi]<=0)reload(e);
  return true;
 }
-function explode(pt,owner,wk){wk=wk||'rl';const ew=W[wk],R=ew.rad||4.5;sndAt('ex',pt);burst(pt,26,[1,.6,.15],9,.22,.5,8,1);burst(pt,14,[.35,.35,.38],4,.35,1.1,-2);dsBlast(pt,R,ew.dmg);
+function explode(pt,owner,wk){wk=wk||'rl';const ew=W[wk],R=ew.rad||4.5;sndAt('ex',pt);burst(pt,26,[1,.6,.15],9,.22,.5,8,1);burst(pt,14,[.35,.35,.38],4,.35,1.1,-2);dsBlast(pt,R,ew.dmg);modeBlast(pt,R,ew.dmg,owner);
  for(const x of ents){if(!x.alive)continue;if(x!==owner&&owner&&!enemy(owner,x))continue;const c=[x.pos[0],x.pos[1]+.9,x.pos[2]],v=sub(c,pt),d=len(v);if(d>R)continue;
   if(d>.3&&rayWorld(pt,scl(v,1/d),d))continue;let k=1-max(0,d-1)/(R-1),kb=x===owner?1.25:1;x.vel=add(x.vel,add(scl(nrm(v),11*k*kb),[0,4*k*kb,0]));x.ground=false;
   if(x!==owner){if(shielded(x,v))k*=SHIELD_EXP;damage(x,Math.round(ew.dmg*k),owner,false,wk)}}}
@@ -68,10 +68,10 @@ function damage(e,dm,by,head,wk){
  if(by===P&&e!==P){G.hm=1;G.hmk=0;snd(head?'head':'hit');G.hmh=head?1:0;UIX&&e.hp>0&&UIX.hud.hit(false,!!head)}
  if(e.hp<=0){e.hp=0;kill(e,by,wk,head)}
 }
-function kill(e,by,wk,head){NETG.onKill(e,by,wk,head);e.alive=false;e.dead=0;e.d++;e.resp=3;e.streak=0;if(by&&by!==e){by.k++;by.streak=(by.streak||0)+1}
+function kill(e,by,wk,head){NETG.onKill(e,by,wk,head);e.alive=false;e.dead=0;e.d++;e.resp=objOn()&&MODE_CFG[modeK()].resp||3;e.streak=0;if(by&&by!==e){by.k++;by.streak=(by.streak||0)+1;if(modeK()==='wipe'&&!NETG.guest&&enemy(by,e)){if(by.team)G.sb++;else G.sa++}}
  burst([e.pos[0],e.pos[1]+1,e.pos[2]],18,e.col,6,.14,.8);
  feed.unshift({a:by?by.name:'',ac:by?by.col:null,w:wk?(W[wk]?W[wk].n:gdName(wk)):'',v:e.name,vc:e.col,h:head,t:5});if(feed.length>5)feed.pop();renderFeed();
- if(UIX){const tm=x=>!x?'':isRounds()?(x.team?'b':'a'):(x===P?'a':'b');UIX.hud.killFeed({killer:by&&by!==e?by.name:'',victim:e.name,weapon:wk||'ar',headshot:!!head,killerTeam:tm(by),victimTeam:tm(e),killerIsMe:by===P,victimIsMe:e===P});if(by===P&&e!==P)UIX.hud.hit(true,!!head)}
+ if(UIX){const tm=x=>!x?'':isTeam()?(x.team?'b':'a'):(x===P?'a':'b');UIX.hud.killFeed({killer:by&&by!==e?by.name:'',victim:e.name,weapon:wk||'ar',headshot:!!head,killerTeam:tm(by),victimTeam:tm(e),killerIsMe:by===P,victimIsMe:e===P});if(by===P&&e!==P)UIX.hud.hit(true,!!head)}
  if(by===P&&e!==P){G.hmk=1;G.hm=1;G.hmh=head?1:0;snd('kill');if(typeof ECON!=='undefined'){const c=ECON.kill({head,streak:P.streak});if(c&&UIX&&UIX.hud.coins)UIX.hud.coins(ECON.coins,c,!!head)}showMsg('',tr(head?'c.elimHead':'c.elim',{name:e.name}),1.5)}
  if(e===P){P.killer=by;showMsg('',tr('c.elimBy',{name:by&&by!==P?by.name:tr('c.world')}),3)}
 }

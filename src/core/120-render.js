@@ -71,6 +71,7 @@ function render(dt){
  for(const t of tracers)cube(beam(t.a,t.b,t.w||.025),t.c||[1,.9,.55],1);
  dsDraw();
  gadgetsDraw(vp,cam,ey);
+ modeDraw(vp,ey);
  // viewmodel
  if(G.state==='play'&&P&&P.alive){const w=W[P.ws[P.wi]];
   const scoped=w.scope&&P.at>.85;$('scope').style.display=scoped?'block':'none';

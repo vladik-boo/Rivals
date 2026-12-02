@@ -58,9 +58,10 @@ function botsInit(){
 function botsUpdate(dt){
  const snap={time:G.time,entities:ents.map((e,i)=>{const w=W[e.ws[e.wi]];return{id:i,team:e.team,alive:e.alive,hp:e.hp,maxHp:100,
   pos:e.pos,vel:e.vel,yaw:e.yaw,pitch:e.pitch,eye:e.h-.18,weapon:e.ws[e.wi],weapons:e.ws,
-  mag:w.melee?1:e.ammo[e.wi],magSize:w.melee?1:w.mag,reloading:e.rl>0}})};
+  mag:w.melee?1:e.ammo[e.wi],magSize:w.melee?1:w.mag,reloading:e.rl>0,goal:e.goal||null}})};
  const cm=BS.update(dt,snap),frz=G.rs==='pre';
  ents.forEach((b,i)=>{if(!b.bot||!b.alive)return;const c=cm.get(i);if(!c)return;
+  if(objOn())modeBotCmd(b,i,c);
   if(c.weapon){const k=b.ws.indexOf(c.weapon);if(k>=0)switchW(b,k)}
   if(c.reload)reload(b);
   b.yaw=c.yaw+gdJit(b,0);b.pitch=c.pitch+gdJit(b,1);

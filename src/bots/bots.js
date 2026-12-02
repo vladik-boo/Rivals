@@ -363,7 +363,25 @@
       return best;
     }
 
+    // game-mode objective (snapshot entity field `goal` = {x,y,z,r,u}): r = how close is close enough,
+    // u = urgent (flag carrier, storm): keep walking there even in a fight, shooting on the move
+    function goalOf(me) { const g = me.goal; return g && isFinite(g.x) && isFinite(g.z) ? g : null; }
+    function farFromGoal(me, g) { return Math.sqrt(dist2(me.pos, g)) > (g.r || 2); }
+    // a random walk target that stays near the objective (patrol inside the zone, guard the flag)
+    function wanderPt(me) {
+      const g = goalOf(me); if (!g) return nav.random();
+      const r = Math.max(2, g.r || 2);
+      for (let i = 0; i < 12; i++) { const q = P(nav.random()); if (Math.sqrt(dist2(q, g)) < r) return q; }
+      const a = rng() * Math.PI * 2, k = rng() * r * 0.7;
+      return { x: g.x + Math.cos(a) * k, y: g.y || 0, z: g.z + Math.sin(a) * k };
+    }
+    function goObjective(b, me, g) {
+      if (b.state !== 'objective') setState(b, 'objective');
+      if (!b.path || b.repath <= 0 || !b.goal || dist2(b.goal, g) > 2.25) goTo(b, me, g);
+    }
+
     function think(b, me, ents, dt) {
+      const goal = goalOf(me);
       const hpF = me.maxHp ? me.hp / me.maxHp : 1;
       const vis = perceive(b, me, ents);
       if (vis) {
@@ -392,6 +410,7 @@
         const d = Math.sqrt(dist2(tgt.pos, me.pos));
         b.tgtShield = shieldToward(vis, me);
         b.wantWeapon = pickWeapon(me, d, { shielded: b.tgtShield, cover: b.state === 'retreat' && b.stateT < 4 });
+        if (goal && goal.u && farFromGoal(me, goal)) { goObjective(b, me, goal); return; }
         if (hpF < D.retreatHp && b.state !== 'retreat' && rng() < D.coverUse + 0.2) {
           const c = findCover(me, tgt.pos);
           if (c) { setState(b, 'retreat'); b.coverPt = c; goTo(b, me, c); b.wantWeapon = pickWeapon(me, d, { cover: true }); return; }
@@ -409,10 +428,12 @@
         return;
       }
       // no visible target
+      if (goal && goal.u && farFromGoal(me, goal)) { goObjective(b, me, goal); return; }
       if (b.state === 'retreat' || b.state === 'cover') {
         if (b.stateT > (b.state === 'retreat' ? 5 : 2.5) && !reloading) setState(b, b.lastSeen ? 'search' : 'patrol');
         return;
       }
+      if (goal && farFromGoal(me, goal) && !(b.lastSeen && time - b.lastSeenT < 3)) { goObjective(b, me, goal); return; }
       if (b.lastSeen && time - b.lastSeenT < 8) {
         if (b.state !== 'search') { setState(b, 'search'); }
         if (!b.path || b.repath <= 0 || (b.goal && dist2(b.goal, b.lastSeen) > 4)) {
@@ -423,7 +444,7 @@
       }
       b.lastSeen = null;
       if (b.state !== 'patrol') setState(b, 'patrol');
-      if (!b.path) goTo(b, me, nav.random());
+      if (!b.path) goTo(b, me, wanderPt(me));
       // pick best general-purpose weapon while idle
       if (!b.wantWeapon) b.wantWeapon = pickWeapon(me, 18);
     }
@@ -454,19 +475,20 @@
         mv = { x: sx, z: sz, jump: false };
         if (D.jumpChance && b.jumpCd <= 0 && rng() < D.jumpChance * dt * 4) { mv.jump = true; b.jumpCd = 1.2; }
       } else if (mv.done) {
-        if (b.state === 'patrol') goTo(b, me, nav.random());
+        if (b.state === 'patrol') goTo(b, me, wanderPt(me));
+        else if (b.state === 'objective') setState(b, 'patrol');
       }
       // stuck detection
       if (b.lastPos && (mv.x || mv.z)) {
         const moved = Math.sqrt(dist2(b.lastPos, me.pos));
         b.stuckT = moved < 0.6 * dt ? b.stuckT + dt : Math.max(0, b.stuckT - dt);
-        if (b.stuckT > 0.7) { mv.jump = true; b.stuckT = 0; if (b.goal) goTo(b, me, b.state === 'patrol' ? nav.random() : b.goal); }
+        if (b.stuckT > 0.7) { mv.jump = true; b.stuckT = 0; if (b.goal) goTo(b, me, b.state === 'patrol' ? wanderPt(me) : b.goal); }
       }
       b.lastPos = { x: me.pos.x, y: me.pos.y || 0, z: me.pos.z };
       const ml = Math.hypot(mv.x, mv.z);
       if (ml > 1) { mv.x /= ml; mv.z /= ml; }
       cmd.moveX = mv.x; cmd.moveZ = mv.z; cmd.jump = !!mv.jump;
-      cmd.sprint = (b.state === 'chase' || b.state === 'retreat' || b.state === 'patrol') && !seeing;
+      cmd.sprint = (b.state === 'chase' || b.state === 'retreat' || b.state === 'patrol' || b.state === 'objective') && (!seeing || (me.goal && me.goal.u));
       cmd.crouch = b.state === 'cover' && !mv.x && !mv.z;
       // aim
       let dyaw, dpitch;

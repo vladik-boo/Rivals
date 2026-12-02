@@ -19,8 +19,8 @@ The game must expose this object (cheap, always present). With `?test=1` in the 
 | `version: string` | build version |
 | `maps(): string[]` | map ids |
 | `weapons(): string[]` | weapon ids, in slot order |
-| `start(mapId, {bots?, seed?})` | start a match at once, skipping menus |
-| `state()` | `{scene: 'menu'\|'playing'\|'paused'\|'over', map, weapon, hp, ammo, kills, deaths, fps, player: {x,y,z,yaw,pitch}, bots: [{id,hp,x,y,z,alive}]}` |
+| `start(mapId, {bots?, seed?, mode?, teams?})` | start a match at once, skipping menus; `mode` is an index or an id (`duel teams ffa ctf heist wipeout showdown`) |
+| `state()` | `{scene: 'menu'\|'playing'\|'paused'\|'over', map, weapon, hp, ammo, kills, deaths, fps, player: {x,y,z,yaw,pitch}, bots: [{id,hp,x,y,z,alive}], mode, obj}`; `obj` = objective state (`kind`, `flags`/`vaults`/`zone`, `goal`) or null |
 | `input.move(fwd, strafe)` | each −1..1, held until changed |
 | `input.look(dYaw, dPitch)` | radians |
 | `input.fire(bool)`, `input.jump()`, `input.reload()`, `input.switchWeapon(indexOrId)` | |

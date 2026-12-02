@@ -1,7 +1,7 @@
 // spectator — after dying, watch the match through another living fighter's eyes; cycle with on-screen ◀ ▶,
 // arrow keys / Q E, or left/right mouse click. Teammates come first in team modes.
 let SPEC=null;const SPEC_DELAY=1.5;
-const specList=()=>{const al=ents.filter(e=>e!==P&&e.alive);return isRounds()?al.sort((a,b)=>(a.team!==P.team)-(b.team!==P.team)):al};
+const specList=()=>{const al=ents.filter(e=>e!==P&&e.alive);return isTeam()?al.sort((a,b)=>(a.team!==P.team)-(b.team!==P.team)):al};
 function specActive(){return G.state==='play'&&P&&!P.alive&&P.dead>SPEC_DELAY&&specList().length>0}
 function specCycle(d){const l=specList();if(!l.length){SPEC=null;return}let i=l.indexOf(SPEC);i=i<0?0:(i+d+l.length)%l.length;SPEC=l[i];specUI()}
 function specUpdate(){if(!specActive()){if(SPEC){SPEC=null;specUI()}return}if(!SPEC||!SPEC.alive||!ents.includes(SPEC)){SPEC=null;specCycle(0)}specUI()}

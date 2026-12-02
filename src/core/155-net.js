@@ -22,12 +22,12 @@ const NETG=(()=>{
  // ---- roster (host) ----
  function makeRoster(room){
   const s=room.settings,ps=room.players,ro=[],bot=s.bots;
-  if(s.mode==='ffa'){for(const p of ps)ro.push({n:p.name,tm:ro.length,g:p.gun,s:p.sec,m:p.mel,o:p.id});
+  if(s.mode==='ffa'||s.mode==='showdown'){for(const p of ps)ro.push({n:p.name,tm:ro.length,g:p.gun,s:p.sec,m:p.mel,o:p.id});
    if(bot)while(ro.length<max(2,s.players))ro.push({n:null,tm:ro.length,b:1});}
   else for(const t of[0,1]){const hs=ps.filter(p=>p.team===t);for(const p of hs)ro.push({n:p.name,tm:t,g:p.gun,s:p.sec,m:p.mel,o:p.id});
    const want=s.mode==='duel'?1:t?s.teams.b:s.teams.a;if(bot)for(let i=hs.length;i<want;i++)ro.push({n:null,tm:t,b:1})}
   return ro}
- function cfgFrom(s){return{mode:['duel','teams','ffa'].indexOf(s.mode),map:max(0,MAPID.indexOf(s.map)),diff:max(0,['easy','normal','hard'].indexOf(s.diff))}}
+ function cfgFrom(s){return{mode:MODEID.indexOf(s.mode),map:max(0,MAPID.indexOf(s.map)),diff:max(0,['easy','normal','hard'].indexOf(s.diff))}}
  function applyCfg(c,ro){OPT.mode=c.mode<0?1:c.mode;OPT.map=c.map;OPT.diff=c.diff;OPT.teams=null;OPT.players=null;X.roster=ro}
  // called from startMatch (replaces the default entity list)
  X.build=(names,mk)=>{let ni=0;const bg=()=>GUNS[(rnd()*GUNS.length)|0],ffa=!!G.mode.ffa;
@@ -57,9 +57,9 @@ const NETG=(()=>{
   if(e.owner&&by!==e)send({k:'dmg',by:by?idx(by):-1,d:dm},e.owner);return false};
  X.onKill=(e,by,wk,head)=>{if(!X.on||X.guest)return;send({k:'kill',v:idx(e),by:by?idx(by):-1,w:wk||'',h:head?1:0})};
  X.onEnd=win=>{if(!X.on)return false;if(X.ended)return true;X.ended=true;
-  if(!X.guest)send({k:'end'});
-  const mine=X.guest?(isRounds()?(G.sa>G.sb)===(P.team===0):ents.reduce((a,b)=>b.k>a.k?b:a)===P):win;
-  showMsg(tr(mine?'c.victory':'c.defeat'),isRounds()?tr('c.score',{a:G.sa,b:G.sb}):'',4);G.rs='post';
+  if(!X.guest)send({k:'end',s:[G.sa,G.sb],w:OB.win});
+  const mine=X.guest?(objOn()?modeMine():isRounds()?(G.sa>G.sb)===(P.team===0):ents.reduce((a,b)=>b.k>a.k?b:a)===P):win;modeHud(true);
+  showMsg(tr(mine?'c.victory':'c.defeat'),isTeam()?tr('c.score',{a:G.sa,b:G.sb}):'',4);G.rs='post';
   setTimeout(()=>toLobby(mine),4000);return true};
  function toLobby(win){if(!X.on)return;const was=X.ended;reset();G.state='menu';G.paused=false;$('hud').style.display='none';
   if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();
@@ -75,11 +75,12 @@ const NETG=(()=>{
   if(m.k==='rk'){if(!e.alive)return;const r={p:m.p,v:m.v,o:e,t:0,w:W[m.w]&&W[m.w].proj?m.w:'rl'};rockets.push(r);others(m,pid);sndAt(r.w,m.p);return}
   if(m.k==='hit'){const v=ents[m.v];if(!v||!e.alive)return;damage(v,clamp(+m.d||0,0,400),e,!!m.h,W[m.w]?m.w:e.ws[e.wi]);return}
   if(m.k==='fall'){if(e.alive)damage(e,999,null,false,'');return}
+  if(m.k==='vh'){const v=OB.vaults[m.t];if(v&&e.alive)vaultDmg(v,clamp(+m.d||0,0,200),e);return}
   if(m.k==='quit'){toBot(pid);return}
  }
  function toBot(pid){const e=X.remote.get(pid);if(!e)return;X.remote.delete(pid);buf.delete(e);e.bot=true;e.bunny=true;e.owner=null;if(BS)try{BS.add({id:idx(e),team:e.team})}catch(x){}}
  function snapshot(){return{k:'s',t:R2(G.time),g:[G.rs,R2(G.rt),R2(G.rtime||0),G.sa,G.sb,G.round],
-  e:ents.map(e=>[R2(e.pos[0]),R2(e.pos[1]),R2(e.pos[2]),R2(e.vel[0]),R2(e.vel[1]),R2(e.vel[2]),R3(e.yaw),R3(e.pitch),R2(e.h),Math.ceil(e.hp),e.alive?1:0,e.wi,e.life|0,e.k,e.d,(e.ground?2:0)|(e.ads?1:0)|(e.slide>0?4:0)|(e.rl>0?8:0)]),gd:gdSnap(),ds:dsSnap()}}
+  e:ents.map(e=>[R2(e.pos[0]),R2(e.pos[1]),R2(e.pos[2]),R2(e.vel[0]),R2(e.vel[1]),R2(e.vel[2]),R3(e.yaw),R3(e.pitch),R2(e.h),Math.ceil(e.hp),e.alive?1:0,e.wi,e.life|0,e.k,e.d,(e.ground?2:0)|(e.ads?1:0)|(e.slide>0?4:0)|(e.rl>0?8:0)]),gd:gdSnap(),ds:dsSnap(),mo:modeSnap()}}
 
  // ---- guest side ----
  function fx(m){const e=ents[m.o];if(!e||e===P)return;e.flash=.05;
@@ -90,7 +91,7 @@ const NETG=(()=>{
   if(m.k==='s'){lastSnap=m;const g=m.g;
    if(g[0]!==G.rs){if(g[0]==='pre')showMsg(tr('c.round',{n:g[5]}),tr('c.score',{a:g[3],b:g[4]}),2.5);else if(g[0]==='live'&&G.rs==='pre'){showMsg(tr('c.fight'),'',1);snd('go')}
     else if(g[0]==='post'&&isRounds())showMsg(tr(g[4]>G.sb?'c.redRound':'c.blueRound'),tr('c.score',{a:g[3],b:g[4]}),3)}
-   if(g[5]!==G.round&&UIX)UIX.hud.setRound(g[5]);if(m.gd)try{gdApply(m.gd)}catch(x){console.warn("gdApply",x)}if(m.ds!=null)try{dsApply(m.ds)}catch(x){}
+   if(g[5]!==G.round&&UIX)UIX.hud.setRound(g[5]);if(m.gd)try{gdApply(m.gd)}catch(x){console.warn("gdApply",x)}if(m.ds!=null)try{dsApply(m.ds)}catch(x){}if(m.mo)try{modeApply(m.mo)}catch(x){console.warn('modeApply',x)}
    [G.rs,G.rt,G.rtime,G.sa,G.sb,G.round]=g;
    m.e.forEach((s,i)=>{const e=ents[i];if(!e)return;const alive=!!s[10],life=s[12];
     e.hp=s[9];e.k=s[13];e.d=s[14];
@@ -107,7 +108,7 @@ const NETG=(()=>{
   if(m.k==='rk'){const o=ents[m.o];if(o&&o!==P){const w=W[m.w]&&W[m.w].proj?m.w:'rl';rockets.push({p:m.p,v:m.v,o,t:0,w});sndAt(w,m.p)}return}
   if(m.k==='kill'){const v=ents[m.v],by=m.by>=0?ents[m.by]:null;if(v&&v.alive){if(v===P)P.killer=by;kill(v,by,m.w||null,!!m.h)}return}
   if(m.k==='dmg'){const by=m.by>=0?ents[m.by]:null;G.vig=min(1,G.vig+m.d*DMG_SCALE/60);snd('hurt',.6);UIX&&UIX.hud.damage(uiDamageDir(by));return}
-  if(m.k==='end'){X.onEnd(false);return}
+  if(m.k==='end'){if(m.s){G.sa=m.s[0];G.sb=m.s[1]}if(m.w!=null)OB.win=m.w;X.onEnd(false);return}
   if(m.k==='abort'){toLobby(null);return}
  }
  X.guestUpdate=dt=>{clock+=dt;
@@ -120,7 +121,7 @@ const NETG=(()=>{
   for(let i=parts.length;i--;){const q=parts[i];q.t-=dt;if(q.t<=0){parts.splice(i,1);continue}q.v[1]-=q.g*dt;q.p=add(q.p,scl(q.v,dt));if(q.p[1]<0){q.p[1]=0;q.v[1]*=-.3;q.v[0]*=.7;q.v[2]*=.7}}
   for(let i=tracers.length;i--;)if((tracers[i].t-=dt)<=0)tracers.splice(i,1);
   let fc=0;for(const f of feed)if((f.t-=dt)<=0)fc=1;if(fc){feed=feed.filter(f=>f.t>0);renderFeed()}
-  gdGuestUpdate(dt);dsUpdate(dt)};
+  gdGuestUpdate(dt);dsUpdate(dt);modeGuestTick(dt)};
  // network send loop (both roles)
  X.tick=dt=>{if(!X.on||G.state!=='play')return;sendT-=dt;
   if(X.guest){if(sendT<=0){sendT=1/30;if(P.alive)send({k:'p',l:P.life,p:P.pos.map(R3),v:P.vel.map(R2),y:R3(P.yaw),pi:R3(P.pitch),h:R2(P.h),wi:P.wi,f:(P.ads?1:0)|(P.ground?2:0)|(P.slide>0?4:0)|(P.rl>0?8:0)},null,true)}}
@@ -129,6 +130,8 @@ const NETG=(()=>{
  // gadgets (src/core/085-gadgets.js): guest use -> host, host one-off visuals -> guests (reliable channel)
  X.gu=m=>{if(X.on&&X.guest)send(Object.assign({k:'gu'},m))};
  X.gx=m=>{if(X.on&&!X.guest)send(Object.assign({k:'gx'},m))};
+ // vault raid: a guest's own hit on a vault -> host
+ X.vh=(t,d)=>{if(X.on&&X.guest)send({k:'vh',t,d})};
  X.quit=()=>{if(!X.on)return;if(X.guest)send({k:'quit'});else send({k:'abort'});toLobby(null)};
 
  if(N){
